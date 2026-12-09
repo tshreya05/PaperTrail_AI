@@ -1,0 +1,3020 @@
+{
+  "post_eval": true,
+  "note": "Combined multi-paper retrieval; pre-registered in PLAN.md (9 Dec 17:50).",
+  "frozen_set": "eval/questions.csv",
+  "labels_sha256": "82be474ff1eda918059081e1401e3d5cce40553a0bf01fc08b52430b71931bd6",
+  "settings": {
+    "data_dir": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir",
+    "db_path": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\eval.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "answer_prompt_version": 2,
+    "verify_claims": true,
+    "unverified_policy": "flag",
+    "stance_prompt_version": 2,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.61,
+    "retrieval_mode": "vector",
+    "hybrid_candidates": 30,
+    "rrf_k": 60,
+    "max_chunks_per_paper": 5,
+    "named_paper_retrieval": false,
+    "subquestion_retrieval": false,
+    "multi_paper_fusion": false,
+    "multi_paper_top_k": 12
+  },
+  "summary": {
+    "all": {
+      "A": {
+        "evidence_phrases": "31/77",
+        "questions_all_evidence": "19/55",
+        "paper_coverage": 0.873,
+        "below_threshold": 1
+      },
+      "C": {
+        "evidence_phrases": "31/77",
+        "questions_all_evidence": "19/55",
+        "paper_coverage": 0.891,
+        "below_threshold": 0
+      },
+      "E": {
+        "evidence_phrases": "40/77",
+        "questions_all_evidence": "24/55",
+        "paper_coverage": 0.891,
+        "below_threshold": 1
+      },
+      "E-noBM25": {
+        "evidence_phrases": "37/77",
+        "questions_all_evidence": "22/55",
+        "paper_coverage": 0.891,
+        "below_threshold": 1
+      },
+      "E-8": {
+        "evidence_phrases": "36/77",
+        "questions_all_evidence": "21/55",
+        "paper_coverage": 0.891,
+        "below_threshold": 1
+      }
+    },
+    "single": {
+      "A": {
+        "evidence_phrases": "19/37",
+        "questions_all_evidence": "19/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      },
+      "C": {
+        "evidence_phrases": "17/37",
+        "questions_all_evidence": "17/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      },
+      "E": {
+        "evidence_phrases": "21/37",
+        "questions_all_evidence": "20/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      },
+      "E-noBM25": {
+        "evidence_phrases": "21/37",
+        "questions_all_evidence": "20/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      },
+      "E-8": {
+        "evidence_phrases": "20/37",
+        "questions_all_evidence": "19/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      }
+    },
+    "multi": {
+      "A": {
+        "evidence_phrases": "12/40",
+        "questions_all_evidence": "0/20",
+        "paper_coverage": 0.75,
+        "below_threshold": 1
+      },
+      "C": {
+        "evidence_phrases": "14/40",
+        "questions_all_evidence": "2/20",
+        "paper_coverage": 0.8,
+        "below_threshold": 0
+      },
+      "E": {
+        "evidence_phrases": "19/40",
+        "questions_all_evidence": "4/20",
+        "paper_coverage": 0.8,
+        "below_threshold": 1
+      },
+      "E-noBM25": {
+        "evidence_phrases": "16/40",
+        "questions_all_evidence": "2/20",
+        "paper_coverage": 0.8,
+        "below_threshold": 1
+      },
+      "E-8": {
+        "evidence_phrases": "16/40",
+        "questions_all_evidence": "2/20",
+        "paper_coverage": 0.8,
+        "below_threshold": 1
+      }
+    }
+  },
+  "detector_fires": "24/55",
+  "prompt_tokens": [
+    {
+      "id": "Q002",
+      "approx_tokens": 3318,
+      "chunk_tokens": 3354
+    },
+    {
+      "id": "Q005",
+      "approx_tokens": 3356,
+      "chunk_tokens": 3845
+    },
+    {
+      "id": "Q008",
+      "approx_tokens": 2975,
+      "chunk_tokens": 3076
+    },
+    {
+      "id": "Q016",
+      "approx_tokens": 3057,
+      "chunk_tokens": 2938
+    },
+    {
+      "id": "Q017",
+      "approx_tokens": 3111,
+      "chunk_tokens": 3203
+    },
+    {
+      "id": "Q019",
+      "approx_tokens": 2731,
+      "chunk_tokens": 2648
+    },
+    {
+      "id": "Q027",
+      "approx_tokens": 3537,
+      "chunk_tokens": 3708
+    },
+    {
+      "id": "Q031",
+      "approx_tokens": 3254,
+      "chunk_tokens": 3224
+    },
+    {
+      "id": "Q032",
+      "approx_tokens": 3184,
+      "chunk_tokens": 3447
+    },
+    {
+      "id": "Q035",
+      "approx_tokens": 4291,
+      "chunk_tokens": 4273
+    },
+    {
+      "id": "Q037",
+      "approx_tokens": 3542,
+      "chunk_tokens": 3735
+    },
+    {
+      "id": "Q038",
+      "approx_tokens": 3069,
+      "chunk_tokens": 3025
+    },
+    {
+      "id": "Q042",
+      "approx_tokens": 2989,
+      "chunk_tokens": 2871
+    },
+    {
+      "id": "Q047",
+      "approx_tokens": 3113,
+      "chunk_tokens": 3143
+    },
+    {
+      "id": "Q049",
+      "approx_tokens": 3015,
+      "chunk_tokens": 2713
+    },
+    {
+      "id": "Q050",
+      "approx_tokens": 3226,
+      "chunk_tokens": 3273
+    },
+    {
+      "id": "Q051",
+      "approx_tokens": 3286,
+      "chunk_tokens": 3258
+    },
+    {
+      "id": "Q052",
+      "approx_tokens": 2308,
+      "chunk_tokens": 2207
+    },
+    {
+      "id": "Q054",
+      "approx_tokens": 3387,
+      "chunk_tokens": 3272
+    },
+    {
+      "id": "Q055",
+      "approx_tokens": 3417,
+      "chunk_tokens": 3537
+    },
+    {
+      "id": "Q056",
+      "approx_tokens": 3158,
+      "chunk_tokens": 3502
+    },
+    {
+      "id": "Q059",
+      "approx_tokens": 3564,
+      "chunk_tokens": 3748
+    },
+    {
+      "id": "Q060",
+      "approx_tokens": 3837,
+      "chunk_tokens": 3898
+    },
+    {
+      "id": "Q061",
+      "approx_tokens": 2628,
+      "chunk_tokens": 2440
+    }
+  ],
+  "prompt_budget": 7168,
+  "success_criterion_met": false,
+  "rows": [
+    {
+      "id": "Q001",
+      "type": "single",
+      "question": "What share of input tokens does BERT mask during pre-training?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      }
+    },
+    {
+      "id": "Q002",
+      "type": "single",
+      "question": "What limitation of the basic encoder-decoder did Bahdanau et al. set out to fix?",
+      "named": [
+        "1409.0473",
+        "1508.04025"
+      ],
+      "subqueries": [
+        "What limitation did Bahdanau et al. address in their encoder-decoder model?",
+        "What limitation of the basic encoder-decoder did Bahdanau et al. aim to fix?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7192
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7202
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6946
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6946
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6946
+      }
+    },
+    {
+      "id": "Q003",
+      "type": "single",
+      "question": "What two kinds of attention do Luong et al. compare?",
+      "named": [
+        "1508.04025"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      }
+    },
+    {
+      "id": "Q004",
+      "type": "single",
+      "question": "How fast is the convolutional seq2seq model at translating, compared with Wu et al.'s recurrent system?",
+      "named": [
+        "1705.03122"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      }
+    },
+    {
+      "id": "Q005",
+      "type": "single",
+      "question": "How much longer are the dependencies Transformer-XL learns compared with RNNs and vanilla Transformers?",
+      "named": [
+        "1901.02860",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "How much longer are the dependencies Transformer-XL learns compared with RNNs?",
+        "How much longer are the dependencies Transformer-XL learns compared with vanilla Transformers?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7886
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7962
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7753
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7886
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7753
+      }
+    },
+    {
+      "id": "Q006",
+      "type": "single",
+      "question": "What did ALiBi's 1.3B-parameter model trained on 1024 tokens achieve when tested on 2048 tokens?",
+      "named": [
+        "2108.12409"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      }
+    },
+    {
+      "id": "Q007",
+      "type": "single",
+      "question": "How does Reformer change the cost of attention with sequence length?",
+      "named": [
+        "2001.04451"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      }
+    },
+    {
+      "id": "Q008",
+      "type": "single",
+      "question": "How does Mamba's inference throughput compare with Transformers?",
+      "named": [
+        "2312.00752",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "Mamba's inference throughput comparison with Transformers?",
+        "MLPs comparison with Transformers?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8591
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      }
+    },
+    {
+      "id": "Q009",
+      "type": "single",
+      "question": "Which token receives a surprisingly large share of BERT's attention, and why do the authors think so?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      }
+    },
+    {
+      "id": "Q010",
+      "type": "single",
+      "question": "How many encoder heads could Voita et al. prune on English-Russian WMT, and at what BLEU cost?",
+      "named": [
+        "1905.09418"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      }
+    },
+    {
+      "id": "Q011",
+      "type": "single",
+      "question": "On which character-level benchmarks does Longformer report state-of-the-art results?",
+      "named": [
+        "2004.05150"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      }
+    },
+    {
+      "id": "Q012",
+      "type": "single",
+      "question": "What does FAVOR+ stand for in the Performer paper?",
+      "named": [
+        "2009.14794"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      }
+    },
+    {
+      "id": "Q013",
+      "type": "single",
+      "question": "By how much does DynamicConv improve on the best known WMT En-De result?",
+      "named": [
+        "1901.10430"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      }
+    },
+    {
+      "id": "Q014",
+      "type": "single",
+      "question": "According to Jain and Wallace, how do attention weights relate to gradient-based feature importance?",
+      "named": [
+        "1908.04626"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      }
+    },
+    {
+      "id": "Q015",
+      "type": "multi",
+      "question": "Which uses more attention heads per layer, BERT-base or the base Transformer?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      }
+    },
+    {
+      "id": "Q016",
+      "type": "multi",
+      "question": "Which reduces self-attention cost more: Sparse Transformers or Linformer?",
+      "named": [
+        "2006.04768",
+        "1904.10509",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "Does Linformer reduce self-attention cost?",
+        "Does Sparse Transformers reduce self-attention cost?",
+        "Not relevant"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8617
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      }
+    },
+    {
+      "id": "Q017",
+      "type": "multi",
+      "question": "How did models do on Long Range Arena's Path-X task, and which later model solved it?",
+      "named": [
+        "2011.04006",
+        "2111.00396"
+      ],
+      "subqueries": [
+        "How did models perform on Path-X task in Long Range Arena?",
+        "Which later model solved Path-X task?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7791
+      },
+      "C": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8064
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7759
+      },
+      "E-noBM25": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7759
+      },
+      "E-8": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7759
+      }
+    },
+    {
+      "id": "Q018",
+      "type": "multi",
+      "question": "The original Transformer used a learning-rate warm-up. Is warm-up still needed for a Pre-LN Transformer?",
+      "named": [
+        "2002.04745"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      }
+    },
+    {
+      "id": "Q019",
+      "type": "multi",
+      "question": "How do ALiBi and RoPE each represent token position?",
+      "named": [
+        "2108.12409",
+        "2104.09864"
+      ],
+      "subqueries": [
+        "How does ALiBi represent token position?",
+        "How does RoPE represent token position?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7433
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      }
+    },
+    {
+      "id": "Q026",
+      "type": "single",
+      "question": "How many attention heads does RNMT+ use in its attention module?",
+      "named": [
+        "1804.09849"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      }
+    },
+    {
+      "id": "Q027",
+      "type": "single",
+      "question": "How much faster can a BERT-based model run at inference after pruning attention heads, according to Michel et al.?",
+      "named": [
+        "1810.04805",
+        "1905.10650"
+      ],
+      "subqueries": [
+        "Pruning attention heads in BERT: inference speedup?",
+        "Inference speedup from pruning attention heads?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8555
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      }
+    },
+    {
+      "id": "Q028",
+      "type": "single",
+      "question": "How was the final base Transformer model obtained from its training checkpoints?",
+      "named": [],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      }
+    },
+    {
+      "id": "Q029",
+      "type": "single",
+      "question": "In BERT's next sentence prediction task, how often is the second sentence the true next sentence?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      }
+    },
+    {
+      "id": "Q030",
+      "type": "single",
+      "question": "What text corpora was BERT pre-trained on, and how big were they?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      }
+    },
+    {
+      "id": "Q031",
+      "type": "single",
+      "question": "What happens to a basic encoder-decoder's translation quality as sentences get longer, as cited by Bahdanau et al.?",
+      "named": [
+        "1409.0473",
+        "1508.04025"
+      ],
+      "subqueries": [
+        "How does translation quality change with sentence length in encoder-decoder models?",
+        "Does attention improve translation quality for longer sentences?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8785
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      }
+    },
+    {
+      "id": "Q032",
+      "type": "single",
+      "question": "What BLEU score did Luong et al.'s ensemble reach on WMT'15 English-German?",
+      "named": [
+        "1508.04025",
+        "2108.12409"
+      ],
+      "subqueries": [
+        "BLEU score Luong et al. ensemble WMT'15 English-German",
+        "What BLEU score did Luong et al.'s ensemble reach on WMT'15 English-German?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7528
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      },
+      "E-noBM25": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      },
+      "E-8": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      }
+    },
+    {
+      "id": "Q033",
+      "type": "single",
+      "question": "What non-linearity does the convolutional seq2seq model use, and why?",
+      "named": [],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      }
+    },
+    {
+      "id": "Q034",
+      "type": "single",
+      "question": "Why does Transformer-XL use relative rather than absolute positional encodings?",
+      "named": [
+        "1901.02860"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      }
+    },
+    {
+      "id": "Q035",
+      "type": "single",
+      "question": "How are ALiBi's per-head slopes chosen for an 8-head model?",
+      "named": [
+        "2108.12409",
+        "2312.00752"
+      ],
+      "subqueries": [
+        "How are ALiBi's per-head slopes chosen for an 8-head model?",
+        "Relevant?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      }
+    },
+    {
+      "id": "Q036",
+      "type": "single",
+      "question": "Which long-document Chinese legal dataset is RoFormer evaluated on?",
+      "named": [
+        "2104.09864"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      }
+    },
+    {
+      "id": "Q037",
+      "type": "single",
+      "question": "What problem do Xiong et al. find with Post-LN Transformers at initialization?",
+      "named": [
+        "2002.04745",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "Xiong et al. Post-LN Transformers initialization issues",
+        "What problem do Xiong et al. find with Post-LN Transformers at initialization?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8131
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      }
+    },
+    {
+      "id": "Q038",
+      "type": "single",
+      "question": "How do Sparse Transformers reduce memory use during training?",
+      "named": [
+        "1904.10509",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "Sparse Transformers: How do they reduce memory use during training?",
+        "MLPs: How do they relate to Sparse Transformers' memory usage?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8316
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7979
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7867
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7867
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7867
+      }
+    },
+    {
+      "id": "Q039",
+      "type": "single",
+      "question": "What Longformer variant handles long-document sequence-to-sequence tasks?",
+      "named": [
+        "2004.05150"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      }
+    },
+    {
+      "id": "Q040",
+      "type": "single",
+      "question": "Why does Reformer use reversible residual layers?",
+      "named": [
+        "2001.04451"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      }
+    },
+    {
+      "id": "Q041",
+      "type": "single",
+      "question": "What property of self-attention does Linformer exploit?",
+      "named": [
+        "2006.04768"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      }
+    },
+    {
+      "id": "Q042",
+      "type": "single",
+      "question": "How long are the sequences in Long Range Arena's ListOps task?",
+      "named": [
+        "2011.04006",
+        "2111.00396"
+      ],
+      "subqueries": [
+        "What is the sequence length in Long Range Arena's ListOps task?",
+        "Does this paper discuss ListOps task sequence length?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8214
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      }
+    },
+    {
+      "id": "Q043",
+      "type": "single",
+      "question": "What is the gating component at the core of gMLP called?",
+      "named": [
+        "2105.08050"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      }
+    },
+    {
+      "id": "Q044",
+      "type": "single",
+      "question": "What accuracy does S4 reach on sequential CIFAR-10?",
+      "named": [
+        "2111.00396"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      },
+      "C": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      },
+      "E": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      }
+    },
+    {
+      "id": "Q045",
+      "type": "single",
+      "question": "What change makes Mamba's state space model 'selective'?",
+      "named": [
+        "2312.00752"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      }
+    },
+    {
+      "id": "Q046",
+      "type": "single",
+      "question": "What roles do the important attention heads play, according to Voita et al.?",
+      "named": [
+        "1905.09418"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      },
+      "C": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      },
+      "E": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      }
+    },
+    {
+      "id": "Q047",
+      "type": "multi",
+      "question": "Which language pairs do Bahdanau et al. and Luong et al. mainly evaluate on?",
+      "named": [
+        "1409.0473",
+        "1508.04025"
+      ],
+      "subqueries": [
+        "Which language pairs are evaluated?",
+        "Which language pairs are evaluated?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.5536
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6862
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.535
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.5368
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.5119
+      }
+    },
+    {
+      "id": "Q048",
+      "type": "multi",
+      "question": "How many layers does BERT-base have compared with the original Transformer's encoder?",
+      "named": [
+        "1810.04805"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      }
+    },
+    {
+      "id": "Q049",
+      "type": "multi",
+      "question": "What do Michel et al. and Voita et al. each find about removing attention heads from trained models?",
+      "named": [
+        "1905.10650",
+        "1905.09418"
+      ],
+      "subqueries": [
+        "What do Michel et al. find about removing attention heads?",
+        "What does Voita et al. find about removing attention heads?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.739
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      },
+      "E-noBM25": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      }
+    },
+    {
+      "id": "Q050",
+      "type": "multi",
+      "question": "How do Reformer and Longformer each make attention cheaper on long inputs?",
+      "named": [
+        "2001.04451",
+        "2004.05150"
+      ],
+      "subqueries": [
+        "How does Reformer make attention cheaper on long inputs?",
+        "How does Longformer make attention cheaper on long inputs?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7776
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      }
+    },
+    {
+      "id": "Q051",
+      "type": "multi",
+      "question": "Linformer and Performer both give linear attention. How do their assumptions differ?",
+      "named": [
+        "2006.04768",
+        "2009.14794"
+      ],
+      "subqueries": [
+        "What are the key assumptions in Linformer?",
+        "What distinct assumptions does Performer have?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7418
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7331
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6823
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6823
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6823
+      }
+    },
+    {
+      "id": "Q052",
+      "type": "multi",
+      "question": "Which model performed most consistently in the original Long Range Arena paper, and how much does S4 improve on LRA baselines?",
+      "named": [
+        "2011.04006",
+        "2111.00396"
+      ],
+      "subqueries": [
+        "Which model performed most consistently in LRA?",
+        "How much does S4 improve on LRA baselines?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      },
+      "C": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      },
+      "E-8": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      }
+    },
+    {
+      "id": "Q053",
+      "type": "multi",
+      "question": "How do the convolutions in ConvS2S and DynamicConv differ?",
+      "named": [
+        "1901.10430"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      }
+    },
+    {
+      "id": "Q054",
+      "type": "multi",
+      "question": "What do Transformer-XL and ALiBi use instead of absolute position embeddings?",
+      "named": [
+        "1901.02860",
+        "2108.12409"
+      ],
+      "subqueries": [
+        "Transformer-XL alternative to absolute position embeddings",
+        "ALiBi alternative to absolute position embeddings"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8067
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8525
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7991
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7991
+      }
+    },
+    {
+      "id": "Q055",
+      "type": "multi",
+      "question": "How many attention heads do Clark et al. analyse, and how does that number follow from BERT-base's size?",
+      "named": [
+        "1810.04805",
+        "1906.04341"
+      ],
+      "subqueries": [
+        "How many attention heads does BERT-base have?",
+        "How does the number of attention heads in Clark et al. follow from BERT-base's size?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7968
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      }
+    },
+    {
+      "id": "Q056",
+      "type": "multi",
+      "question": "Sparse Transformers and Longformer both report enwik8 results. What does each claim?",
+      "named": [
+        "2004.05150",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "What results does Longformer claim on enwik8?",
+        "What results does Sparse Transformers claim on enwik8?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8095
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7825
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8035
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8035
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8035
+      }
+    },
+    {
+      "id": "Q057",
+      "type": "multi",
+      "question": "Where is layer normalization placed in the original Transformer, and what do Xiong et al. find when it is moved inside the residual block?",
+      "named": [
+        "2002.04745"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      }
+    },
+    {
+      "id": "Q058",
+      "type": "multi",
+      "question": "How does RoPE inject position information differently from the original Transformer?",
+      "named": [
+        "2104.09864"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      }
+    },
+    {
+      "id": "Q059",
+      "type": "multi",
+      "question": "gMLP was tested in the BERT setup. What is BERT's main pre-training objective, and how did gMLP compare on it?",
+      "named": [
+        "1810.04805",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "What is BERT's main pre-training objective?",
+        "How did gMLP compare on BERT's pre-training objective?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8164
+      },
+      "C": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8175
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8164
+      },
+      "E-noBM25": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8164
+      },
+      "E-8": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8164
+      }
+    },
+    {
+      "id": "Q060",
+      "type": "multi",
+      "question": "Luong et al.'s local attention and Longformer both attend within a window. How is the window size set in each?",
+      "named": [
+        "2004.05150",
+        "1508.04025"
+      ],
+      "subqueries": [
+        "How is the window size set in Longformer?",
+        "How is the window size set in Luong et al.'s local attention?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.729
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7037
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6863
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.729
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6863
+      }
+    },
+    {
+      "id": "Q061",
+      "type": "multi",
+      "question": "Performer claims linear time complexity. How fast was it in the Long Range Arena efficiency benchmark?",
+      "named": [
+        "2011.04006",
+        "2111.00396"
+      ],
+      "subqueries": [
+        "Long Range Arena efficiency benchmark results?",
+        "Linear time complexity claim?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7284
+      },
+      "C": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7982
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7067
+      },
+      "E-noBM25": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7067
+      },
+      "E-8": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7067
+      }
+    }
+  ]
+}

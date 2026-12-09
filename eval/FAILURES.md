@@ -131,6 +131,9 @@ Run settings: `qwen2.5:7b` (Ollama, CPU), `bge-small-en-v1.5`, top_k 8, chunk 40
 
 - One shared top-8 list lets one paper crowd out the other: average coverage of the needed papers is 75% for multi-paper questions. Answer correctness: multi 7 correct / 4 partial / 8 wrong (of 19); single 23 / 5 / 7 (of 35).
 - **Fixable:** retrieve per named paper (the evidence map already does this) and merge.
+- **Follow-up (post-evaluation, 9 Dec):** retrieving per named paper was tried and helped little (multi-paper evidence 12/40 → 15/40 under vector, single-paper 19/37 → 16/37; PLAN.md). The bigger cause is underneath: for the question as asked, only 19 of 40 evidence passages rank in their own paper's top 4. A combined question is a poor query for each paper's half; per-paper sub-questions are the next thing to try.
+- **Follow-up 2 (9 Dec):** model-written per-paper sub-queries did not help on their own (multi 14/40, all evidence 2/20; within-paper top 4 fell from 19/40 to 14/40). A combined design is pre-registered in PLAN.md, to be judged on held-out questions.
+- **Follow-up 3 (9 Dec):** the combined design (both queries, vector + BM25, 12 passages) reached multi 19/40 and 4/20 all evidence, single 21/37: the best so far, but one passage short of its pre-registered criterion. Awaiting the held-out test.
 
 ## F10 — Incomplete answers
 

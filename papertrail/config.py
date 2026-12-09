@@ -53,6 +53,18 @@ class Settings(BaseSettings):
     hybrid_candidates: int = 30
     rrf_k: int = 60
     max_chunks_per_paper: int = 5
+    # Questions that name 2-4 papers search each named paper separately and share top_k among
+    # them (PLAN.md, named-paper retrieval pre-registration, 9 Dec). Off by default: the
+    # official run did not use it.
+    named_paper_retrieval: bool = False
+    # On top of that, the model writes one search query per named paper (one extra LLM call
+    # per such question; PLAN.md, per-paper sub-questions pre-registration, 9 Dec). Off by default.
+    subquestion_retrieval: bool = False
+    # Combined design: each named paper searched with the question and its sub-query, vector +
+    # BM25, RRF-merged; multi_paper_top_k passages for such questions (PLAN.md, combined
+    # multi-paper retrieval pre-registration, 9 Dec 17:50). Off by default.
+    multi_paper_fusion: bool = False
+    multi_paper_top_k: int = 12
 
     def snapshot(self) -> dict:
         """JSON-safe copy of the settings, stored with each run."""

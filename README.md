@@ -48,6 +48,16 @@ After the official run, a **hybrid retrieval** option (BM25 keyword search fused
 
 On a targeted re-run of the 18 affected questions ([`post-eval-hybrid-targeted-…`](eval/results/post-eval-hybrid-targeted-20261127-160016/metrics.md)), 9 of the 13 false refusals were answered; the correctness of those new answers was not hand-labelled, and a first reading shows some are wrong. These are post-evaluation results on the same question set that revealed the problem, so they are not a replacement for the official numbers.
 
+A second post-evaluation change, **named-paper retrieval** ([pre-registered](PLAN.md) 9 Dec, off by default), detects which papers a question names and searches each one separately. It did **not** meet its success criterion ([`post-eval-named-retrieval-…`](eval/results/post-eval-named-retrieval-20261209-173041/results.json)):
+
+| | Vector | Vector + named | Hybrid | Hybrid + named |
+|---|---|---|---|---|
+| Multi-paper: evidence passages retrieved | 12 / 40 | 15 / 40 | 11 / 40 | 12 / 40 |
+| Multi-paper: questions with all evidence | 0 / 20 | 1 / 20 | 0 / 20 | 0 / 20 |
+| Single-paper: evidence passages retrieved | 19 / 37 | 16 / 37 | 27 / 37 | 27 / 37 |
+
+The reason: even when both papers are found, the passage with the answer is in its own paper's top 4 for only 19 of the 40 passages, because one combined question is a poor search query for each paper's half of it. A follow-up that had the model write one search query per paper also missed its criterion (multi-paper evidence 14/40, all evidence 2/20, single-paper 17/37; [`post-eval-subq-retrieval-…`](eval/results/post-eval-subq-retrieval-20261209-175001/results.json)): on their own, the model's queries ranked the answer passages lower than the original question did. A combined design (each named paper searched with both queries, keyword plus vector search, 12 passages instead of 8) came closest: multi-paper evidence 19/40 and all evidence 4/20, with single-paper evidence 21/37 ([`post-eval-fusion-retrieval-…`](eval/results/post-eval-fusion-retrieval-20261209-175918/results.json)). It still missed its pre-registered target (≥ 20/40) by one passage, and it was the third design tried on these 20 questions, so it stays off by default until it is tested on new author-written questions.
+
 ## How it works
 
 ```mermaid
@@ -158,7 +168,7 @@ PLAN.md       plan, decisions, and day-by-day log, including pre-registrations
 
 ## Future work
 
-Per-paper retrieval for multi-paper questions, a person-written paraphrased question set to compare retrieval fairly, a stronger verifier (checking one claim per call), and fixing the citation rule (F7). Out of scope for this project: see [`FUTURE.md`](FUTURE.md).
+Better retrieval for multi-paper questions (per-paper search and per-paper sub-questions were tried and were not enough, see above), a person-written paraphrased question set to compare retrieval fairly, a stronger verifier (checking one claim per call), and fixing the citation rule (F7). Out of scope for this project: see [`FUTURE.md`](FUTURE.md).
 
 ## Acknowledgements
 

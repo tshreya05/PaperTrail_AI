@@ -3,14 +3,26 @@ import { BottomRow } from "./components/BottomRow";
 import { EvidenceCard } from "./components/EvidenceCard";
 import { Hero } from "./components/Hero";
 import { Modals } from "./components/Modals";
+import { ReadingView } from "./components/ReadingView";
 import { Sidebar } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { EvaluationPage, EvidencePage, PapersPage, SettingsPage } from "./pages/Pages";
 import { AppProvider, useApp } from "./state";
 
 function Dashboard() {
+  const { reading, turns, openReading } = useApp();
+  if (reading) return <ReadingView />;
   return (
-    <>
+    <div className="motion-safe:animate-fade-in">
+      {turns.length > 0 && (
+        <button
+          type="button"
+          onClick={openReading}
+          className="mb-3 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-primary-dark shadow-card hover:bg-violet-50"
+        >
+          Return to reading mode ({turns.length} {turns.length === 1 ? "question" : "questions"}) →
+        </button>
+      )}
       <Hero />
       <div className="mt-4 grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-[62fr_38fr]">
         <AskCard />
@@ -19,7 +31,7 @@ function Dashboard() {
       <div className="mt-4">
         <BottomRow />
       </div>
-    </>
+    </div>
   );
 }
 

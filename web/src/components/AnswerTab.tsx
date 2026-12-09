@@ -34,6 +34,94 @@ export function RefusalCard({ answer }: { answer: AskResponse }) {
   );
 }
 
+/** Green "grounded in N sources" banner, or amber when some claims could not be verified. */
+export function AnswerBanner({ answer }: { answer: AskResponse }) {
+  const warn = unverified(answer);
+  const n = answer.citations.length;
+  return warn ? (
+    <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-unaddressed-bg px-4 py-2 text-sm text-amber-800">
+      <TriangleAlert size={16} />
+      {warn.count} of {warn.total} claims could not be verified — tagged in the answer
+    </div>
+  ) : (
+    <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">
+      <CheckCircle2 size={16} className="text-supports" />
+      Answer grounded in {n} {n === 1 ? "source" : "sources"} • with page citations
+    </div>
+  );
+}
+
+/** The answer text with [n] markers rendered as citation buttons and the verifier's tags as pills. */
+export function AnswerText({
+  answer,
+  papers,
+  onCite,
+  activeCite,
+  className = "text-[13px] leading-relaxed",
+}: {
+  answer: AskResponse;
+  papers: Map<string, number>;
+  onCite: (index: number) => void;
+  activeCite?: number;
+  className?: string;
+}) {
+  const cites = answer.citations;
+  return (
+    <p className={className}>
+      {parseAnswer(answer.final_answer).map((s, i) => {
+        if (s.kind === "text") return <span key={i}>{s.text}</span>;
+        if (s.kind === "tag")
+          return (
+            <span
+              key={i}
+              title={s.label === "unsupported" ? "The cited passage does not support this claim" : "The cited passage contradicts this claim"}
+              className={`mx-0.5 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                s.label === "unsupported" ? "bg-unaddressed-bg text-amber-800" : "bg-contradicts-bg text-red-700"
+              }`}
+            >
+              {s.label === "unsupported" ? "⚠ unsupported" : "✖ contradicted"}
+            </span>
+          );
+        const idx = cites.findIndex((c) => c.n === s.n);
+        if (idx < 0) return <span key={i}>[{s.n}]</span>;
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onCite(idx)}
+            className={`mx-0.5 rounded px-0.5 font-medium text-primary transition-colors hover:underline ${
+              activeCite === idx ? "bg-violet-100" : ""
+            }`}
+          >
+            [{citationLabel(cites[idx], papers)}]
+          </button>
+        );
+      })}
+    </p>
+  );
+}
+
+/** The claims the verifier labelled supported. */
+export function Takeaways({ answer, limit = 4 }: { answer: AskResponse; limit?: number }) {
+  const takeaways = answer.claims.filter((c) => c.label === "supported");
+  if (takeaways.length === 0) return null;
+  return (
+    <section className="mt-3 border-t border-line pt-2" aria-label="Key takeaways">
+      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary-dark">
+        <Lightbulb size={16} className="text-unaddressed" /> Key Takeaways (verified claims)
+      </h3>
+      <ul className="space-y-1 text-[13px]">
+        {takeaways.slice(0, limit).map((c) => (
+          <li key={c.id} className="flex gap-2">
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            {c.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function AnswerTab({ answer }: { answer: AskResponse }) {
   const papers = useMemo(() => paperNumbers(answer.citations), [answer]);
   const [sel, setSel] = useState(0);
@@ -47,8 +135,6 @@ export function AnswerTab({ answer }: { answer: AskResponse }) {
 
   const cites = answer.citations;
   const current = cites[sel];
-  const warn = unverified(answer);
-  const takeaways = answer.claims.filter((c) => c.label === "supported");
   const select = (i: number) => {
     setSel(i);
     setPicked(true);
@@ -56,65 +142,12 @@ export function AnswerTab({ answer }: { answer: AskResponse }) {
 
   return (
     <div>
-      {warn ? (
-        <div role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-unaddressed-bg px-4 py-2 text-sm text-amber-800">
-          <TriangleAlert size={16} />
-          {warn.count} of {warn.total} claims could not be verified — tagged in the answer
-        </div>
-      ) : (
-        <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">
-          <CheckCircle2 size={16} className="text-supports" />
-          Answer grounded in {cites.length} {cites.length === 1 ? "source" : "sources"} • with page citations
-        </div>
-      )}
+      <AnswerBanner answer={answer} />
 
       <div className="flex gap-5">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] leading-relaxed">
-            {parseAnswer(answer.final_answer).map((s, i) => {
-              if (s.kind === "text") return <span key={i}>{s.text}</span>;
-              if (s.kind === "tag")
-                return (
-                  <span
-                    key={i}
-                    title={s.label === "unsupported" ? "The cited passage does not support this claim" : "The cited passage contradicts this claim"}
-                    className={`mx-0.5 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                      s.label === "unsupported" ? "bg-unaddressed-bg text-amber-800" : "bg-contradicts-bg text-red-700"
-                    }`}
-                  >
-                    {s.label === "unsupported" ? "⚠ unsupported" : "✖ contradicted"}
-                  </span>
-                );
-              const idx = cites.findIndex((c) => c.n === s.n);
-              if (idx < 0) return <span key={i}>[{s.n}]</span>;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => select(idx)}
-                  className="mx-0.5 font-medium text-primary hover:underline"
-                >
-                  [{citationLabel(cites[idx], papers)}]
-                </button>
-              );
-            })}
-          </p>
-
-          {takeaways.length > 0 && (
-            <section className="mt-3 border-t border-line pt-2" aria-label="Key takeaways">
-              <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary-dark">
-                <Lightbulb size={16} className="text-unaddressed" /> Key Takeaways (verified claims)
-              </h3>
-              <ul className="space-y-1 text-[13px]">
-                {takeaways.slice(0, 4).map((c) => (
-                  <li key={c.id} className="flex gap-2">
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    {c.text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <AnswerText answer={answer} papers={papers} onCite={select} />
+          <Takeaways answer={answer} />
         </div>
 
         {current && (

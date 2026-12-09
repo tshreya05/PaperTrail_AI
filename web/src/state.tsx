@@ -6,6 +6,20 @@ export type Page = "workspace" | "papers" | "map" | "eval" | "settings";
 export type Tab = "answer" | "claims" | "map" | "sources";
 export type Busy = { kind: "ask" | "map"; question: string; startedAt: number } | null;
 
+/** One question and its answer in the reading view's conversation. */
+export interface Turn {
+  id: number;
+  question: string;
+  answer: AskResponse | null; // null while pending or on error
+  error: string | null;
+}
+
+/** Which citation the paper pane shows: the turn it belongs to and its index in that answer's citations. */
+export interface Focus {
+  turnId: number;
+  cite: number;
+}
+
 const NAME_KEY = "papertrail.displayName";
 const WS_KEY = "papertrail.workspace";
 
@@ -34,6 +48,13 @@ interface AppState {
   evidence: EvidenceMap | null;
   mapFilter: "contradicting" | null;
   runAsk: (q: string) => Promise<void>;
+  /** Reading view: split screen with the cited paper on one side and the conversation on the other. */
+  reading: boolean;
+  closeReading: () => void;
+  openReading: () => void;
+  turns: Turn[];
+  focus: Focus | null;
+  setFocus: (f: Focus) => void;
   runMap: (q: string, opts?: { asClaim?: boolean; filter?: "contradicting" | null; documentIds?: string[] }) => Promise<void>;
   uploadOpen: boolean;
   setUploadOpen: (b: boolean) => void;
@@ -76,6 +97,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [limitationsOpen, setLimitationsOpen] = useState(false);
   const [newWorkspaceOpen, setNewWorkspaceOpen] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [focus, setFocus] = useState<Focus | null>(null);
+  const turnSeq = useRef(0);
   const questionInput = useRef<HTMLInputElement | null>(null);
 
   const workspace = useMemo(() => workspaces.find((w) => w.id === wsId) ?? null, [workspaces, wsId]);
@@ -130,6 +155,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAnswer(null);
     setEvidence(null);
     setError(null);
+    setTurns([]);
+    setFocus(null);
+    setReading(false);
     void refreshDocs();
     void refreshRuns();
   }, [wsId, refreshDocs, refreshRuns]);
@@ -158,15 +186,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const runAsk = useCallback(
     async (q: string) => {
       if (!wsId || busy || !q.trim()) return;
+      const id = ++turnSeq.current;
       setError(null);
+      setTurns((t) => [...t, { id, question: q.trim(), answer: null, error: null }]);
+      setReading(true);
       setBusy({ kind: "ask", question: q, startedAt: Date.now() });
       try {
         const a = await api.ask(wsId, q.trim());
         setAnswer(a);
         setTab("answer");
+        setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer: a } : x)));
+        if (!a.refused && a.citations.length > 0) setFocus({ turnId: id, cite: 0 });
         void refreshRuns();
       } catch (e) {
-        setError((e as Error).message);
+        const msg = (e as Error).message;
+        setError(msg);
+        setTurns((t) => t.map((x) => (x.id === id ? { ...x, error: msg } : x)));
       } finally {
         setBusy(null);
       }
@@ -223,6 +258,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     evidence,
     mapFilter,
     runAsk,
+    reading,
+    closeReading: () => setReading(false),
+    openReading: () => setReading(true),
+    turns,
+    focus,
+    setFocus,
     runMap,
     uploadOpen,
     setUploadOpen,

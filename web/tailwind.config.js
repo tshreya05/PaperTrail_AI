@@ -16,6 +16,18 @@ export default {
       },
       boxShadow: { card: "0 4px 24px rgba(76, 29, 149, 0.06)" },
       borderRadius: { "2xl": "16px" },
+      keyframes: {
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "rise-in": { from: { opacity: "0", transform: "translateY(12px)" }, to: { opacity: "1", transform: "none" } },
+        "slide-in-left": { from: { opacity: "0", transform: "translateX(-32px)" }, to: { opacity: "1", transform: "none" } },
+        "slide-in-right": { from: { opacity: "0", transform: "translateX(32px)" }, to: { opacity: "1", transform: "none" } },
+      },
+      animation: {
+        "fade-in": "fade-in 300ms ease-out both",
+        "rise-in": "rise-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "slide-in-left": "slide-in-left 450ms cubic-bezier(0.22, 1, 0.36, 1) both",
+        "slide-in-right": "slide-in-right 450ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both",
+      },
     },
   },
   plugins: [],

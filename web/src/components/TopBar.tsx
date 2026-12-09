@@ -34,7 +34,8 @@ function StatusIndicator() {
 }
 
 export function TopBar() {
-  const { displayName, workspace } = useApp();
+  const { displayName, workspace, reading, page } = useApp();
+  const compact = reading && page === "workspace"; // reading view: give the space to the paper and the conversation
   const wsId = workspace?.id;
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
@@ -75,10 +76,12 @@ export function TopBar() {
   }, [q, wsId]);
 
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
+    <header className={`flex flex-wrap justify-between gap-4 ${compact ? "items-center" : "items-start"}`}>
       <div>
-        <h1 className="text-[28px] font-bold leading-tight">Welcome back, {displayName}! 👋</h1>
-        <p className="text-sm text-ink/80">Turn your research papers into verified insights.</p>
+        <h1 className={`font-bold leading-tight transition-all duration-300 ${compact ? "text-lg" : "text-[28px]"}`}>
+          Welcome back, {displayName}! 👋
+        </h1>
+        {!compact && <p className="text-sm text-ink/80">Turn your research papers into verified insights.</p>}
       </div>
       <div className="flex items-center gap-3">
         <div className="relative" ref={box}>

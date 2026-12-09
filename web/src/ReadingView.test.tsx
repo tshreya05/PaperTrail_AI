@@ -49,7 +49,10 @@ describe("reading view", () => {
       expect.stringContaining("/documents/d1/pages/4.png"),
     );
     expect(within(paper()).getByText("Page 4 of 12")).toBeInTheDocument();
-    expect(within(paper()).getByText(/Tree cover can lower surface temperature/)).toBeInTheDocument();
+    expect(within(paper()).queryByText(/Tree cover can lower surface temperature/)).not.toBeInTheDocument();
+    const passage = within(conversation()).getByRole("region", { name: "Cited passage" });
+    expect(within(passage).getByText(/Tree cover can lower surface temperature/)).toBeInTheDocument();
+    expect(within(passage).getByText(/Paper 1, p\. 4/)).toBeInTheDocument();
     expect(within(conversation()).getByText("How do urban green spaces affect temperature?")).toBeInTheDocument();
   });
 
@@ -60,7 +63,8 @@ describe("reading view", () => {
     expect(within(paper()).getByRole("img", { name: "Climate Change Impacts, page 7" })).toBeInTheDocument();
     expect(within(paper()).getByText("Page 7 of 18")).toBeInTheDocument();
     expect(within(paper()).getByRole("tab", { name: /Paper 2/ })).toHaveAttribute("aria-selected", "true");
-    expect(within(paper()).getByText(/In dense cities the reduction in tempera/)).toBeInTheDocument();
+    const passage = within(conversation()).getByRole("region", { name: "Cited passage" });
+    expect(within(passage).getByText(/In dense cities the reduction in tempera/)).toBeInTheDocument();
   });
 
   it("browses neighbouring pages and returns to the cited one", async () => {
@@ -70,6 +74,22 @@ describe("reading view", () => {
     expect(within(paper()).getByRole("img", { name: "Urban Green Spaces and Temperature, page 5" })).toBeInTheDocument();
     await user.click(within(paper()).getByRole("button", { name: /Back to the cited page/ }));
     expect(within(paper()).getByText("Page 4 of 12")).toBeInTheDocument();
+  });
+
+  it("zooms the page in and out, rendered at high resolution", async () => {
+    mockFetch();
+    const user = await askFromDashboard();
+    const img = within(paper()).getByRole("img", { name: "Urban Green Spaces and Temperature, page 4" });
+    expect(img).toHaveAttribute("src", expect.stringContaining("zoom=2.5"));
+    expect(img.parentElement).toHaveStyle({ width: "100%" });
+    await user.click(within(paper()).getByRole("button", { name: "Zoom in" }));
+    expect(within(paper()).getByText("125%")).toBeInTheDocument();
+    expect(within(paper()).getByRole("img", { name: /page 4/ }).parentElement).toHaveStyle({ width: "125%" });
+    await user.click(within(paper()).getByRole("button", { name: "Zoom out" }));
+    await user.click(within(paper()).getByRole("button", { name: "Zoom out" }));
+    expect(within(paper()).getByText("75%")).toBeInTheDocument();
+    await user.click(within(paper()).getByTitle("Fit to width"));
+    expect(within(paper()).getByText("100%")).toBeInTheDocument();
   });
 
   it("goes back to the dashboard and can return to the conversation", async () => {

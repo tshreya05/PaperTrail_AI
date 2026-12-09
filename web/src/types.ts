@@ -1,0 +1,142 @@
+export interface Workspace {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface Doc {
+  id: string;
+  workspace_id: string;
+  filename: string;
+  title: string | null;
+  n_pages: number;
+  n_chunks: number;
+  created_at: string;
+}
+
+export interface Health {
+  status: string;
+  llm_model: string;
+  embedding_model: string;
+}
+
+export interface Citation {
+  n: number;
+  chunk_id: string;
+  document_id: string;
+  document_title: string;
+  page: number;
+  section: string;
+  score: number;
+  text: string;
+}
+
+export type ClaimLabel = "supported" | "unsupported" | "contradicted";
+
+export interface Claim {
+  id: string;
+  text: string;
+  sentence_index: number;
+  citations: number[];
+  label: ClaimLabel;
+  reason: string;
+  source: string;
+}
+
+export interface Verification {
+  supported: number;
+  unsupported: number;
+  contradicted: number;
+  total: number;
+  all_supported: boolean;
+}
+
+export interface AskResponse {
+  question: string;
+  refused: boolean;
+  refusal_reason: string | null;
+  citations: Citation[];
+  claims: Claim[];
+  verification: Verification | null;
+  final_answer: string;
+  answer: string;
+  top_score: number | null;
+  latency_ms: number;
+  run_id: string | null;
+}
+
+export type Stance = "supporting" | "contradicting" | "not_addressing";
+
+export interface Passage {
+  id: string;
+  page: number;
+  section: string | null;
+  text: string;
+  score: number | null;
+}
+
+export interface PaperStance {
+  document_id: string;
+  title: string;
+  stance: Stance;
+  reason: string;
+  quote: string;
+  quote_found: boolean | null;
+  passage: Passage | null;
+  top_score: number | null;
+  source: string;
+}
+
+export interface EvidenceMap {
+  question: string;
+  papers: PaperStance[];
+  counts: Record<Stance, number>;
+  latency_ms: number;
+  run_id: string | null;
+  /** "claim" when the user asked to verify a claim rather than a question. */
+  asClaim?: boolean;
+}
+
+export interface SearchHit {
+  id: string;
+  document_id: string;
+  document_title: string;
+  page: number;
+  text: string;
+  score: number;
+}
+
+export interface RunSummary {
+  id: string;
+  question: string;
+  mode: string;
+  created_at: string;
+  latency_ms: number | null;
+  claims: number;
+  claims_supported: number;
+  claims_unsupported: number;
+  claims_contradicted: number;
+}
+
+export interface EvalRate {
+  n: number;
+  of: number;
+  rate: number | null;
+}
+
+export interface EvaluationLatest {
+  run: string;
+  model: string | null;
+  started_at: string | null;
+  metrics: {
+    questions_scored: number;
+    refusal: Record<string, EvalRate>;
+    retrieval: Record<string, EvalRate>;
+    citations: Record<string, EvalRate | string>;
+    verifier: { claims: number; labels: Record<string, number>; [k: string]: unknown };
+    stances: Record<string, EvalRate | unknown[]>;
+    latency: Record<string, { median_s: number; max_s: number; n: number } | number>;
+    [k: string]: unknown;
+  };
+  failures: { id: string; title: string; body: string }[];
+}

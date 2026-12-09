@@ -1,0 +1,219 @@
+{
+  "run": "eval-20261127-090733",
+  "reportable": true,
+  "labels_sha256": "82be474ff1eda918059081e1401e3d5cce40553a0bf01fc08b52430b71931bd6",
+  "model": "qwen2.5:7b",
+  "questions_scored": 75,
+  "refusal": {
+    "unanswerable_refused": {
+      "n": 10,
+      "of": 10,
+      "rate": 1.0
+    },
+    "answerable_wrongly_refused": {
+      "n": 13,
+      "of": 55,
+      "rate": 0.236
+    }
+  },
+  "retrieval": {
+    "evidence_phrases_retrieved": {
+      "n": 31,
+      "of": 77,
+      "rate": 0.403
+    },
+    "questions_all_evidence_retrieved": {
+      "n": 19,
+      "of": 55,
+      "rate": 0.345
+    },
+    "questions_any_evidence_retrieved": {
+      "n": 31,
+      "of": 55,
+      "rate": 0.564
+    }
+  },
+  "citations": {
+    "answers_citing_evidence": {
+      "n": 20,
+      "of": 42,
+      "rate": 0.476
+    },
+    "answers_citing_all_evidence": {
+      "n": 16,
+      "of": 42,
+      "rate": 0.381
+    },
+    "citations_containing_evidence": {
+      "n": 21,
+      "of": 52,
+      "rate": 0.404
+    },
+    "note": "Proxy: a citation without the evidence phrase can still support its claim. Hand labels are the real measure."
+  },
+  "verifier": {
+    "claims": 57,
+    "labels": {
+      "supported": 42,
+      "unsupported": 9,
+      "contradicted": 6
+    },
+    "answers_fully_supported": {
+      "n": 29,
+      "of": 42,
+      "rate": 0.69
+    },
+    "answers_refused_when_verification_on": {
+      "n": 5,
+      "of": 42,
+      "rate": 0.119
+    },
+    "note": "Verifier's own labels: descriptive only. They must not be used as the measure of correctness."
+  },
+  "stances": {
+    "pairs_exact": {
+      "n": 20,
+      "of": 33,
+      "rate": 0.606
+    },
+    "wrong_direction": {
+      "n": 1,
+      "of": 33,
+      "rate": 0.03
+    },
+    "false_disagreement": {
+      "n": 4,
+      "of": 33,
+      "rate": 0.121
+    },
+    "missed_disagreement": {
+      "n": 3,
+      "of": 33,
+      "rate": 0.091
+    },
+    "questions_all_stances_correct": {
+      "n": 0,
+      "of": 10,
+      "rate": 0.0
+    },
+    "per_question": [
+      {
+        "id": "Q020",
+        "correct": 1,
+        "of": 3
+      },
+      {
+        "id": "Q021",
+        "correct": 3,
+        "of": 4
+      },
+      {
+        "id": "Q022",
+        "correct": 4,
+        "of": 5
+      },
+      {
+        "id": "Q062",
+        "correct": 2,
+        "of": 4
+      },
+      {
+        "id": "Q063",
+        "correct": 1,
+        "of": 2
+      },
+      {
+        "id": "Q064",
+        "correct": 2,
+        "of": 3
+      },
+      {
+        "id": "Q065",
+        "correct": 2,
+        "of": 4
+      },
+      {
+        "id": "Q066",
+        "correct": 1,
+        "of": 2
+      },
+      {
+        "id": "Q067",
+        "correct": 2,
+        "of": 3
+      },
+      {
+        "id": "Q068",
+        "correct": 2,
+        "of": 3
+      }
+    ]
+  },
+  "latency": {
+    "single": {
+      "median_s": 211,
+      "max_s": 346,
+      "n": 35
+    },
+    "multi": {
+      "median_s": 202,
+      "max_s": 295,
+      "n": 20
+    },
+    "unanswerable": {
+      "median_s": 116,
+      "max_s": 144,
+      "n": 10
+    },
+    "contradiction": {
+      "median_s": 267,
+      "max_s": 589,
+      "n": 10
+    },
+    "total_minutes": 256.1
+  },
+  "hand_labels": {
+    "claims_labelled": 57,
+    "unsupported_rate_verification_off": {
+      "n": 9,
+      "of": 57,
+      "rate": 0.158
+    },
+    "unsupported_rate_verification_on": {
+      "n": 5,
+      "of": 42,
+      "rate": 0.119
+    },
+    "supported_claims_wrongly_removed": {
+      "n": 11,
+      "of": 48,
+      "rate": 0.229
+    },
+    "verifier_precision_flagging_unsupported": {
+      "n": 4,
+      "of": 15,
+      "rate": 0.267
+    },
+    "verifier_recall_flagging_unsupported": {
+      "n": 4,
+      "of": 9,
+      "rate": 0.444
+    },
+    "answers_labelled": 54,
+    "answers_correct": {
+      "n": 30,
+      "of": 54,
+      "rate": 0.556
+    },
+    "answers_partially_correct": {
+      "n": 9,
+      "of": 54,
+      "rate": 0.167
+    },
+    "answers_wrong": {
+      "n": 15,
+      "of": 54,
+      "rate": 0.278
+    }
+  }
+}

@@ -1,0 +1,207 @@
+# PaperTrail AI — Project Plan
+
+Research assistant for uploaded papers: cited Q&A, claim-level verification, and a cross-paper evidence map.
+
+- **Duration:** 4 weeks, 2–3 h/day (~50 hours total)
+- **Start:** Thu 26 Nov 2026 · **Target finish:** Wed 23 Dec 2026
+- **Rule:** new features go in only through a checkpoint decision. Everything else goes to `FUTURE.md`.
+
+---
+
+## 1. Decisions (settled 26 Nov 2026)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| D1 | Cross-paper evidence map | **Keep** (may narrow at Checkpoint 3) |
+| D2 | LLM provider | **Local via Ollama** — `qwen2.5:7b` (default), `llama3.2:3b` for fast development; behind `papertrail/llm.py`, model set in `.env`. No paid API (changed 26 Nov). |
+| D3 | Embedding model | **`BAAI/bge-small-en-v1.5`** (local, sentence-transformers), fixed for all eval runs |
+| D4 | Vector store | **Qdrant, embedded mode** (`QdrantClient(path=...)`) — runs inside the Python process, persists to `data/qdrant/`. No Docker, no server, no API key (Docker would not run, changed 26 Nov). Switching to a Qdrant server later is one setting. |
+| D5 | Frontend | **Streamlit** |
+| D6 | Daily availability | 2–3 h/day (planned) |
+
+---
+
+## 2. Repository layout
+
+```
+papertrail/
+  api/            FastAPI app and routes
+  ingest/         PDF parsing (PyMuPDF), chunking, embedding
+  retrieval/      vector search, per-paper retrieval
+  answer/         grounded answering with chunk-ID citations, refusal
+  verify/         claim splitting and claim verification
+  evidence/       per-paper stance labelling, evidence table
+  llm.py          thin provider wrapper (model, temperature, caching)
+  db.py           SQLite: workspaces, documents, chunks, runs
+  config.py       settings (models, top-k, thresholds) — stored with every run
+eval/
+  papers/         evaluation PDFs (not committed if licensing is unclear)
+  questions.jsonl expected answers, expected citations, expected stances
+  run_eval.py     runs the system, writes results/<run_id>/
+  metrics.py      citation accuracy, retrieval recall, unsupported rate, stance accuracy
+  results/        one folder per run: config.json, outputs.jsonl, metrics.json
+  FAILURES.md     failure cases with explanation
+ui/               Streamlit app
+tests/
+README.md  PLAN.md  FUTURE.md  pyproject.toml  .env.example
+```
+
+---
+
+## 3. Data model (SQLite)
+
+- `workspaces(id, name, created_at)`
+- `documents(id, workspace_id, filename, title, n_pages, sha256, created_at)`
+- `chunks(id, document_id, page, section, text, token_count)`
+- `runs(id, workspace_id, question, mode, config_json, retrieved_json, answer_json, claims_json, evidence_json, latency_ms, created_at)`
+
+Every answer, claim label, and stance is traceable to a `runs` row.
+
+---
+
+## 4. Week-by-week plan
+
+### Week 1 — Grounded Q&A (26 Nov – 2 Dec)
+
+| Day | Task | Done when |
+|-----|------|-----------|
+| 1 ✅ | Repo, venv, `pyproject.toml`, FastAPI skeleton, `/health`, `.env.example` | `uvicorn` serves `/health` |
+| 2 ✅ | PDF parsing per page with PyMuPDF; heading detection (font-size heuristic); chunking (~400 tokens, overlap 50) with page + section metadata | Test PDF yields chunks with correct page numbers — *done 26 Nov: "Attention Is All You Need" → 37 chunks, all sections on correct pages, References skipped* |
+| 3 ✅ | SQLite schema; upload endpoint `POST /workspaces/{id}/documents`; dedupe by sha256 | Upload stores doc + chunks — *done 26 Nov: upload, list, chunks, delete routes; duplicate → 200; non-PDF and scanned PDF → 422* |
+| 4 ✅ | Embeddings + vector store; `retrieve(question, workspace, k)`; cache embeddings | Top-k chunks look relevant on 5 manual questions — *done 26 Nov: 5/5 expected passages at rank 1 on the Transformer paper; ~20 ms per search; off-topic top scores 0.41–0.53 vs on-topic 0.72–0.80* |
+| 5 ✅ | Answer generation: LLM answers only from retrieved chunks, cites `[chunk_id]`, mapped to page numbers; JSON output | `POST /ask` returns answer + citations — *done 26 Nov, on the Transformer paper with qwen2.5:7b: answers correct 5/5, citations correct 4/5 (F1 in `eval/FAILURES.md`), refusals correct 2/2; 103–199 s per answer on CPU. Threshold refusal and run logging also built (pulled forward from Day 6)* |
+| 6 ✅ | Refusal: relevance threshold on retrieval scores + model "not found" path; run logging | Off-topic question returns a clear refusal — *done 26 Nov: threshold calibrated to 0.61 with `eval/calibrate_threshold.py` on 40 labels written before scoring (`eval/results/calibration-20261126-120453`): refuses 10/10 off-topic, 0/20 answerable, 1/10 near-topic. Near-topic overlaps answerable (0.575–0.746 vs 0.662–0.867), so the LLM check handles those. Recalibrate on the full set in Week 3* |
+| 7 ✅ | Buffer / tests / clean-up | — *done 26 Nov: fixed F1 with prompt v2 (quote-then-cite + third person). On 8 labelled questions: evidence-bearing citations 6/8 → 8/8, first-person answers 2/8 → 0/8 (`eval/results/citation-fix-20261126-123446`). Code-side citation repair added but never triggered (0/11 sentences); quotes paraphrased in 3/11 (F2)* |
+
+**Checkpoint 1:** Ask a question about one paper → correct, cited answer with the right page? If not, fix ingestion and chunking before Week 2.
+
+> **Checkpoint 1 result (26 Nov): PASS.** Over HTTP, "What dropout rate was used for the base model?" → "P_drop = 0.1", cited p8 §5.4 (185 s); off-topic question refused instantly. Across Days 5–6: answers correct 6/6, citations correct 5/6, refusals correct 3/3. Open issues for Day 7: citation mislabelling (F1); answers sometimes copy the paper's first person ("we use").
+
+### Week 2 — Verification and evidence map (3 – 9 Dec)
+
+| Day | Task | Done when |
+|-----|------|-----------|
+| 8 ✅ | Claim splitter: answer → list of atomic claims, each keeping its citation | Claims round-trip on 10 sample answers — *done 26 Nov: 12 distinct logged answers, all round-trip (citations inherited exactly, no numbers dropped). LLM called only for compound or pronoun-led sentences (3 of 12 answers, ~25 s each); compound "base … while big …" split correctly. Limitation: a vestigial "These …" with nothing to refer to is left as is* |
+| 9 ✅ | Claim verifier: claim + cited passage → `supported / unsupported / contradicted` + short rationale | Labels returned in `/ask` response — *done 26 Nov: `/ask` returns `claims` (with label, reason) and a `verification` summary; `verify: false` turns it off. On 12 pre-labelled claims (true, wrong-number, wrong-citation): exact labels 11/12, supported-vs-not 12/12, false "supported" 0 (`eval/results/verifier-check-20261126-125403`). One LLM call per answer, 49–85 s. Reasons often irrelevant (F3). Planted errors are easy single-number swaps: the eval set must include subtler ones* |
+| 10 ✅ | Verification mode toggle (`verify=true/false`) for the eval comparison; unsupported claims flagged or removed | Both modes work — *done 26 Nov: every verified answer carries `answer` (draft), `answer_flagged`, `answer_verified`; `policy` picks `final_answer` (default flag). Real run: the Day 5 miscited answer (F1, prompt v1) is labelled unsupported → flagged, and verified-only refuses; correct answers pass unchanged; full pipeline on a new question 146 s. Non-circular eval method for the on/off comparison written into §5* |
+| 11 ✅ | Per-paper retrieval for cross-paper questions | Each paper returns its own top-k — *done 26 Nov: `POST /workspaces/{id}/search-per-paper`, question embedded once. 3 papers added (1804.09849, 1901.10430, 1905.10650). They exposed and fixed 3 parser bugs: two-column text interleaved (now column-aware), non-bold ALL-CAPS headings missed (ICLR), wrapped titles cut. Check (`eval/results/per-paper-20261126-130907`): top chunk in expected section 3/8 strict (F5); threshold cannot flag "not addressing" within one field, 4/4 above it (F4) — stance labeller must decide. Use k = 4 per paper* |
+| 12 ✅ | Stance labeller: per paper → `supporting / contradicting / not addressing` + passage + reason; conservative (default to "not addressing" when unsure) | `POST /evidence-map` returns the table — *done 26 Nov: works end to end, ~6 min per 4-paper map on CPU. Accuracy is weak: 6/12 exact, 7/12 with pre-registered alternatives, 1 wrong direction (`eval/results/stance-check-20261126-133101`). Main failure: negatively framed questions and citing-other-work (F6). Fix candidates for Checkpoint 2 listed in F6. **Stance prompt v2** (yes/no/unclear mapped in code, own-findings rule, abstract included) + quote matcher fix: exact 10/20 → 15/20, held-out 4/8 → 7/8, wrong direction 3 → 0 (F6 follow-up)* |
+| 13 ✅ | Start eval set: pick papers, write first 25 questions with labels **before** running the system | 25 labelled questions in `questions.jsonl` — *done 26 Nov: 25 papers chosen and downloaded (`eval/PAPERS.md`); sheet `eval/questions.csv` (not jsonl, so it opens in Excel), guide `eval/LABELLING.md`, validator with freeze lock `eval/validate_questions.py`. **All 75 questions (Q001–Q075) AI-drafted, awaiting author review**: 35 single, 20 multi, 10 contradiction, 10 unanswerable; all 25 papers used; 0 validation errors. Only 5 of 10 contradiction questions have a genuine supporting-vs-contradicting split (Q020, Q022, Q062, Q063, Q064); the other 5 test that the system does not invent disagreement. RNMT+ is used once, because its main topic (RNN vs Transformer) was used for tuning. Tuning questions excluded. Parser fixes found on the way: ligatures (NFKC), bold table rows taken as headings* |
+| 14 ✅ | Buffer | — *used for stance prompt v2 (Checkpoint 2) and drafting all 75 questions (pulled forward from Day 15)* |
+
+**Checkpoint 2:** Run on 3 papers you already know. Do claim labels and stances match your judgement? Tune prompts and thresholds; record changes in the changelog.
+
+> **Checkpoint 2 result (26 Nov): PASS with caveats.** Checked on 4 papers with labels written before each run (`eval/FAILURES.md` F3, F6):
+> - Claim verification: 12 planted claims, supported-vs-not 12/12, no false "supported"; reasons often irrelevant (F3).
+> - Stances: v1 10/20 exact → **v2 15/20**, held-out 4/8 → **7/8**, wrong direction 3 → 0. Changes made: stance prompt v2, own-findings rule, abstract always shown, looser quote matcher.
+> - Open: false disagreements (2/20), small sample, one labeller (the AI, checked by eye). Real measurement comes from the frozen 75-question set in Week 3.
+
+### Week 3 — Evaluation (10 – 16 Dec)
+
+| Day | Task | Done when |
+|-----|------|-----------|
+| 15 ⏳ | Finish eval set: ~25 papers, ~75 questions (single-paper, multi-paper, unanswerable, contradiction) | Labels frozen and committed — *75 drafted (Day 13); review delegated to the AI: second-pass check of all 75 rows, 6 fixes, 6 judgement rows decided; 0 validation errors. **Ready to freeze** (author may spot-check 10 rows first, see `eval/LABELLING.md`)* |
+| 16 ✅ | `run_eval.py`: runs all questions, stores config + outputs per run | One full run stored — *built 26 Nov: lock-checked, resumable, one run gives both verification arms, persistent work folder. Smoke run on 3 questions (`eval/results/smoke-20261126-161727`, unfrozen): 9.8 min; found F7* |
+| 17 ✅ | `metrics.py`: citation accuracy, retrieval recall@k, unsupported-claim rate, stance accuracy, refusal accuracy | `metrics.json` produced — *built 26 Nov: automatic metrics + blind hand-label sheets (`--export-labels`) for unsupported-claim rate, verifier precision/recall, answer correctness* |
+> **Official run (27 Nov): `eval/results/eval-20261127-090733`** — 75/75 questions, 256 min, reportable, labels sha256 `82be474ff1ed`, `git_commit: no-commit` (nothing committed yet; code unchanged since — record the commit hash here once made).
+> Automatic metrics (`metrics.md`): unanswerable refused 10/10 · answerable wrongly refused 13/55 · evidence phrases retrieved 31/77 · answers citing evidence (proxy) 20/42 · stance pairs exact 20/33, wrong direction 1/33, false disagreement 4/33.
+> First reading: (1) every false refusal had missing evidence in the retrieved passages — refusals are a retrieval problem, not the model refusing good evidence; right paper retrieved 94% (single) / 75% (multi), but often not the right passage; (2) the evidence-phrase proxy undercounts correct answers (facts stated in several places), so citation accuracy needs the hand labels; (3) stances over-commit: 9 of 13 errors give a stance to papers expected "not addressing"; F7 fired twice, both wrongly.
+> **Hand labels (author, blind, 27 Nov):** 57 claims; 54 of 55 answers (Q019 blank).
+> - Answers: correct 30/54, partial 9/54, wrong 15/54 — of which 13 are false refusals. **When it answers: 30/41 correct, 9 partial, 2 wrong.**
+> - Unsupported-claim rate: **verification off 9/57 (16%) → on 5/42 (12%)**; cost: 11/48 supported claims removed; verifier precision 4/15, recall 4/9. Small sample (9 unsupported claims), one labeller.
+
+| 18 ✅ | Controlled comparison: verification on vs off, same config otherwise | Two runs, side-by-side table — *both arms from the one official run (draft = off, verified-only = on): unsupported 16% → 12%, at the cost of removing 23% of supported claims* |
+| 19 ✅ | Failure analysis → `eval/FAILURES.md` (categorise: retrieval miss, bad citation, setup-difference confused with contradiction, parsing) | ≥10 failures explained — *F8–F15 + F7 confirmed, with a category table and question ids* |
+| 20 | Fix the top 1–2 failure causes only if cheap; re-run | Final eval run ID recorded |
+
+> **Day 20 pre-registration — retrieval fix (written 27 Nov 15:51, before any measurement):**
+> - **Why:** F8 (13 false refusals, all with evidence not retrieved) and F9 (multi-paper questions: 75% paper coverage).
+> - **Design (fixed in advance, no parameter search):** hybrid retrieval for `/ask` = BM25 keyword search over each chunk's paper title + section heading + text (lower-cased alphanumeric tokens, small English stop-word list, k1 = 1.5, b = 0.75) **plus** the existing bge vector search; top 30 from each, merged with reciprocal rank fusion (k = 60); final 8 passages with **at most 5 from any one paper**. The refusal threshold still uses the best *vector* score (calibration unchanged). The evidence map's per-paper retrieval is unchanged.
+> - **Evaluation:** (1) retrieval-only comparison on the frozen 75 questions (evidence phrases retrieved, right-paper coverage), vector vs hybrid; (2) a full run named `post-eval-hybrid-*`, scored with the same metrics. Reported **separately** from the official run and labelled as a post-evaluation change motivated by failures on the same set.
+> **Day 20 result, retrieval only (`eval/results/post-eval-retrieval-20261127-155425`, no model calls; vector reproduces the official 31/77 exactly):**
+> - Single-paper questions: evidence phrases retrieved **19/37 → 27/37**, all evidence **19/35 → 25/35**, right paper **94% → 100%**.
+> - Multi-paper questions: **no gain** (12/40 → 11/40; all evidence 0/20 → 0/20; paper coverage 75% → 82.5%). Needs per-named-paper retrieval — a separate change, not pre-registered, left for later.
+> - The 13 official false refusals: all evidence now retrieved for 3/13 (was 0/13).
+> - **Targeted post-evaluation run (`eval/results/post-eval-hybrid-targeted-20261127-160016`, hybrid, 18 questions = the 13 official false refusals + the questions whose evidence changed; 64 min):** 9 refusals became answers (Q002, Q003, Q010, Q028, Q032, Q033, Q049, Q052, Q060); 1 answer became a refusal (Q019); 4 multi-paper questions still refused (Q016, Q017, Q047, Q051). Some new answers look wrong on a first read (e.g. Q003, Q052): hybrid trades refusals for some wrong answers. **Correctness waits on the author's blind labels** (`label_answers.csv` 18 rows, `label_claims.csv` 21 claims in that folder).
+> - Not a headline number: a targeted check on the affected questions only; a full post-evaluation run is optional.
+> - **Diagnostic, not pre-registered — keyword-only retrieval (27 Nov):** on the 55 answerable eval questions, BM25 alone finds the most evidence (single 32/37, multi 14/40, vs hybrid 27/37 and 11/40, vector 19/37 and 12/40). On the 8 development questions (more natural wording) the order flips: vector 6/8, hybrid 6/8, keyword-only 5/8. **Likely cause: the eval questions were AI-drafted from the papers and reuse their exact terms, which favours keyword search** — a bias of the evaluation set worth stating in the README. Decision: keep hybrid as the robust choice; don't switch to keyword-only on evidence from the test set. A fair comparison needs paraphrased questions written by a person.
+| 21 | Buffer | — |
+
+**Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.
+
+> **Checkpoint 3 recommendation (27 Nov, for the author to decide):**
+> - **The numbers hold up as an honest picture, and the failures are understood** (`eval/FAILURES.md`, official-run section). The strongest result is reliability when answering (30/41 correct, 2 wrong) and refusing unanswerable questions (10/10). The weakest parts are retrieval (13 false refusals) and the verifier (precision 4/15).
+> - **Verification: keep it, but default the UI to `flag`, not `remove`.** Removing claims cuts unsupported claims 16% → 12% but deletes 23% of good ones; flagging keeps the information and still shows the check. Describe it in the README as "flags claims it cannot confirm", with the measured precision/recall.
+> - **Evidence map: keep, but present it as experimental.** Stance exact 20/33 with only 1 wrong-direction error, but it over-commits (F14) and recovered only 1 of 5 genuine disagreements fully. Show stances with their quote and page so a reader can check, and say so in the README.
+> - **Best next fix (Day 20, post-evaluation runs only, reported separately):** retrieval (F8/F9) gives the biggest gain; F7 is the cheapest. Both must be scored as `post-eval-*` runs, never mixed into the official numbers.
+
+### Week 4 — Demo and write-up (17 – 23 Dec)
+
+| Day | Task | Done when |
+|-----|------|-----------|
+| 22 ✅ | Streamlit UI: workspace, upload, ask, answer with clickable page citations, claim labels | Usable end to end — *basic UI done 26 Nov (`ui/app.py`, `scripts/start.ps1`, 4 AppTest tests); checked in the browser (evidence map, refusal). Remaining UI work (page images, demo loader, polish) handed to Kiro: `docs/KIRO_UI_PROMPT.md`* |
+| 23 | Evidence-map view (table: paper · stance · passage · reason); preloaded demo workspace | Recruiter can try it in 2 minutes |
+| 24 | README: problem, architecture diagram, method, eval method, results table, limitations, future work | Draft complete |
+| 25 | One-command start script; clean install test on a fresh clone | Works from scratch |
+| 26 | Record 2-minute demo video | Video linked in README |
+| 27 | Resume bullets filled **only** from final eval run | Each number cites a run ID |
+| 28 | Final review / buffer | — |
+
+**Checkpoint 4:** Every number in README and bullets traces to `eval/results/<run_id>/metrics.json`.
+
+---
+
+## 5. Evaluation method
+
+- **Set:** ~25 text-based papers, ~75 questions:
+  - ~35 single-paper factual
+  - ~20 multi-paper synthesis
+  - ~10 contradiction / stance questions (expected stance per paper)
+  - ~10 unanswerable (expected refusal)
+- **Labels written before running the system**, committed with a timestamp.
+- **Metrics:**
+  - *Citation accuracy* — share of cited claims whose cited passage supports the claim (hand-checked sample + LLM judge, judge agreement reported)
+  - *Retrieval recall@k* — expected passage appears in top-k
+  - *Unsupported-claim rate* — share of claims not supported by any cited passage
+  - *Stance accuracy* — per (question, paper) pair, against expected stance
+  - *Refusal accuracy* — correct refusals on unanswerable questions
+- **Comparison:** same questions, verification on vs off.
+  - *Avoid a circular metric (decided Day 10).* The verifier must not also be the judge: removing what it calls unsupported and then scoring with it gives 0% by construction.
+  - *Method:* the "on" answer (verified-only, `policy=remove`) is a subset of the "off" answer's claims, so each drafted claim is **hand-labelled once** (supported / not, by its cited passage) in a sheet that **hides the verifier's label**.
+  - *Report:* unsupported-claim rate off = not-supported ÷ all drafted claims; on = not-supported ÷ kept claims; **plus the cost** — supported claims wrongly removed, and answers that became refusals.
+  - *Bonus from the same labels:* verifier precision and recall against the human labels.
+  - *Effort:* ~75 answers × ~2 claims ≈ 150 claims to label, ~1–1.5 h; label in Week 3 alongside the questions.
+- **Reproducibility:** each run stores model names, prompts hash, top-k, thresholds, and git commit.
+
+---
+
+## 6. Risks
+
+| Risk | Mitigation |
+|------|------------|
+| Contradiction detection unreliable (setup differences ≠ disagreement) | Conservative stance labels; report error rate; explain in README |
+| Scope creep | Out-of-scope list in `FUTURE.md`; changes only at checkpoints |
+| Labelling takes longer than planned | Start in Week 2 (Day 13) |
+| **Local LLM is slow on CPU** (measured 3.2 tokens/s for qwen2.5:7b on i5-1235U, no GPU) — a full eval run may take 6–8 h | Cache every LLM response; verify all claims of an answer in one call, not one call per claim; keep top-k small; develop on `llama3.2:3b`; run full evals overnight; cut the eval set to ~50 questions at Checkpoint 3 if needed |
+| Small local model gives weaker answers and labels than a frontier model | Constrained JSON output, strict prompts, conservative labels; report the model used next to every number |
+| PDF parsing fails on scans / odd layouts | Text-based PDFs only; document limitation |
+| Embedded Qdrant allows one process per data folder | API server is the only process that opens it; UI and eval scripts call the API (or use their own folder) |
+
+---
+
+## 7. Out of scope (→ FUTURE.md)
+
+Knowledge graph · tutoring, quizzes, flashcards · learner profiles · continuous monitoring · multi-agent orchestration · multi-user accounts · non-PDF ingestion.
+
+---
+
+## 8. Deliverables
+
+- [ ] Source repo with README
+- [ ] Eval set, scripts, results, `FAILURES.md`
+- [ ] 2-minute demo video
+- [ ] Resume bullets tied to a final eval run
+
+## 9. Known limitations (for README)
+
+Text-based PDFs only · stance detection may confuse setup differences with disagreement · small eval set, AI-drafted and AI-checked (no independent human review unless the author spot-checks) · single user, no auth.

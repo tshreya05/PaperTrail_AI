@@ -1,0 +1,1152 @@
+{
+  "post_eval": true,
+  "note": "Post-evaluation retrieval comparison; design pre-registered in PLAN.md (Day 20).",
+  "labels_sha256": "82be474ff1eda918059081e1401e3d5cce40553a0bf01fc08b52430b71931bd6",
+  "settings": {
+    "data_dir": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir",
+    "db_path": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\eval.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "answer_prompt_version": 2,
+    "verify_claims": true,
+    "unverified_policy": "flag",
+    "stance_prompt_version": 2,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.61,
+    "retrieval_mode": "vector",
+    "hybrid_candidates": 30,
+    "rrf_k": 60,
+    "max_chunks_per_paper": 5
+  },
+  "summary": {
+    "all answerable": {
+      "vector": {
+        "evidence_phrases": "31/77",
+        "questions_all_evidence": "19/55",
+        "paper_coverage": 0.873,
+        "below_threshold": 1
+      },
+      "hybrid": {
+        "evidence_phrases": "38/77",
+        "questions_all_evidence": "25/55",
+        "paper_coverage": 0.936,
+        "below_threshold": 1
+      }
+    },
+    "single": {
+      "vector": {
+        "evidence_phrases": "19/37",
+        "questions_all_evidence": "19/35",
+        "paper_coverage": 0.943,
+        "below_threshold": 0
+      },
+      "hybrid": {
+        "evidence_phrases": "27/37",
+        "questions_all_evidence": "25/35",
+        "paper_coverage": 1.0,
+        "below_threshold": 0
+      }
+    },
+    "multi": {
+      "vector": {
+        "evidence_phrases": "12/40",
+        "questions_all_evidence": "0/20",
+        "paper_coverage": 0.75,
+        "below_threshold": 1
+      },
+      "hybrid": {
+        "evidence_phrases": "11/40",
+        "questions_all_evidence": "0/20",
+        "paper_coverage": 0.825,
+        "below_threshold": 1
+      }
+    },
+    "refused in official run": {
+      "vector": {
+        "evidence_phrases": "5/21",
+        "questions_all_evidence": "0/13",
+        "paper_coverage": 0.769,
+        "below_threshold": 1
+      },
+      "hybrid": {
+        "evidence_phrases": "8/21",
+        "questions_all_evidence": "3/13",
+        "paper_coverage": 0.962,
+        "below_threshold": 1
+      }
+    }
+  },
+  "gained": [
+    "Q006",
+    "Q010",
+    "Q019",
+    "Q028",
+    "Q032",
+    "Q043",
+    "Q045",
+    "Q060"
+  ],
+  "lost": [
+    "Q047",
+    "Q048",
+    "Q051"
+  ],
+  "rows": [
+    {
+      "id": "Q001",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8569
+      }
+    },
+    {
+      "id": "Q002",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7192
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7192
+      }
+    },
+    {
+      "id": "Q003",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.6827
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6827
+      }
+    },
+    {
+      "id": "Q004",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8412
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8214
+      }
+    },
+    {
+      "id": "Q005",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7886
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7753
+      }
+    },
+    {
+      "id": "Q006",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      },
+      "hybrid": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7888
+      }
+    },
+    {
+      "id": "Q007",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7891
+      }
+    },
+    {
+      "id": "Q008",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8546
+      }
+    },
+    {
+      "id": "Q009",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7464
+      }
+    },
+    {
+      "id": "Q010",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      }
+    },
+    {
+      "id": "Q011",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7658
+      }
+    },
+    {
+      "id": "Q012",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6396
+      }
+    },
+    {
+      "id": "Q013",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.764
+      }
+    },
+    {
+      "id": "Q014",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8494
+      }
+    },
+    {
+      "id": "Q015",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7727
+      }
+    },
+    {
+      "id": "Q016",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7629
+      }
+    },
+    {
+      "id": "Q017",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7791
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7791
+      }
+    },
+    {
+      "id": "Q018",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8276
+      }
+    },
+    {
+      "id": "Q019",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7005
+      }
+    },
+    {
+      "id": "Q026",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7673
+      }
+    },
+    {
+      "id": "Q027",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8512
+      }
+    },
+    {
+      "id": "Q028",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 0.0,
+        "top_cosine": 0.762
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.762
+      }
+    },
+    {
+      "id": "Q029",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7728
+      }
+    },
+    {
+      "id": "Q030",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7234
+      }
+    },
+    {
+      "id": "Q031",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7998
+      }
+    },
+    {
+      "id": "Q032",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      },
+      "hybrid": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6795
+      }
+    },
+    {
+      "id": "Q033",
+      "type": "single",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7611
+      }
+    },
+    {
+      "id": "Q034",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8076
+      }
+    },
+    {
+      "id": "Q035",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7332
+      }
+    },
+    {
+      "id": "Q036",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7942
+      }
+    },
+    {
+      "id": "Q037",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7961
+      }
+    },
+    {
+      "id": "Q038",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8316
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8316
+      }
+    },
+    {
+      "id": "Q039",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8358
+      }
+    },
+    {
+      "id": "Q040",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7768
+      }
+    },
+    {
+      "id": "Q041",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7583
+      }
+    },
+    {
+      "id": "Q042",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.81
+      }
+    },
+    {
+      "id": "Q043",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7176
+      }
+    },
+    {
+      "id": "Q044",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7958
+      }
+    },
+    {
+      "id": "Q045",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 1,
+        "all": true,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7733
+      }
+    },
+    {
+      "id": "Q046",
+      "type": "single",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 1,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7119
+      }
+    },
+    {
+      "id": "Q047",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.5536
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.5452
+      }
+    },
+    {
+      "id": "Q048",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7896
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7805
+      }
+    },
+    {
+      "id": "Q049",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7755
+      }
+    },
+    {
+      "id": "Q050",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7596
+      }
+    },
+    {
+      "id": "Q051",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7418
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7418
+      }
+    },
+    {
+      "id": "Q052",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8062
+      }
+    },
+    {
+      "id": "Q053",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8011
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8011
+      }
+    },
+    {
+      "id": "Q054",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8067
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7991
+      }
+    },
+    {
+      "id": "Q055",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8067
+      }
+    },
+    {
+      "id": "Q056",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8095
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8095
+      }
+    },
+    {
+      "id": "Q057",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8128
+      }
+    },
+    {
+      "id": "Q058",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.76
+      }
+    },
+    {
+      "id": "Q059",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8164
+      },
+      "hybrid": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.8164
+      }
+    },
+    {
+      "id": "Q060",
+      "type": "multi",
+      "refused_in_official": true,
+      "vector": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.729
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.729
+      }
+    },
+    {
+      "id": "Q061",
+      "type": "multi",
+      "refused_in_official": false,
+      "vector": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7284
+      },
+      "hybrid": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7284
+      }
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "summary": {
+    "v1": {
+      "answered": "8/8",
+      "evidence_hit": "6/8",
+      "mean_citation_precision": 0.75,
+      "first_person": "2/8",
+      "sentences_repaired": 0,
+      "quotes_not_found": 0
+    },
+    "v2": {
+      "answered": "8/8",
+      "evidence_hit": "8/8",
+      "mean_citation_precision": 1.0,
+      "first_person": "0/8",
+      "sentences_repaired": 0,
+      "quotes_not_found": 3
+    }
+  },
+  "settings": {
+    "data_dir": "C:\\Users\\Ex0350\\AppData\\Local\\Temp\\claude\\a8b9776ad982c0e7\\6f11ff49-ac56-43c8-a507-b2a8c383dd0c\\scratchpad\\day4",
+    "db_path": "C:\\Users\\Ex0350\\AppData\\Local\\Temp\\claude\\a8b9776ad982c0e7\\6f11ff49-ac56-43c8-a507-b2a8c383dd0c\\scratchpad\\day4\\t.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "answer_prompt_version": 2,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "C:/Users/Ex0350/AppData/Local/Temp/claude/a8b9776ad982c0e7/6f11ff49-ac56-43c8-a507-b2a8c383dd0c/scratchpad/day4/qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.61
+  },
+  "v1": [
+    {
+      "question": "Why are dot products scaled by 1/sqrt(d_k)?",
+      "refused": false,
+      "answer": "To counteract the effect of large dot products, which can push the softmax function into regions with extremely small gradients, the dot products are scaled by 1/\u221ad_k. [1]",
+      "pages": [
+        4
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 13,
+      "run_id": "131e85711a794bd0b81865ce2096688b"
+    },
+    {
+      "question": "How many attention heads does the base model use?",
+      "refused": false,
+      "answer": "The base model uses 8 parallel attention layers, or heads. [1]",
+      "pages": [
+        5
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 0,
+      "run_id": "f0f3a9a839db400685c043d503bf1497"
+    },
+    {
+      "question": "What hardware was the model trained on and for how long?",
+      "refused": false,
+      "answer": "The models were trained on one machine with 8 NVIDIA P100 GPUs. [1] The base models were trained for 12 hours, equivalent to 100,000 steps. [1] The big models were trained for 3.5 days, equivalent to 300,000 steps. [1]",
+      "pages": [
+        7
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        null,
+        null,
+        null
+      ],
+      "repaired": [
+        false,
+        false,
+        false
+      ],
+      "latency_s": 0,
+      "run_id": "dec390e15222404597ea20e9707f3a0a"
+    },
+    {
+      "question": "What BLEU score does the big model get on English-to-German?",
+      "refused": false,
+      "answer": "The big model achieves a BLEU score of 28.4 on the WMT 2014 English-to-German translation task. [1]",
+      "pages": [
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 0,
+      "run_id": "f063b786d50f4e7d81f39d2669dc6bb8"
+    },
+    {
+      "question": "How are positions encoded since there is no recurrence?",
+      "refused": false,
+      "answer": "Positions are encoded using sinusoidal functions in the positional encodings added to the input embeddings. [1][2]",
+      "pages": [
+        2,
+        3
+      ],
+      "evidence_hit": false,
+      "citation_precision": 0.0,
+      "first_person": false,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 0,
+      "run_id": "7e279c79101e4befae1ff7503d75c43a"
+    },
+    {
+      "question": "What dropout rate was used for the base model?",
+      "refused": false,
+      "answer": "For the base model, we use a rate of Pdrop = 0.1. [1][2]",
+      "pages": [
+        8,
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": true,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 0,
+      "run_id": "23dea424947549a3856b20b03f741d65"
+    },
+    {
+      "question": "How many warmup steps were used in the learning rate schedule?",
+      "refused": false,
+      "answer": "4000 warmup steps were used in the learning rate schedule. [1]",
+      "pages": [
+        7
+      ],
+      "evidence_hit": false,
+      "citation_precision": 0.0,
+      "first_person": false,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 85,
+      "run_id": "d2a7866b58e14c4fa3b5d4ba8ae4922f"
+    },
+    {
+      "question": "What value of label smoothing was used during training?",
+      "refused": false,
+      "answer": "During training, we employed label smoothing of value \u03f5ls = 0.1 [36]. [1][2]",
+      "pages": [
+        8,
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": true,
+      "quotes_found": [
+        null
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 97,
+      "run_id": "c189a1365fd6406eb2a2357d8782922e"
+    }
+  ],
+  "v2": [
+    {
+      "question": "Why are dot products scaled by 1/sqrt(d_k)?",
+      "refused": false,
+      "answer": "For larger values of dk, dot product attention without scaling can have extremely small gradients, making learning difficult. [1]",
+      "pages": [
+        4
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 160,
+      "run_id": "2b84e6c4dc034588b0274719b10783c1"
+    },
+    {
+      "question": "How many attention heads does the base model use?",
+      "refused": false,
+      "answer": "The base model uses 8 attention heads. [1]",
+      "pages": [
+        5
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 102,
+      "run_id": "c7760510c492472e845ec4703160746a"
+    },
+    {
+      "question": "What hardware was the model trained on and for how long?",
+      "refused": false,
+      "answer": "The model was trained on one machine with 8 NVIDIA P100 GPUs. [1] Base models were trained for 100,000 steps or 12 hours, while big models were trained for 300,000 steps or 3.5 days. [1]",
+      "pages": [
+        7
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true,
+        false
+      ],
+      "repaired": [
+        false,
+        false
+      ],
+      "latency_s": 157,
+      "run_id": "9f6e53ecd5d549ec9a8c4239aa041b6b"
+    },
+    {
+      "question": "What BLEU score does the big model get on English-to-German?",
+      "refused": false,
+      "answer": "The big model on English-to-German translation achieved a BLEU score of 28.4. [1]",
+      "pages": [
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        false
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 184,
+      "run_id": "f047aa164bf647daa432ea1dd8b5c825"
+    },
+    {
+      "question": "How are positions encoded since there is no recurrence?",
+      "refused": false,
+      "answer": "The model adds positional encodings to the input embeddings to utilize the order of the sequence. [1] These sine and cosine functions are used to encode the positions. [1]",
+      "pages": [
+        6
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        false,
+        true
+      ],
+      "repaired": [
+        false,
+        false
+      ],
+      "latency_s": 147,
+      "run_id": "92481f5f8906439892fdfdb420942123"
+    },
+    {
+      "question": "What dropout rate was used for the base model?",
+      "refused": false,
+      "answer": "The base model used a dropout rate of 0.1. [1][2]",
+      "pages": [
+        8,
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 133,
+      "run_id": "f5b692e0c78348a19a50584eeb1e33b5"
+    },
+    {
+      "question": "How many warmup steps were used in the learning rate schedule?",
+      "refused": false,
+      "answer": "The model used 4000 warmup steps in the learning rate schedule. [1]",
+      "pages": [
+        7
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 98,
+      "run_id": "54599e8c102f4a709c1db6b420b81d79"
+    },
+    {
+      "question": "What value of label smoothing was used during training?",
+      "refused": false,
+      "answer": "The model used label smoothing with a value of \u03f5ls = 0.1 during training. [1][2]",
+      "pages": [
+        8,
+        8
+      ],
+      "evidence_hit": true,
+      "citation_precision": 1.0,
+      "first_person": false,
+      "quotes_found": [
+        true
+      ],
+      "repaired": [
+        false
+      ],
+      "latency_s": 112,
+      "run_id": "0d7853278e884076b30061914df14c9e"
+    }
+  ]
+}

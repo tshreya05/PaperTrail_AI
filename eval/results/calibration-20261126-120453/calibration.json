@@ -1,0 +1,284 @@
+{
+  "created": "20261126-120453",
+  "questions_file": "eval/calibration/attention_questions.jsonl",
+  "pdfs": [
+    "eval/papers/attention\\1706.03762.pdf"
+  ],
+  "margin": 0.05,
+  "recommended_min_relevance": 0.61,
+  "refused": {
+    "answerable": {
+      "refused": 0,
+      "total": 20
+    },
+    "off_topic": {
+      "refused": 10,
+      "total": 10
+    },
+    "near_topic": {
+      "refused": 1,
+      "total": 10
+    }
+  },
+  "settings": {
+    "data_dir": "eval\\results\\calibration-20261126-120453\\work",
+    "db_path": "eval\\results\\calibration-20261126-120453\\work\\calibration.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "eval\\results\\calibration-20261126-120453\\work\\qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.6
+  },
+  "rows": [
+    {
+      "question": "What is the dimensionality of the model's outputs, d_model, in the base model?",
+      "label": "answerable",
+      "top_score": 0.6702,
+      "top_page": 9
+    },
+    {
+      "question": "How many identical layers are in the encoder stack?",
+      "label": "answerable",
+      "top_score": 0.8451,
+      "top_page": 3
+    },
+    {
+      "question": "What is the inner-layer dimensionality of the feed-forward network?",
+      "label": "answerable",
+      "top_score": 0.7976,
+      "top_page": 5
+    },
+    {
+      "question": "What dropout rate was used for the base model?",
+      "label": "answerable",
+      "top_score": 0.6617,
+      "top_page": 8
+    },
+    {
+      "question": "What value of label smoothing was used during training?",
+      "label": "answerable",
+      "top_score": 0.8169,
+      "top_page": 8
+    },
+    {
+      "question": "Which optimizer was used and with what beta values?",
+      "label": "answerable",
+      "top_score": 0.714,
+      "top_page": 7
+    },
+    {
+      "question": "How many warmup steps were used in the learning rate schedule?",
+      "label": "answerable",
+      "top_score": 0.7592,
+      "top_page": 7
+    },
+    {
+      "question": "How large was the WMT 2014 English-German dataset?",
+      "label": "answerable",
+      "top_score": 0.8215,
+      "top_page": 7
+    },
+    {
+      "question": "What vocabulary size did the byte-pair encoding produce for English-German?",
+      "label": "answerable",
+      "top_score": 0.7864,
+      "top_page": 7
+    },
+    {
+      "question": "What BLEU score did the big model achieve on English-to-French?",
+      "label": "answerable",
+      "top_score": 0.7494,
+      "top_page": 8
+    },
+    {
+      "question": "What beam size and length penalty were used during inference?",
+      "label": "answerable",
+      "top_score": 0.7024,
+      "top_page": 9
+    },
+    {
+      "question": "How does the computational complexity per layer of self-attention compare to recurrent layers?",
+      "label": "answerable",
+      "top_score": 0.8669,
+      "top_page": 6
+    },
+    {
+      "question": "Why is masking used in the decoder's self-attention?",
+      "label": "answerable",
+      "top_score": 0.8192,
+      "top_page": 5
+    },
+    {
+      "question": "What are the three ways multi-head attention is used in the model?",
+      "label": "answerable",
+      "top_score": 0.8002,
+      "top_page": 5
+    },
+    {
+      "question": "Why did the authors choose sinusoidal positional encodings over learned ones?",
+      "label": "answerable",
+      "top_score": 0.7899,
+      "top_page": 6
+    },
+    {
+      "question": "How does reducing the attention key size affect model quality?",
+      "label": "answerable",
+      "top_score": 0.8265,
+      "top_page": 9
+    },
+    {
+      "question": "What F1 score did the Transformer reach on English constituency parsing in the WSJ-only setting?",
+      "label": "answerable",
+      "top_score": 0.7908,
+      "top_page": 10
+    },
+    {
+      "question": "How are the embedding weights shared between layers?",
+      "label": "answerable",
+      "top_score": 0.7645,
+      "top_page": 3
+    },
+    {
+      "question": "What is additive attention and how does it compare to dot-product attention?",
+      "label": "answerable",
+      "top_score": 0.7616,
+      "top_page": 4
+    },
+    {
+      "question": "How long did each training step take for the base models?",
+      "label": "answerable",
+      "top_score": 0.8179,
+      "top_page": 7
+    },
+    {
+      "question": "What is the capital city of Australia?",
+      "label": "off_topic",
+      "top_score": 0.4,
+      "top_page": 14
+    },
+    {
+      "question": "How do I bake sourdough bread at home?",
+      "label": "off_topic",
+      "top_score": 0.4113,
+      "top_page": 6
+    },
+    {
+      "question": "Who painted the Mona Lisa?",
+      "label": "off_topic",
+      "top_score": 0.4287,
+      "top_page": 1
+    },
+    {
+      "question": "What are the symptoms of vitamin D deficiency?",
+      "label": "off_topic",
+      "top_score": 0.4829,
+      "top_page": 9
+    },
+    {
+      "question": "How does compound interest work on a savings account?",
+      "label": "off_topic",
+      "top_score": 0.4946,
+      "top_page": 4
+    },
+    {
+      "question": "What is the tallest mountain in Africa?",
+      "label": "off_topic",
+      "top_score": 0.4171,
+      "top_page": 8
+    },
+    {
+      "question": "How do I change a flat tyre on a car?",
+      "label": "off_topic",
+      "top_score": 0.4812,
+      "top_page": 9
+    },
+    {
+      "question": "What causes ocean tides?",
+      "label": "off_topic",
+      "top_score": 0.4653,
+      "top_page": 13
+    },
+    {
+      "question": "Which planet has the most moons?",
+      "label": "off_topic",
+      "top_score": 0.4499,
+      "top_page": 1
+    },
+    {
+      "question": "How should I prepare for a job interview?",
+      "label": "off_topic",
+      "top_score": 0.5025,
+      "top_page": 7
+    },
+    {
+      "question": "How does BERT's masked language modelling objective work?",
+      "label": "near_topic",
+      "top_score": 0.7167,
+      "top_page": 1
+    },
+    {
+      "question": "What results does the Transformer get on the SQuAD question answering benchmark?",
+      "label": "near_topic",
+      "top_score": 0.7147,
+      "top_page": 8
+    },
+    {
+      "question": "How does the Vision Transformer split images into patches?",
+      "label": "near_topic",
+      "top_score": 0.6695,
+      "top_page": 10
+    },
+    {
+      "question": "How many parameters does GPT-3 have?",
+      "label": "near_topic",
+      "top_score": 0.5751,
+      "top_page": 7
+    },
+    {
+      "question": "How does FlashAttention reduce memory usage?",
+      "label": "near_topic",
+      "top_score": 0.6266,
+      "top_page": 6
+    },
+    {
+      "question": "What is rotary positional embedding (RoPE)?",
+      "label": "near_topic",
+      "top_score": 0.6123,
+      "top_page": 6
+    },
+    {
+      "question": "How does the Transformer perform on speech recognition benchmarks?",
+      "label": "near_topic",
+      "top_score": 0.7463,
+      "top_page": 10
+    },
+    {
+      "question": "What carbon emissions were produced by training the model?",
+      "label": "near_topic",
+      "top_score": 0.6463,
+      "top_page": 7
+    },
+    {
+      "question": "How does the model handle documents longer than 100,000 tokens?",
+      "label": "near_topic",
+      "top_score": 0.6625,
+      "top_page": 7
+    },
+    {
+      "question": "What is the Transformer's accuracy on the GLUE benchmark?",
+      "label": "near_topic",
+      "top_score": 0.6675,
+      "top_page": 8
+    }
+  ]
+}

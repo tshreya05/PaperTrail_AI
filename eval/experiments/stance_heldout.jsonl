@@ -1,0 +1,2 @@
+{"question": "Do convolutional models match self-attention models on translation quality?", "expected": {"1706.03762": "contradicting", "1804.09849": "contradicting", "1901.10430": "supporting", "1905.10650": "not_addressing"}, "also_defensible": {"1706.03762": "not_addressing"}}
+{"question": "Does multi-head attention improve translation quality over single-head attention?", "expected": {"1706.03762": "supporting", "1804.09849": "supporting", "1901.10430": "not_addressing", "1905.10650": "not_addressing"}, "also_defensible": {"1905.10650": "supporting"}}

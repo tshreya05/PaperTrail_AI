@@ -1,0 +1,191 @@
+{
+  "summary": {
+    "top_chunk_in_expected_section": "3/8",
+    "expected_addressing_above_threshold": "8/8",
+    "not_expected_but_above_threshold": "4/8"
+  },
+  "settings": {
+    "data_dir": "eval\\results\\per-paper-20261126-130907\\work",
+    "db_path": "eval\\results\\per-paper-20261126-130907\\work\\pp.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "answer_prompt_version": 2,
+    "verify_claims": true,
+    "unverified_policy": "flag",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "eval\\results\\per-paper-20261126-130907\\work\\qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.61
+  },
+  "rows": [
+    {
+      "question": "Does self-attention outperform recurrent networks for machine translation?",
+      "paper": "1706.03762",
+      "top_score": 0.8511,
+      "above_threshold": true,
+      "top_section": "2 Background",
+      "top_page": 2,
+      "expected": "Machine Translation|Why Self-Attention|Abstract|Introduction",
+      "match": false
+    },
+    {
+      "question": "Does self-attention outperform recurrent networks for machine translation?",
+      "paper": "1804.09849",
+      "top_score": 0.8083,
+      "above_threshold": true,
+      "top_section": "7 Conclusion",
+      "top_page": 10,
+      "expected": "Model Analysis|Introduction|Abstract|Conclusion|RNMT",
+      "match": true
+    },
+    {
+      "question": "Does self-attention outperform recurrent networks for machine translation?",
+      "paper": "1901.10430",
+      "top_score": 0.8539,
+      "above_threshold": true,
+      "top_section": "1 INTRODUCTION",
+      "top_page": 1,
+      "expected": "MACHINE TRANSLATION|INTRODUCTION|ABSTRACT",
+      "match": true
+    },
+    {
+      "question": "Does self-attention outperform recurrent networks for machine translation?",
+      "paper": "1905.10650",
+      "top_score": 0.8278,
+      "above_threshold": true,
+      "top_section": "1 Introduction",
+      "top_page": 2,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "Are all attention heads necessary, or can many be removed?",
+      "paper": "1706.03762",
+      "top_score": 0.6834,
+      "above_threshold": true,
+      "top_section": "3.2.2 Multi-Head Attention",
+      "top_page": 5,
+      "expected": "Model Variations",
+      "match": false
+    },
+    {
+      "question": "Are all attention heads necessary, or can many be removed?",
+      "paper": "1804.09849",
+      "top_score": 0.6445,
+      "above_threshold": true,
+      "top_section": "7 Conclusion",
+      "top_page": 11,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "Are all attention heads necessary, or can many be removed?",
+      "paper": "1901.10430",
+      "top_score": 0.6198,
+      "above_threshold": true,
+      "top_section": "1 INTRODUCTION",
+      "top_page": 1,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "Are all attention heads necessary, or can many be removed?",
+      "paper": "1905.10650",
+      "top_score": 0.8286,
+      "above_threshold": true,
+      "top_section": "3 Are All Attention Heads Important?",
+      "top_page": 3,
+      "expected": "Ablating|Pruning|Abstract|Introduction",
+      "match": false
+    },
+    {
+      "question": "Is self-attention necessary to get strong translation results?",
+      "paper": "1706.03762",
+      "top_score": 0.7375,
+      "above_threshold": true,
+      "top_section": "2 Background",
+      "top_page": 2,
+      "expected": "Why Self-Attention|Conclusion|Introduction|Abstract",
+      "match": false
+    },
+    {
+      "question": "Is self-attention necessary to get strong translation results?",
+      "paper": "1804.09849",
+      "top_score": 0.6765,
+      "above_threshold": true,
+      "top_section": "7 Conclusion",
+      "top_page": 9,
+      "expected": "Hybrid|Conclusion|Introduction|Encoder",
+      "match": true
+    },
+    {
+      "question": "Is self-attention necessary to get strong translation results?",
+      "paper": "1901.10430",
+      "top_score": 0.7875,
+      "above_threshold": true,
+      "top_section": "6.1 MACHINE TRANSLATION",
+      "top_page": 6,
+      "expected": "INTRODUCTION|ABSTRACT|CONCLUSION|LIGHTWEIGHT|DYNAMIC",
+      "match": false
+    },
+    {
+      "question": "Is self-attention necessary to get strong translation results?",
+      "paper": "1905.10650",
+      "top_score": 0.7523,
+      "above_threshold": true,
+      "top_section": "5 When Are More Heads Important? The Case of Machine Translation",
+      "top_page": 7,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "How long should sourdough bread be baked?",
+      "paper": "1706.03762",
+      "top_score": 0.4898,
+      "above_threshold": false,
+      "top_section": "5.1 Training Data and Batching",
+      "top_page": 7,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "How long should sourdough bread be baked?",
+      "paper": "1804.09849",
+      "top_score": 0.5146,
+      "above_threshold": false,
+      "top_section": "4.2 Model Analysis and Comparison",
+      "top_page": 6,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "How long should sourdough bread be baked?",
+      "paper": "1901.10430",
+      "top_score": 0.5078,
+      "above_threshold": false,
+      "top_section": "5.3 TRAINING AND HYPERPARAMETERS",
+      "top_page": 6,
+      "expected": null,
+      "match": null
+    },
+    {
+      "question": "How long should sourdough bread be baked?",
+      "paper": "1905.10650",
+      "top_score": 0.5044,
+      "above_threshold": false,
+      "top_section": "5 When Are More Heads Important? The Case of Machine Translation",
+      "top_page": 8,
+      "expected": null,
+      "match": null
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+"""Ingestion: validate a PDF, parse and chunk it, and store it in a workspace.
+
+Uploading the same file twice to one workspace returns the existing document.
+The original PDF is kept under data/files/ so the UI can show cited pages later.
+"""
+
+import hashlib
+import sqlite3
+from dataclasses import dataclass
+
+import pymupdf
+
+from papertrail import db
+from papertrail.config import get_settings
+from papertrail.ingest.chunk import TokenCounter, chunk_paragraphs, tokenizer_counter
+from papertrail.ingest.parse import parse_pdf_bytes
+from papertrail.retrieval.search import index_chunks
+
+MAX_BYTES = 50 * 1024 * 1024
+MIN_CHUNKS = 1
+
+
+class IngestError(ValueError):
+    """The file cannot be ingested; the message is safe to show to the user."""
+
+
+@dataclass
+class IngestResult:
+    document: dict
+    duplicate: bool
+
+
+def get_counter() -> TokenCounter:
+    return tokenizer_counter(get_settings().embedding_model)
+
+
+def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data: bytes) -> IngestResult:
+    if not data:
+        raise IngestError("The file is empty.")
+    if len(data) > MAX_BYTES:
+        raise IngestError(f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB.")
+    if not data.startswith(b"%PDF"):
+        raise IngestError("The file is not a PDF.")
+
+    sha = hashlib.sha256(data).hexdigest()
+    existing = db.find_document_by_sha(conn, workspace_id, sha)
+    if existing:
+        return IngestResult(db.get_document(conn, existing["id"]), duplicate=True)
+
+    try:
+        parsed = parse_pdf_bytes(data)
+    except (pymupdf.FileDataError, RuntimeError) as e:
+        raise IngestError(f"The PDF could not be read: {e}") from e
+
+    s = get_settings()
+    chunks = chunk_paragraphs(
+        parsed.paragraphs, max_tokens=s.chunk_tokens, overlap=s.chunk_overlap, count=get_counter()
+    )
+    if len(chunks) < MIN_CHUNKS:
+        raise IngestError(
+            "No text was found in this PDF. Scanned or image-only PDFs are not supported."
+        )
+
+    files_dir = s.data_dir / "files"
+    files_dir.mkdir(parents=True, exist_ok=True)
+    (files_dir / f"{sha}.pdf").write_bytes(data)
+
+    document = db.insert_document(
+        conn,
+        workspace_id=workspace_id,
+        filename=filename,
+        title=parsed.title or filename,
+        n_pages=parsed.n_pages,
+        sha256=sha,
+        chunks=[
+            {"ordinal": c.ordinal, "page": c.page, "section": c.section, "text": c.text, "token_count": c.token_count}
+            for c in chunks
+        ],
+    )
+    # If embedding fails, the exception aborts the SQLite transaction too, so the
+    # database never holds a document that cannot be retrieved.
+    index_chunks(workspace_id, db.get_chunks(conn, document["id"]))
+    return IngestResult(document, duplicate=False)

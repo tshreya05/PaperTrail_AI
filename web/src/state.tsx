@@ -1,0 +1,241 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, ApiError } from "./api";
+import type { AskResponse, Doc, EvidenceMap, Health, RunSummary, Workspace } from "./types";
+
+export type Page = "workspace" | "papers" | "map" | "eval" | "settings";
+export type Tab = "answer" | "claims" | "map" | "sources";
+export type Busy = { kind: "ask" | "map"; question: string; startedAt: number } | null;
+
+const NAME_KEY = "papertrail.displayName";
+const WS_KEY = "papertrail.workspace";
+
+interface AppState {
+  page: Page;
+  setPage: (p: Page) => void;
+  tab: Tab;
+  setTab: (t: Tab) => void;
+  health: Health | null;
+  healthDown: boolean;
+  workspaces: Workspace[];
+  workspace: Workspace | null;
+  selectWorkspace: (id: string) => void;
+  createWorkspace: (name: string) => Promise<void>;
+  docs: Doc[];
+  refreshDocs: () => Promise<void>;
+  runs: RunSummary[];
+  displayName: string;
+  setDisplayName: (n: string) => void;
+  question: string;
+  setQuestion: (q: string) => void;
+  busy: Busy;
+  elapsed: number;
+  error: string | null;
+  answer: AskResponse | null;
+  evidence: EvidenceMap | null;
+  mapFilter: "contradicting" | null;
+  runAsk: (q: string) => Promise<void>;
+  runMap: (q: string, opts?: { asClaim?: boolean; filter?: "contradicting" | null; documentIds?: string[] }) => Promise<void>;
+  uploadOpen: boolean;
+  setUploadOpen: (b: boolean) => void;
+  aboutOpen: boolean;
+  setAboutOpen: (b: boolean) => void;
+  newWorkspaceOpen: boolean;
+  setNewWorkspaceOpen: (b: boolean) => void;
+  limitationsOpen: boolean;
+  setLimitationsOpen: (b: boolean) => void;
+  focusQuestion: () => void;
+  registerQuestionInput: (el: HTMLInputElement | null) => void;
+}
+
+const Ctx = createContext<AppState | null>(null);
+
+export function useApp(): AppState {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useApp outside AppProvider");
+  return v;
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [page, setPage] = useState<Page>("workspace");
+  const [tab, setTab] = useState<Tab>("answer");
+  const [health, setHealth] = useState<Health | null>(null);
+  const [healthDown, setHealthDown] = useState(false);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [wsId, setWsId] = useState<string | null>(null);
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [displayName, setNameState] = useState(() => localStorage.getItem(NAME_KEY) || "Researcher");
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState<Busy>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<AskResponse | null>(null);
+  const [evidence, setEvidence] = useState<EvidenceMap | null>(null);
+  const [mapFilter, setMapFilter] = useState<"contradicting" | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [limitationsOpen, setLimitationsOpen] = useState(false);
+  const [newWorkspaceOpen, setNewWorkspaceOpen] = useState(false);
+  const questionInput = useRef<HTMLInputElement | null>(null);
+
+  const workspace = useMemo(() => workspaces.find((w) => w.id === wsId) ?? null, [workspaces, wsId]);
+
+  // Health: polled so the status dot reflects reality.
+  useEffect(() => {
+    let live = true;
+    const tick = () =>
+      api
+        .health()
+        .then((h) => live && (setHealth(h), setHealthDown(false)))
+        .catch(() => live && setHealthDown(true));
+    tick();
+    const t = setInterval(tick, 30000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, []);
+
+  // Workspaces
+  useEffect(() => {
+    api
+      .workspaces()
+      .then((list) => {
+        setWorkspaces(list);
+        const saved = localStorage.getItem(WS_KEY);
+        setWsId((cur) => cur ?? (list.find((w) => w.id === saved) ?? list[0])?.id ?? null);
+      })
+      .catch((e: ApiError) => setError(e.message));
+  }, []);
+
+  const refreshDocs = useCallback(async () => {
+    if (!wsId) return setDocs([]);
+    try {
+      setDocs(await api.documents(wsId));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [wsId]);
+
+  const refreshRuns = useCallback(async () => {
+    if (!wsId) return setRuns([]);
+    try {
+      setRuns(await api.runs(wsId, 200));
+    } catch {
+      setRuns([]);
+    }
+  }, [wsId]);
+
+  useEffect(() => {
+    setAnswer(null);
+    setEvidence(null);
+    setError(null);
+    void refreshDocs();
+    void refreshRuns();
+  }, [wsId, refreshDocs, refreshRuns]);
+
+  // Elapsed-time counter while a request runs.
+  useEffect(() => {
+    if (!busy) return setElapsed(0);
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - busy.startedAt) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
+
+  const selectWorkspace = useCallback((id: string) => {
+    localStorage.setItem(WS_KEY, id);
+    setWsId(id);
+  }, []);
+
+  const createWorkspace = useCallback(
+    async (name: string) => {
+      const ws = await api.createWorkspace(name);
+      setWorkspaces((l) => [...l, ws]);
+      selectWorkspace(ws.id);
+    },
+    [selectWorkspace],
+  );
+
+  const runAsk = useCallback(
+    async (q: string) => {
+      if (!wsId || busy || !q.trim()) return;
+      setError(null);
+      setBusy({ kind: "ask", question: q, startedAt: Date.now() });
+      try {
+        const a = await api.ask(wsId, q.trim());
+        setAnswer(a);
+        setTab("answer");
+        void refreshRuns();
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(null);
+      }
+    },
+    [wsId, busy, refreshRuns],
+  );
+
+  const runMap = useCallback(
+    async (q: string, opts: { asClaim?: boolean; filter?: "contradicting" | null; documentIds?: string[] } = {}) => {
+      if (!wsId || busy || !q.trim()) return;
+      setError(null);
+      setBusy({ kind: "map", question: q, startedAt: Date.now() });
+      try {
+        const m = await api.evidenceMap(wsId, q.trim(), opts.documentIds);
+        setEvidence({ ...m, asClaim: opts.asClaim });
+        setMapFilter(opts.filter ?? null);
+        setTab("map");
+        void refreshRuns();
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(null);
+      }
+    },
+    [wsId, busy, refreshRuns],
+  );
+
+  const value: AppState = {
+    page,
+    setPage,
+    tab,
+    setTab,
+    health,
+    healthDown,
+    workspaces,
+    workspace,
+    selectWorkspace,
+    createWorkspace,
+    docs,
+    refreshDocs,
+    runs,
+    displayName,
+    setDisplayName: (n) => {
+      const v = n.trim() || "Researcher";
+      localStorage.setItem(NAME_KEY, v);
+      setNameState(v);
+    },
+    question,
+    setQuestion,
+    busy,
+    elapsed,
+    error,
+    answer,
+    evidence,
+    mapFilter,
+    runAsk,
+    runMap,
+    uploadOpen,
+    setUploadOpen,
+    aboutOpen,
+    setAboutOpen,
+    newWorkspaceOpen,
+    setNewWorkspaceOpen,
+    limitationsOpen,
+    setLimitationsOpen,
+    focusQuestion: () => questionInput.current?.focus(),
+    registerQuestionInput: (el) => {
+      questionInput.current = el;
+    },
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

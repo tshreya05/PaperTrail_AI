@@ -1,0 +1,44 @@
+{
+  "health": { "status": "ok", "llm_model": "qwen2.5:7b", "embedding_model": "BAAI/bge-small-en-v1.5" },
+  "workspaces": [{ "id": "w1", "name": "Climate Research Library", "created_at": "2026-11-01T00:00:00Z" }],
+  "documents": [
+    { "id": "d1", "workspace_id": "w1", "filename": "Urban Green Spaces and Temperature.pdf", "title": "Urban Green Spaces and Temperature.pdf", "n_pages": 12, "n_chunks": 40, "created_at": "2026-11-01T00:00:00Z" },
+    { "id": "d2", "workspace_id": "w1", "filename": "Climate Change Impacts.pdf", "title": "Climate Change Impacts.pdf", "n_pages": 18, "n_chunks": 60, "created_at": "2026-11-02T00:00:00Z" },
+    { "id": "d3", "workspace_id": "w1", "filename": "Sustainable Cities.pdf", "title": "Sustainable Cities.pdf", "n_pages": 15, "n_chunks": 50, "created_at": "2026-11-03T00:00:00Z" }
+  ],
+  "runs": [
+    { "id": "r1", "question": "q", "mode": "answer+verify", "created_at": "2026-11-30T08:00:00+00:00", "latency_ms": 1000, "claims": 3, "claims_supported": 2, "claims_unsupported": 1, "claims_contradicted": 0 },
+    { "id": "r2", "question": "q", "mode": "evidence_map", "created_at": "2026-11-30T09:00:00+00:00", "latency_ms": 1000, "claims": 0, "claims_supported": 0, "claims_unsupported": 0, "claims_contradicted": 0 }
+  ],
+  "answer": {
+    "question": "How do urban green spaces affect temperature?",
+    "refused": false,
+    "refusal_reason": null,
+    "citations": [
+      { "n": 1, "chunk_id": "d1:0001", "document_id": "d1", "document_title": "Urban Green Spaces and Temperature", "page": 4, "section": "Results", "score": 0.8, "text": "Tree cover can lower surface temperatures by 1-3°C through shade and evapotranspiration." },
+      { "n": 2, "chunk_id": "d2:0002", "document_id": "d2", "document_title": "Climate Change Impacts", "page": 7, "section": "Discussion", "score": 0.7, "text": "In dense cities the reduction in temperature was minimal." }
+    ],
+    "claims": [
+      { "id": "c1", "text": "Green spaces can reduce urban heat by 1-3°C", "sentence_index": 0, "citations": [1], "label": "supported", "reason": "The passage states it.", "source": "llm" },
+      { "id": "c2", "text": "Effect varies based on design and density", "sentence_index": 1, "citations": [2], "label": "supported", "reason": "ok", "source": "llm" }
+    ],
+    "verification": { "supported": 2, "unsupported": 0, "contradicted": 0, "total": 2, "all_supported": true },
+    "final_answer": "Urban green spaces are associated with lower summer temperatures, primarily due to increased shade and evapotranspiration. Studies show temperature reductions of 1-3°C in greened urban areas compared to built-up regions [1]. However, the effect can vary based on city design and tree coverage, with some studies reporting minimal impact [2].",
+    "answer": "",
+    "top_score": 0.8,
+    "latency_ms": 100000,
+    "run_id": "r1"
+  },
+  "evidence": {
+    "question": "Do urban green spaces lower temperature?",
+    "papers": [
+      { "document_id": "d1", "title": "Urban Green Spaces and Temperature", "stance": "supporting", "reason": "The authors report cooling.", "quote": "Tree cover can lower surface temperatures by 1-3°C...", "quote_found": true, "passage": { "id": "d1:0001", "page": 4, "section": "Results", "text": "Tree cover can lower surface temperatures by 1-3°C through shade.", "score": 0.8 }, "top_score": 0.8, "source": "llm" },
+      { "document_id": "d2", "title": "Climate Change Impacts", "stance": "contradicting", "reason": "The authors report minimal change.", "quote": "In dense cities, temperature reduction was minimal...", "quote_found": true, "passage": { "id": "d2:0002", "page": 7, "section": "Discussion", "text": "In dense cities the reduction in temperature was minimal.", "score": 0.7 }, "top_score": 0.7, "source": "llm" },
+      { "document_id": "d3", "title": "Sustainable Cities", "stance": "not_addressing", "reason": "Not about temperature.", "quote": "Focuses on emissions and policy measures...", "quote_found": true, "passage": { "id": "d3:0003", "page": 10, "section": "Intro", "text": "Focuses on emissions and policy measures.", "score": 0.4 }, "top_score": 0.4, "source": "llm" },
+      { "document_id": "d4", "title": "Heat Island Mitigation", "stance": "supporting", "reason": "The authors report cooling.", "quote": "Parks were cooler than surrounding streets.", "quote_found": true, "passage": { "id": "d4:0001", "page": 2, "section": "Results", "text": "Parks were cooler than surrounding streets.", "score": 0.7 }, "top_score": 0.7, "source": "llm" }
+    ],
+    "counts": { "supporting": 2, "contradicting": 1, "not_addressing": 1 },
+    "latency_ms": 200000,
+    "run_id": "r2"
+  }
+}

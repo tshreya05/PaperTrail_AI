@@ -1,0 +1,40 @@
+{"question": "What is the dimensionality of the model's outputs, d_model, in the base model?", "label": "answerable"}
+{"question": "How many identical layers are in the encoder stack?", "label": "answerable"}
+{"question": "What is the inner-layer dimensionality of the feed-forward network?", "label": "answerable"}
+{"question": "What dropout rate was used for the base model?", "label": "answerable"}
+{"question": "What value of label smoothing was used during training?", "label": "answerable"}
+{"question": "Which optimizer was used and with what beta values?", "label": "answerable"}
+{"question": "How many warmup steps were used in the learning rate schedule?", "label": "answerable"}
+{"question": "How large was the WMT 2014 English-German dataset?", "label": "answerable"}
+{"question": "What vocabulary size did the byte-pair encoding produce for English-German?", "label": "answerable"}
+{"question": "What BLEU score did the big model achieve on English-to-French?", "label": "answerable"}
+{"question": "What beam size and length penalty were used during inference?", "label": "answerable"}
+{"question": "How does the computational complexity per layer of self-attention compare to recurrent layers?", "label": "answerable"}
+{"question": "Why is masking used in the decoder's self-attention?", "label": "answerable"}
+{"question": "What are the three ways multi-head attention is used in the model?", "label": "answerable"}
+{"question": "Why did the authors choose sinusoidal positional encodings over learned ones?", "label": "answerable"}
+{"question": "How does reducing the attention key size affect model quality?", "label": "answerable"}
+{"question": "What F1 score did the Transformer reach on English constituency parsing in the WSJ-only setting?", "label": "answerable"}
+{"question": "How are the embedding weights shared between layers?", "label": "answerable"}
+{"question": "What is additive attention and how does it compare to dot-product attention?", "label": "answerable"}
+{"question": "How long did each training step take for the base models?", "label": "answerable"}
+{"question": "What is the capital city of Australia?", "label": "off_topic"}
+{"question": "How do I bake sourdough bread at home?", "label": "off_topic"}
+{"question": "Who painted the Mona Lisa?", "label": "off_topic"}
+{"question": "What are the symptoms of vitamin D deficiency?", "label": "off_topic"}
+{"question": "How does compound interest work on a savings account?", "label": "off_topic"}
+{"question": "What is the tallest mountain in Africa?", "label": "off_topic"}
+{"question": "How do I change a flat tyre on a car?", "label": "off_topic"}
+{"question": "What causes ocean tides?", "label": "off_topic"}
+{"question": "Which planet has the most moons?", "label": "off_topic"}
+{"question": "How should I prepare for a job interview?", "label": "off_topic"}
+{"question": "How does BERT's masked language modelling objective work?", "label": "near_topic"}
+{"question": "What results does the Transformer get on the SQuAD question answering benchmark?", "label": "near_topic"}
+{"question": "How does the Vision Transformer split images into patches?", "label": "near_topic"}
+{"question": "How many parameters does GPT-3 have?", "label": "near_topic"}
+{"question": "How does FlashAttention reduce memory usage?", "label": "near_topic"}
+{"question": "What is rotary positional embedding (RoPE)?", "label": "near_topic"}
+{"question": "How does the Transformer perform on speech recognition benchmarks?", "label": "near_topic"}
+{"question": "What carbon emissions were produced by training the model?", "label": "near_topic"}
+{"question": "How does the model handle documents longer than 100,000 tokens?", "label": "near_topic"}
+{"question": "What is the Transformer's accuracy on the GLUE benchmark?", "label": "near_topic"}

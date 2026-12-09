@@ -1,0 +1,12 @@
+{"batch": 1, "claim": "The base model uses 8 attention heads.", "cite": "h = 8 parallel attention layers", "expected": "supported"}
+{"batch": 1, "claim": "The base model uses 16 attention heads.", "cite": "h = 8 parallel attention layers", "expected": "contradicted"}
+{"batch": 1, "claim": "Positions are encoded using sine and cosine functions of different frequencies.", "cite": "Recurrent neural networks, long short-term memory", "expected": "unsupported"}
+{"batch": 2, "claim": "The model was trained on one machine with 8 NVIDIA P100 GPUs.", "cite": "8 NVIDIA P100 GPUs", "expected": "supported"}
+{"batch": 2, "claim": "The big models were trained for 1 day.", "cite": "8 NVIDIA P100 GPUs", "expected": "contradicted"}
+{"batch": 2, "claim": "The learning rate schedule used 4000 warmup steps.", "cite": "warmup_steps = 4000", "expected": "supported"}
+{"batch": 3, "claim": "The learning rate schedule used 8000 warmup steps.", "cite": "warmup_steps = 4000", "expected": "contradicted"}
+{"batch": 3, "claim": "The base model used a dropout rate of 0.1.", "cite": "For the base model, we use a rate of Pdrop = 0.1", "expected": "supported"}
+{"batch": 3, "claim": "The model was trained on 8 NVIDIA P100 GPUs.", "cite": "The encoder is composed of a stack of N = 6 identical layers", "expected": "unsupported"}
+{"batch": 4, "claim": "The big model achieves a BLEU score of 28.4 on WMT 2014 English-to-German.", "cite": "On the WMT 2014 English-to-German translation task, the big transformer model", "expected": "supported"}
+{"batch": 4, "claim": "Label smoothing of value 0.3 was used during training.", "cite": "label smoothing of value", "expected": "contradicted"}
+{"batch": 4, "claim": "The Transformer achieves state-of-the-art results on ImageNet classification.", "cite": "On the WMT 2014 English-to-German translation task, the big transformer model", "expected": "unsupported"}

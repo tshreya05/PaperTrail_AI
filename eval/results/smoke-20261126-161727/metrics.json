@@ -1,0 +1,125 @@
+{
+  "run": "smoke-20261126-161727",
+  "reportable": false,
+  "labels_sha256": null,
+  "model": "qwen2.5:7b",
+  "questions_scored": 3,
+  "refusal": {
+    "unanswerable_refused": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "answerable_wrongly_refused": {
+      "n": 0,
+      "of": 1,
+      "rate": 0.0
+    }
+  },
+  "retrieval": {
+    "evidence_phrases_retrieved": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "questions_all_evidence_retrieved": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "questions_any_evidence_retrieved": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    }
+  },
+  "citations": {
+    "answers_citing_evidence": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "answers_citing_all_evidence": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "citations_containing_evidence": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "note": "Proxy: a citation without the evidence phrase can still support its claim. Hand labels are the real measure."
+  },
+  "verifier": {
+    "claims": 1,
+    "labels": {
+      "supported": 1,
+      "unsupported": 0,
+      "contradicted": 0
+    },
+    "answers_fully_supported": {
+      "n": 1,
+      "of": 1,
+      "rate": 1.0
+    },
+    "answers_refused_when_verification_on": {
+      "n": 0,
+      "of": 1,
+      "rate": 0.0
+    },
+    "note": "Verifier's own labels: descriptive only. They must not be used as the measure of correctness."
+  },
+  "stances": {
+    "pairs_exact": {
+      "n": 1,
+      "of": 2,
+      "rate": 0.5
+    },
+    "wrong_direction": {
+      "n": 0,
+      "of": 2,
+      "rate": 0.0
+    },
+    "false_disagreement": {
+      "n": 0,
+      "of": 2,
+      "rate": 0.0
+    },
+    "missed_disagreement": {
+      "n": 1,
+      "of": 2,
+      "rate": 0.5
+    },
+    "questions_all_stances_correct": {
+      "n": 0,
+      "of": 1,
+      "rate": 0.0
+    },
+    "per_question": [
+      {
+        "id": "Q063",
+        "correct": 1,
+        "of": 2
+      }
+    ]
+  },
+  "latency": {
+    "single": {
+      "median_s": 208,
+      "max_s": 208,
+      "n": 1
+    },
+    "unanswerable": {
+      "median_s": 151,
+      "max_s": 151,
+      "n": 1
+    },
+    "contradiction": {
+      "median_s": 226,
+      "max_s": 226,
+      "n": 1
+    },
+    "total_minutes": 9.8
+  }
+}

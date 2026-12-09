@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #1e1b4b;
+  background: #f5f3ff;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white p-6 shadow-card;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+  }
+}
+
+button,
+a,
+input,
+select,
+[role="tab"],
+[role="menuitem"] {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role="tab"]:focus-visible,
+[role="menuitem"]:focus-visible {
+  outline: 2px solid #5b3fd9;
+  outline-offset: 2px;
+}
+
+.bg-glow {
+  background:
+    radial-gradient(600px 400px at 85% -5%, rgba(167, 139, 250, 0.28), transparent 70%),
+    radial-gradient(500px 400px at 100% 55%, rgba(196, 181, 253, 0.25), transparent 70%),
+    radial-gradient(500px 300px at 30% 105%, rgba(167, 139, 250, 0.18), transparent 70%), #f5f3ff;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  animation: spin-slow 0.9s linear infinite;
+}

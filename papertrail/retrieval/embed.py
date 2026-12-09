@@ -1,0 +1,46 @@
+"""Embeddings with one fixed local model (bge-small-en-v1.5, 384 dimensions).
+
+bge models expect a short instruction in front of search queries, but not in front of
+the passages being searched. Vectors are L2-normalised, so cosine = dot product.
+"""
+
+from functools import lru_cache
+from typing import Protocol
+
+from papertrail.config import get_settings
+
+QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+
+
+class Embedder(Protocol):
+    dim: int
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]: ...
+
+    def embed_query(self, text: str) -> list[float]: ...
+
+
+class BgeEmbedder:
+    def __init__(self, model_name: str):
+        from sentence_transformers import SentenceTransformer
+
+        self.model = SentenceTransformer(model_name, device="cpu")
+        self.dim = self.model.get_embedding_dimension()
+        self.query_prefix = QUERY_INSTRUCTION if "bge" in model_name.lower() else ""
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        vecs = self.model.encode(texts, batch_size=16, normalize_embeddings=True, show_progress_bar=False)
+        return vecs.tolist()
+
+    def embed_query(self, text: str) -> list[float]:
+        vec = self.model.encode(self.query_prefix + text, normalize_embeddings=True, show_progress_bar=False)
+        return vec.tolist()
+
+
+@lru_cache
+def _embedder(model_name: str) -> Embedder:
+    return BgeEmbedder(model_name)
+
+
+def get_embedder() -> Embedder:
+    return _embedder(get_settings().embedding_model)

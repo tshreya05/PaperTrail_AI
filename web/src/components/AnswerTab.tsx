@@ -1,0 +1,187 @@
+import { CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, TriangleAlert } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { pageImageUrl } from "../api";
+import { citationLabel, paperNumbers, parseAnswer, unverified } from "../lib";
+import type { AskResponse } from "../types";
+
+export function refusalKind(a: AskResponse): { title: string; body: string } {
+  const r = a.refusal_reason ?? "";
+  if (r.startsWith("I couldn't find")) {
+    return {
+      title: "No relevant passage found in this workspace",
+      body: "None of the uploaded papers contains a passage close enough to this question. Try rephrasing it, or upload a paper that covers the topic.",
+    };
+  }
+  if (r.startsWith("An answer was drafted")) {
+    return {
+      title: "The drafted answer could not be verified",
+      body: "An answer was drafted, but none of its claims could be verified against the cited passages, so it is not shown.",
+    };
+  }
+  return {
+    title: "The passages found don't answer this",
+    body: "Relevant passages were found, but they do not contain an answer to this question.",
+  };
+}
+
+export function RefusalCard({ answer }: { answer: AskResponse }) {
+  const k = refusalKind(answer);
+  return (
+    <div role="status" className="rounded-xl border border-line bg-canvas p-5">
+      <div className="text-sm font-semibold">{k.title}</div>
+      <p className="mt-1 text-sm text-muted">{k.body}</p>
+    </div>
+  );
+}
+
+export function AnswerTab({ answer }: { answer: AskResponse }) {
+  const papers = useMemo(() => paperNumbers(answer.citations), [answer]);
+  const [sel, setSel] = useState(0);
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    setSel(0);
+    setPicked(false);
+  }, [answer]);
+
+  if (answer.refused) return <RefusalCard answer={answer} />;
+
+  const cites = answer.citations;
+  const current = cites[sel];
+  const warn = unverified(answer);
+  const takeaways = answer.claims.filter((c) => c.label === "supported");
+  const select = (i: number) => {
+    setSel(i);
+    setPicked(true);
+  };
+
+  return (
+    <div>
+      {warn ? (
+        <div role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-unaddressed-bg px-4 py-2 text-sm text-amber-800">
+          <TriangleAlert size={16} />
+          {warn.count} of {warn.total} claims could not be verified — tagged in the answer
+        </div>
+      ) : (
+        <div role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">
+          <CheckCircle2 size={16} className="text-supports" />
+          Answer grounded in {cites.length} {cites.length === 1 ? "source" : "sources"} • with page citations
+        </div>
+      )}
+
+      <div className="flex gap-5">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] leading-relaxed">
+            {parseAnswer(answer.final_answer).map((s, i) => {
+              if (s.kind === "text") return <span key={i}>{s.text}</span>;
+              if (s.kind === "tag")
+                return (
+                  <span
+                    key={i}
+                    title={s.label === "unsupported" ? "The cited passage does not support this claim" : "The cited passage contradicts this claim"}
+                    className={`mx-0.5 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                      s.label === "unsupported" ? "bg-unaddressed-bg text-amber-800" : "bg-contradicts-bg text-red-700"
+                    }`}
+                  >
+                    {s.label === "unsupported" ? "⚠ unsupported" : "✖ contradicted"}
+                  </span>
+                );
+              const idx = cites.findIndex((c) => c.n === s.n);
+              if (idx < 0) return <span key={i}>[{s.n}]</span>;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => select(idx)}
+                  className="mx-0.5 font-medium text-primary hover:underline"
+                >
+                  [{citationLabel(cites[idx], papers)}]
+                </button>
+              );
+            })}
+          </p>
+
+          {takeaways.length > 0 && (
+            <section className="mt-3 border-t border-line pt-2" aria-label="Key takeaways">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary-dark">
+                <Lightbulb size={16} className="text-unaddressed" /> Key Takeaways (verified claims)
+              </h3>
+              <ul className="space-y-1 text-[13px]">
+                {takeaways.slice(0, 4).map((c) => (
+                  <li key={c.id} className="flex gap-2">
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    {c.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        {current && (
+          <figure className="hidden w-[180px] shrink-0 sm:block">
+            <img
+              src={pageImageUrl(current.document_id, current.page, 1)}
+              alt={`${current.document_title}, page ${current.page}`}
+              className="h-[180px] w-[180px] rounded-2xl border border-line object-cover object-top"
+            />
+            <figcaption className="mt-1 text-center text-[11px] text-muted">
+              {citationLabel(current, papers)}
+            </figcaption>
+          </figure>
+        )}
+      </div>
+
+      {picked && current && (
+        <div className="mt-3 rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink/80">
+          <div className="mb-1 font-semibold">
+            {citationLabel(current, papers)} · {current.document_title}
+          </div>
+          <div className="max-h-28 overflow-auto whitespace-pre-line">{current.text}</div>
+        </div>
+      )}
+
+      {cites.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex items-center gap-1 text-sm text-muted">
+            <button
+              type="button"
+              aria-label="Previous source"
+              disabled={sel === 0}
+              onClick={() => select(sel - 1)}
+              className="rounded-full border border-line p-1 disabled:opacity-40"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span aria-live="polite">
+              {sel + 1} / {cites.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Next source"
+              disabled={sel >= cites.length - 1}
+              onClick={() => select(sel + 1)}
+              className="rounded-full border border-line p-1 disabled:opacity-40"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {cites.map((c, i) => (
+              <button
+                key={c.n}
+                type="button"
+                aria-pressed={i === sel}
+                onClick={() => select(i)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                  i === sel ? "bg-primary text-white" : "bg-violet-100 text-primary-dark hover:bg-violet-200"
+                }`}
+              >
+                Paper {papers.get(c.document_id)} <span className="opacity-70">p.{c.page}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,332 @@
+"""FastAPI app: health, workspaces, documents, search, ask, and evidence map."""
+
+import json
+import re
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import pymupdf
+from fastapi import FastAPI, HTTPException, Query, Response, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from papertrail import db, llm
+from papertrail.answer.generate import ask as answer_question
+from papertrail.evidence.stance import build_evidence_map
+from papertrail.config import get_settings
+from papertrail.ingest.service import IngestError, ingest_pdf
+from papertrail.retrieval.search import remove_document, retrieve, retrieve_per_document
+from papertrail.retrieval.store import close_store
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+    yield
+    close_store()
+
+
+app = FastAPI(title="PaperTrail AI", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+WEB_DIST = REPO_ROOT / "web" / "dist"
+EVAL_RESULTS = REPO_ROOT / "eval" / "results"
+
+
+class WorkspaceIn(BaseModel):
+    name: str
+
+
+class AskIn(BaseModel):
+    question: str
+    k: int | None = None
+    verify: bool | None = None  # default: settings.verify_claims
+    policy: str | None = None  # "flag" or "remove"; default: settings.unverified_policy
+
+
+class EvidenceMapIn(BaseModel):
+    question: str
+    k: int = 4
+    document_ids: list[str] | None = None
+
+
+class PerPaperSearchIn(BaseModel):
+    question: str
+    k: int = 4
+    document_ids: list[str] | None = None
+
+
+class SearchIn(BaseModel):
+    question: str
+    k: int | None = None
+    document_id: str | None = None
+
+
+def _require_workspace(conn, workspace_id: str) -> dict:
+    ws = db.get_workspace(conn, workspace_id)
+    if ws is None:
+        raise HTTPException(404, "Workspace not found")
+    return ws
+
+
+def _require_document(conn, document_id: str) -> dict:
+    doc = db.get_document(conn, document_id)
+    if doc is None:
+        raise HTTPException(404, "Document not found")
+    return doc
+
+
+@app.get("/health")
+def health() -> dict:
+    s = get_settings()
+    return {"status": "ok", "llm_model": s.llm_model, "embedding_model": s.embedding_model}
+
+
+# --- Workspaces -------------------------------------------------------------
+
+
+@app.post("/workspaces", status_code=201)
+def create_workspace(body: WorkspaceIn) -> dict:
+    with db.session() as conn:
+        return db.create_workspace(conn, body.name)
+
+
+@app.get("/workspaces")
+def list_workspaces() -> list[dict]:
+    with db.session() as conn:
+        return db.list_workspaces(conn)
+
+
+@app.get("/workspaces/{workspace_id}")
+def get_workspace(workspace_id: str) -> dict:
+    with db.session() as conn:
+        return _require_workspace(conn, workspace_id)
+
+
+# --- Documents --------------------------------------------------------------
+
+
+@app.post("/workspaces/{workspace_id}/documents", status_code=201)
+def upload_document(workspace_id: str, file: UploadFile, response: Response) -> dict:
+    """Upload a PDF. Returns 201 for a new document, 200 if the same file is already in the workspace."""
+    data = file.file.read()
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        try:
+            result = ingest_pdf(conn, workspace_id, file.filename or "upload.pdf", data)
+        except IngestError as e:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
+    if result.duplicate:
+        response.status_code = status.HTTP_200_OK
+    return {**result.document, "duplicate": result.duplicate}
+
+
+@app.get("/workspaces/{workspace_id}/documents")
+def list_documents(workspace_id: str) -> list[dict]:
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        return db.list_documents(conn, workspace_id)
+
+
+@app.get("/documents/{document_id}")
+def get_document(document_id: str) -> dict:
+    with db.session() as conn:
+        return _require_document(conn, document_id)
+
+
+@app.get("/documents/{document_id}/chunks")
+def get_document_chunks(document_id: str) -> list[dict]:
+    with db.session() as conn:
+        _require_document(conn, document_id)
+        return db.get_chunks(conn, document_id)
+
+
+@app.delete("/documents/{document_id}", status_code=204)
+def delete_document(document_id: str) -> None:
+    with db.session() as conn:
+        if not db.delete_document(conn, document_id):
+            raise HTTPException(404, "Document not found")
+    remove_document(document_id)
+
+
+# --- Retrieval --------------------------------------------------------------
+
+
+@app.post("/workspaces/{workspace_id}/search")
+def search(workspace_id: str, body: SearchIn) -> list[dict]:
+    """Top-k chunks for a question, best first. For checking retrieval; /ask builds on it."""
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        return retrieve(conn, body.question, workspace_id, body.k or get_settings().top_k, body.document_id)
+
+
+@app.post("/workspaces/{workspace_id}/search-per-paper")
+def search_per_paper(workspace_id: str, body: PerPaperSearchIn) -> list[dict]:
+    """Top-k chunks from each paper separately (input to the evidence map)."""
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        return [p.to_dict() for p in retrieve_per_document(conn, body.question, workspace_id, body.k, body.document_ids)]
+
+
+# --- Answering --------------------------------------------------------------
+
+
+@app.post("/workspaces/{workspace_id}/ask")
+def ask(workspace_id: str, body: AskIn) -> dict:
+    """Answer from the workspace's papers with page-level citations, or refuse.
+
+    Runs the local LLM, so it can take a minute or more on CPU."""
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(422, "Question is empty")
+    policy = body.policy or get_settings().unverified_policy
+    if policy not in ("flag", "remove"):
+        raise HTTPException(422, 'policy must be "flag" or "remove"')
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        try:
+            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify)
+        except llm.LLMError as e:
+            raise HTTPException(503, str(e)) from e
+    return answer.to_dict(policy)
+
+
+# --- Evidence map -----------------------------------------------------------
+
+
+@app.post("/workspaces/{workspace_id}/evidence-map")
+def evidence_map(workspace_id: str, body: EvidenceMapIn) -> dict:
+    """For one question, each paper's stance (supporting / contradicting / not addressing)
+    with its deciding passage and a reason. One local LLM call per relevant paper, so it
+    takes a few minutes on CPU."""
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(422, "Question is empty")
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        try:
+            return build_evidence_map(conn, workspace_id, question, k=body.k, document_ids=body.document_ids).to_dict()
+        except llm.LLMError as e:
+            raise HTTPException(503, str(e)) from e
+
+
+# --- Read-only routes for the web UI ----------------------------------------
+
+
+@app.get("/documents/{document_id}/pages/{n}.png")
+def page_image(document_id: str, n: int, zoom: float = Query(1.5, ge=0.5, le=4.0)) -> Response:
+    """The PDF page `n` (1-based) rendered as a PNG. Rendered once, then cached under data/pages/."""
+    with db.session() as conn:
+        doc = _require_document(conn, document_id)
+    if n < 1 or n > doc["n_pages"]:
+        raise HTTPException(404, "Page not found")
+    data_dir = get_settings().data_dir
+    pdf_path = data_dir / "files" / f"{doc['sha256']}.pdf"
+    if not pdf_path.exists():
+        raise HTTPException(404, "The original PDF is not stored")
+    cached = data_dir / "pages" / f"{doc['sha256']}-{n}-{zoom:g}.png"
+    if not cached.exists():
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        with pymupdf.open(pdf_path) as pdf:
+            if n > pdf.page_count:
+                raise HTTPException(404, "Page not found")
+            png = pdf[n - 1].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png")
+        cached.write_bytes(png)
+    return Response(cached.read_bytes(), media_type="image/png", headers={"Cache-Control": "max-age=86400"})
+
+
+@app.get("/workspaces/{workspace_id}/runs")
+def list_runs(workspace_id: str, limit: int = Query(50, ge=1, le=500)) -> list[dict]:
+    """Recent runs, newest first, with claim counts (for the activity card)."""
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        rows = conn.execute(
+            "SELECT id, question, mode, created_at, latency_ms, claims_json FROM runs "
+            "WHERE workspace_id = ? ORDER BY created_at DESC LIMIT ?",
+            (workspace_id, limit),
+        ).fetchall()
+    out = []
+    for r in rows:
+        claims = json.loads(r["claims_json"]) if r["claims_json"] else []
+        out.append(
+            {
+                "id": r["id"],
+                "question": r["question"],
+                "mode": r["mode"],
+                "created_at": r["created_at"],
+                "latency_ms": r["latency_ms"],
+                "claims": len(claims),
+                "claims_supported": sum(c.get("label") == "supported" for c in claims),
+                "claims_unsupported": sum(c.get("label") == "unsupported" for c in claims),
+                "claims_contradicted": sum(c.get("label") == "contradicted" for c in claims),
+            }
+        )
+    return out
+
+
+def _run_started(folder: Path) -> str:
+    m = re.search(r"(\d{8}-\d{6})$", folder.name)
+    return m.group(1) if m else ""
+
+
+def _failure_sections() -> list[dict]:
+    path = EVAL_RESULTS.parent / "FAILURES.md"
+    if not path.exists():
+        return []
+    sections, current = [], None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^##\s+(F\d+)\s+[—-]\s+(.*)$", line)
+        if m:
+            current = {"id": m.group(1), "title": m.group(2).strip(), "body": ""}
+            sections.append(current)
+        elif line.startswith("## "):
+            current = None
+        elif current is not None:
+            current["body"] += line + "\n"
+    for s in sections:
+        s["body"] = s["body"].strip()
+    return sections
+
+
+@app.get("/evaluation/latest")
+def evaluation_latest() -> dict:
+    """Metrics of the newest official run: config.json says "reportable": true, metrics.json exists.
+    Post-evaluation re-runs (config "post_eval": true) are partial and are not the official result."""
+    best: tuple[str, Path, dict] | None = None
+    if EVAL_RESULTS.is_dir():
+        for folder in EVAL_RESULTS.iterdir():
+            cfg_path, metrics_path = folder / "config.json", folder / "metrics.json"
+            if not (cfg_path.is_file() and metrics_path.is_file()):
+                continue
+            try:
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if cfg.get("reportable") is not True or cfg.get("post_eval"):
+                continue
+            key = _run_started(folder)
+            if best is None or key > best[0]:
+                best = (key, folder, cfg)
+    if best is None:
+        raise HTTPException(404, "No reportable evaluation run found")
+    _, folder, cfg = best
+    metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+    return {
+        "run": folder.name,
+        "model": metrics.get("model") or cfg.get("settings", {}).get("llm_model"),
+        "started_at": cfg.get("started_at"),
+        "metrics": metrics,
+        "failures": _failure_sections(),
+    }
+
+
+# Keep last: the built web UI is served at "/" and must not shadow the API routes above.
+if (WEB_DIST / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

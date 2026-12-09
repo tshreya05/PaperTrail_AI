@@ -1,0 +1,30 @@
+[project]
+name = "papertrail"
+version = "0.1.0"
+description = "Research assistant with cited Q&A, claim verification, and a cross-paper evidence map"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "ollama>=0.4",
+    "pymupdf>=1.24",
+    "sentence-transformers>=3.0",
+    "qdrant-client>=1.10",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.38", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["papertrail*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

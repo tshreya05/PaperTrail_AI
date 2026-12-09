@@ -1,0 +1,8 @@
+{"question": "Why are dot products scaled by 1/sqrt(d_k)?", "evidence": "softmax function into regions where it has extremely small gradients"}
+{"question": "How many attention heads does the base model use?", "evidence": "h = 8 parallel attention layers"}
+{"question": "What hardware was the model trained on and for how long?", "evidence": "8 NVIDIA P100 GPUs"}
+{"question": "What BLEU score does the big model get on English-to-German?", "evidence": "28.4"}
+{"question": "How are positions encoded since there is no recurrence?", "evidence": "sine and cosine functions of different frequencies"}
+{"question": "What dropout rate was used for the base model?", "evidence": "Pdrop = 0.1"}
+{"question": "How many warmup steps were used in the learning rate schedule?", "evidence": "warmup_steps = 4000"}
+{"question": "What value of label smoothing was used during training?", "evidence": "label smoothing of value"}

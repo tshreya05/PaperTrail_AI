@@ -1,10 +1,10 @@
-import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, MessageSquare, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Highlighter, MessageSquare, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { pageImageUrl } from "../api";
+import { api, pageImageUrl } from "../api";
 import { paperNumbers } from "../lib";
-import { useApp, type Turn } from "../state";
-import type { AskResponse, Citation } from "../types";
-import { Spinner } from "../ui";
+import { stanceOpenable, useApp, type Turn } from "../state";
+import type { AskResponse, EvidenceMap, HighlightSpan } from "../types";
+import { Spinner, StancePill } from "../ui";
 import { AnswerBanner, AnswerText, RefusalCard, Takeaways } from "./AnswerTab";
 import { Progress } from "./AskCard";
 
@@ -49,20 +49,73 @@ export function ReadingView() {
 
 // --- Paper pane ------------------------------------------------------------
 
+/** What the paper pane shows: one cited passage (answer) or one paper's deciding passage (evidence map). */
+interface Target {
+  key: string;
+  documentId: string;
+  title: string;
+  label: string; // "Paper 1"
+  page: number;
+  section: string | null;
+  text: string;
+  quotes: string[]; // exact phrases to highlight strongly
+}
+
+/** One entry per citation (answers) or per paper (evidence maps); null where a paper cannot be opened. */
+function targetsFor(turn: Turn | undefined): (Target | null)[] {
+  if (turn?.map) {
+    return turn.map.papers.map((p, i) =>
+      stanceOpenable(p)
+        ? {
+            key: `${p.document_id}:${p.passage!.id}`,
+            documentId: p.document_id,
+            title: p.title,
+            label: `Paper ${i + 1}`,
+            page: p.passage!.page,
+            section: p.passage!.section,
+            text: p.passage!.text,
+            quotes: p.quote_found && p.quote.trim() ? [p.quote.trim()] : [],
+          }
+        : null,
+    );
+  }
+  const answer = turn?.answer;
+  if (!answer) return [];
+  const papers = paperNumbers(answer.citations);
+  return answer.citations.map((c) => ({
+    key: c.chunk_id,
+    documentId: c.document_id,
+    title: c.document_title,
+    label: `Paper ${papers.get(c.document_id)}`,
+    page: c.page,
+    section: c.section,
+    text: c.text,
+    quotes: [
+      ...new Set(
+        (answer.sentences ?? [])
+          .filter((s) => s.citations.includes(c.n) && s.quote_found && s.quote.trim())
+          .map((s) => s.quote.trim()),
+      ),
+    ],
+  }));
+}
+
 function PaperPane() {
   const { turns, focus, setFocus, docs, busy } = useApp();
   const turn = turns.find((t) => t.id === focus?.turnId);
-  const answer = turn?.answer;
-  const cites = answer?.citations ?? [];
-  const current: Citation | undefined = focus ? cites[focus.cite] : undefined;
-  const papers = useMemo(() => paperNumbers(cites), [cites]);
-  const nPages = docs.find((d) => d.id === current?.document_id)?.n_pages ?? current?.page ?? 1;
+  const targets = useMemo(() => targetsFor(turn), [turn]);
+  const current = focus ? targets[focus.cite] ?? undefined : undefined;
+  const openable = targets.map((t, i) => ({ t, i })).filter((x): x is { t: Target; i: number } => x.t !== null);
+  const isMap = !!turn?.map;
+  const nPages = docs.find((d) => d.id === current?.documentId)?.n_pages ?? current?.page ?? 1;
 
   const [viewPage, setViewPage] = useState(current?.page ?? 1);
   const [zoom, setZoom] = useState(100);
+  const [highlightOn, setHighlightOn] = useState(true);
   useEffect(() => {
     if (current) setViewPage(current.page);
   }, [current]);
+  const spans = useHighlights(current);
 
   return (
     <section
@@ -89,10 +142,11 @@ function PaperPane() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs font-semibold uppercase tracking-wide text-primary">
-                  Paper {papers.get(current.document_id)}
+                  {current.label}
+                  {isMap && <span className="ml-2 normal-case tracking-normal text-muted">· deciding passage</span>}
                 </div>
-                <h2 className="truncate text-[15px] font-semibold text-ink" title={current.document_title}>
-                  {current.document_title}
+                <h2 className="truncate text-[15px] font-semibold text-ink" title={current.title}>
+                  {current.title}
                 </h2>
                 {current.section && (
                   <div className="truncate text-xs text-muted">{current.section.split(" > ").slice(-1)[0]}</div>
@@ -124,11 +178,11 @@ function PaperPane() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              {cites.length > 1 && (
+              {openable.length > 1 && (
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sources">
-                  {cites.map((c, i) => (
+                  {openable.map(({ t: c, i }) => (
                     <button
-                      key={c.n}
+                      key={c.key}
                       type="button"
                       role="tab"
                       aria-selected={i === focus!.cite}
@@ -137,7 +191,7 @@ function PaperPane() {
                         i === focus!.cite ? "bg-primary text-white" : "bg-violet-100 text-primary-dark hover:bg-violet-200"
                       }`}
                     >
-                      Paper {papers.get(c.document_id)} <span className="opacity-70">p.{c.page}</span>
+                      {c.label} <span className="opacity-70">p.{c.page}</span>
                     </button>
                   ))}
                 </div>
@@ -151,7 +205,22 @@ function PaperPane() {
                   <RotateCcw size={12} /> Back to the cited page ({current.page})
                 </button>
               )}
-              <div className="ml-auto flex items-center gap-1 text-xs text-muted" aria-label="Zoom">
+              <button
+                type="button"
+                aria-pressed={highlightOn}
+                onClick={() => setHighlightOn((v) => !v)}
+                title={
+                  isMap
+                    ? "Yellow: the quote that decided the stance. Light yellow: the rest of the deciding passage."
+                    : "Yellow: the exact phrase the answer quoted. Light yellow: the rest of the cited passage."
+                }
+                className={`ml-auto flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                  highlightOn ? "bg-yellow-100 text-yellow-900" : "text-muted hover:bg-violet-50"
+                }`}
+              >
+                <Highlighter size={13} /> Highlight
+              </button>
+              <div className="flex items-center gap-1 text-xs text-muted" aria-label="Zoom">
                 <button
                   type="button"
                   aria-label="Zoom out"
@@ -184,11 +253,12 @@ function PaperPane() {
 
           <div className="min-h-0 flex-1 overflow-auto bg-slate-100 p-2">
             <PageImage
-              key={`${current.document_id}:${viewPage}`}
-              documentId={current.document_id}
+              key={`${current.documentId}:${viewPage}`}
+              documentId={current.documentId}
               page={viewPage}
-              title={current.document_title}
+              title={current.title}
               zoom={zoom}
+              spans={highlightOn && viewPage === current.page ? spans : undefined}
             />
           </div>
         </>
@@ -198,8 +268,29 @@ function PaperPane() {
 }
 
 /** Rendered at high resolution so text stays sharp when zoomed; `zoom` is the display width in % of the pane. */
-function PageImage({ documentId, page, title, zoom }: { documentId: string; page: number; title: string; zoom: number }) {
+function PageImage({
+  documentId,
+  page,
+  title,
+  zoom,
+  spans,
+}: {
+  documentId: string;
+  page: number;
+  title: string;
+  zoom: number;
+  spans?: HighlightSpan[];
+}) {
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+  const target = useRef<HTMLDivElement | null>(null);
+  const boxes = (spans ?? []).flatMap((s, si) => s.rects.map((r, ri) => ({ kind: s.kind, r, key: `${si}-${ri}` })));
+  const first = boxes.find((b) => b.kind === "quote") ?? boxes[0];
+
+  // Bring the answer's evidence into view once the page and its highlights are ready.
+  useEffect(() => {
+    if (state === "ok" && first) target.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  }, [state, first?.key, zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="relative flex min-h-[300px] items-start justify-center" style={{ width: `${zoom}%` }}>
       {state === "loading" && (
@@ -218,8 +309,58 @@ function PageImage({ documentId, page, title, zoom }: { documentId: string; page
           className={`w-full bg-white shadow-card transition-opacity duration-300 ${state === "ok" ? "opacity-100" : "opacity-0"}`}
         />
       )}
+      {state === "ok" && boxes.length > 0 && (
+        <div className="pointer-events-none absolute inset-0" aria-label="Highlights" role="group">
+          {boxes.map((b) => (
+            <div
+              key={b.key}
+              ref={b === first ? target : undefined}
+              data-kind={b.kind}
+              title={b.kind === "quote" ? "Quoted by the answer" : "Cited passage"}
+              className={`absolute rounded-sm mix-blend-multiply motion-safe:animate-fade-in ${
+                b.kind === "quote" ? "bg-yellow-300/70" : "bg-yellow-200/40"
+              }`}
+              style={{
+                left: `${b.r[0] * 100 - 0.3}%`,
+                top: `${b.r[1] * 100 - 0.15}%`,
+                width: `${(b.r[2] - b.r[0]) * 100 + 0.6}%`,
+                height: `${(b.r[3] - b.r[1]) * 100 + 0.3}%`,
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
+}
+
+/** Highlight boxes for the target on its page: the passage (light) and the exact quoted phrases (strong).
+ * Fetched once per target. */
+function useHighlights(target: Target | undefined): HighlightSpan[] | undefined {
+  const [spans, setSpans] = useState<HighlightSpan[] | undefined>(undefined);
+  const cache = useRef(new Map<string, HighlightSpan[]>());
+  useEffect(() => {
+    if (!target) return setSpans(undefined);
+    const key = `${target.key}|${target.quotes.join("|")}`;
+    const hit = cache.current.get(key);
+    if (hit) return setSpans(hit);
+    setSpans(undefined);
+    let live = true;
+    api
+      .highlights(target.documentId, target.page, [
+        { kind: "passage", text: target.text },
+        ...target.quotes.map((q) => ({ kind: "quote" as const, text: q })),
+      ])
+      .then((r) => {
+        cache.current.set(key, r.spans);
+        if (live) setSpans(r.spans);
+      })
+      .catch(() => live && setSpans([])); // no highlight rather than an error over the page
+    return () => {
+      live = false;
+    };
+  }, [target]);
+  return spans;
 }
 
 // --- Conversation pane -----------------------------------------------------
@@ -305,10 +446,54 @@ function TurnView({ turn, pending }: { turn: Turn; pending: boolean }) {
             {turn.error}
           </p>
         )}
-        {!pending && !turn.error && !turn.answer && <p className="text-sm text-muted">Waiting for the answer…</p>}
+        {!pending && !turn.error && !turn.answer && !turn.map && <p className="text-sm text-muted">Waiting for the answer…</p>}
         {turn.answer && <AnswerBlock turnId={turn.id} answer={turn.answer} />}
+        {turn.map && <MapBlock turnId={turn.id} map={turn.map} />}
       </div>
     </article>
+  );
+}
+
+/** An evidence map in the conversation: one row per paper; clicking a row opens its deciding page. */
+function MapBlock({ turnId, map }: { turnId: number; map: EvidenceMap }) {
+  const { focus, setFocus } = useApp();
+  return (
+    <div>
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">Cross-paper evidence map</div>
+      <ul className="space-y-2" aria-label="Paper stances">
+        {map.papers.map((p, i) => {
+          const can = stanceOpenable(p);
+          const active = focus?.turnId === turnId && focus.cite === i;
+          return (
+            <li key={p.document_id}>
+              <button
+                type="button"
+                disabled={!can}
+                aria-pressed={active}
+                onClick={() => setFocus({ turnId, cite: i })}
+                title={can ? "Open the deciding page" : "No deciding passage to show"}
+                className={`w-full rounded-xl border p-3 text-left text-sm transition-colors ${
+                  active ? "border-primary bg-violet-50" : "border-line hover:bg-violet-50/60"
+                } disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent`}
+              >
+                <span className="flex items-center gap-2">
+                  <span className="font-semibold">Paper {i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted">{p.title}</span>
+                  <StancePill stance={p.stance} />
+                </span>
+                {p.quote && (
+                  <span className="mt-1 block text-[12px] italic text-ink/75">
+                    “{p.quote}”{p.passage ? <span className="not-italic text-muted"> · p. {p.passage.page}</span> : null}
+                  </span>
+                )}
+                <span className="mt-1 block text-[12px] text-ink/70">{p.reason}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[11px] text-muted">The evidence map is experimental: check each stance against its highlighted quote.</p>
+    </div>
   );
 }
 

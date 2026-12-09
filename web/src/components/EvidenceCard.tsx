@@ -1,7 +1,7 @@
 import { ArrowRight, Network } from "lucide-react";
 import { Cell, Pie, PieChart } from "recharts";
 import { supportShare } from "../lib";
-import { useApp } from "../state";
+import { stanceOpenable, useApp } from "../state";
 import type { EvidenceMap } from "../types";
 import { STANCE_STYLE } from "../ui";
 import { EvidenceRow } from "./EvidenceRows";
@@ -40,7 +40,7 @@ export function Donut({ map, size = 150 }: { map: EvidenceMap | null; size?: num
 }
 
 export function EvidenceCard() {
-  const { evidence, setPage, busy } = useApp();
+  const { evidence, setPage, busy, openStance } = useApp();
   const counts = evidence?.counts;
   const legend: [keyof typeof STANCE_STYLE, number | null][] = [
     ["supporting", counts ? counts.supporting : null],
@@ -75,7 +75,13 @@ export function EvidenceCard() {
         <div className="space-y-2" title={evidence.question}>
           
           {evidence.papers.slice(0, 3).map((p, i) => (
-            <EvidenceRow key={p.document_id} paper={p} index={i} expandable={false} onOpen={() => setPage("map")} />
+            <EvidenceRow
+              key={p.document_id}
+              paper={p}
+              index={i}
+              expandable={false}
+              onOpen={() => (stanceOpenable(p) ? openStance(evidence, i) : setPage("map"))}
+            />
           ))}
           {evidence.papers.length > 3 && (
             <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setPage("map")}>

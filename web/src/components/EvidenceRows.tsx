@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronRight, FileText } from "lucide-react";
+import { BookOpenText, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { useState } from "react";
-import { useApp } from "../state";
+import { stanceOpenable, useApp } from "../state";
 import type { EvidenceMap, PaperStance } from "../types";
 import { STANCE_STYLE, StancePill } from "../ui";
 
@@ -18,11 +18,14 @@ export function EvidenceRow({
   index,
   expandable,
   onOpen,
+  onOpenInPaper,
 }: {
   paper: PaperStance;
   index: number;
   expandable: boolean;
   onOpen?: () => void;
+  /** Open this paper's deciding page in the reading view. */
+  onOpenInPaper?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const st = STANCE_STYLE[paper.stance];
@@ -68,6 +71,15 @@ export function EvidenceRow({
               <div className="mb-1 font-semibold text-muted">Deciding passage · p. {paper.passage.page}</div>
               <div className="max-h-40 overflow-auto whitespace-pre-line">{paper.passage.text}</div>
             </div>
+          )}
+          {onOpenInPaper && stanceOpenable(paper) && (
+            <button
+              type="button"
+              onClick={onOpenInPaper}
+              className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+            >
+              <BookOpenText size={15} /> Open in paper (p. {paper.passage!.page})
+            </button>
           )}
         </div>
       )}

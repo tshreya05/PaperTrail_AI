@@ -141,7 +141,7 @@ export function EvidencePage() {
             <div className="space-y-3">
               {rows.length === 0 && <p className="text-sm text-muted">No paper contradicts this.</p>}
               {rows.map(({ p, i }) => (
-                <EvidenceRow key={p.document_id} paper={p} index={i} expandable />
+                <EvidenceRow key={p.document_id} paper={p} index={i} expandable onOpenInPaper={() => app.openStance(evidence, evidence.papers.indexOf(p))} />
               ))}
             </div>
           </div>

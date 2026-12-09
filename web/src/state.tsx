@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError } from "./api";
-import type { AskResponse, Doc, EvidenceMap, Health, RunSummary, Workspace } from "./types";
+import type { AskResponse, Doc, EvidenceMap, Health, PaperStance, RunSummary, Workspace } from "./types";
 
 export type Page = "workspace" | "papers" | "map" | "eval" | "settings";
 export type Tab = "answer" | "claims" | "map" | "sources";
@@ -12,7 +12,12 @@ export interface Turn {
   question: string;
   answer: AskResponse | null; // null while pending or on error
   error: string | null;
+  map?: EvidenceMap; // set for an evidence map opened in the reading view
 }
+
+/** A stance can be opened in the paper pane when the model judged it from a real deciding passage. */
+export const stanceOpenable = (p: PaperStance) =>
+  !!p.passage && p.source !== "rule:below_threshold" && p.source !== "rule:no_passages";
 
 /** Which citation the paper pane shows: the turn it belongs to and its index in that answer's citations. */
 export interface Focus {
@@ -55,6 +60,8 @@ interface AppState {
   turns: Turn[];
   focus: Focus | null;
   setFocus: (f: Focus) => void;
+  /** Open an evidence map's paper in the reading view, its deciding quote highlighted. */
+  openStance: (map: EvidenceMap, paperIndex: number) => void;
   runMap: (q: string, opts?: { asClaim?: boolean; filter?: "contradicting" | null; documentIds?: string[] }) => Promise<void>;
   uploadOpen: boolean;
   setUploadOpen: (b: boolean) => void;
@@ -264,6 +271,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     turns,
     focus,
     setFocus,
+    openStance: (map, paperIndex) => {
+      const existing = turns.find((t) => t.map === map);
+      const id = existing?.id ?? ++turnSeq.current;
+      if (!existing) setTurns((t) => [...t, { id, question: map.question, answer: null, error: null, map }]);
+      setFocus({ turnId: id, cite: paperIndex });
+      setPage("workspace");
+      setReading(true);
+    },
     runMap,
     uploadOpen,
     setUploadOpen,

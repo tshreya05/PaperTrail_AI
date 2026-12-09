@@ -51,7 +51,23 @@ export interface Verification {
   all_supported: boolean;
 }
 
+/** One sentence of the drafted answer, with the exact phrase the model quoted from its source. */
+export interface AnswerSentence {
+  text: string;
+  citations: number[];
+  quote: string;
+  quote_found: boolean | null;
+  citation_repaired: boolean;
+}
+
+export interface HighlightSpan {
+  kind: "passage" | "quote";
+  match: number;
+  rects: [number, number, number, number][]; // x0, y0, x1, y1 as fractions of the page
+}
+
 export interface AskResponse {
+  sentences?: AnswerSentence[];
   question: string;
   refused: boolean;
   refusal_reason: string | null;

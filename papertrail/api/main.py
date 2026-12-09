@@ -242,6 +242,35 @@ def page_image(document_id: str, n: int, zoom: float = Query(1.5, ge=0.5, le=4.0
     return Response(cached.read_bytes(), media_type="image/png", headers={"Cache-Control": "max-age=86400"})
 
 
+class HighlightText(BaseModel):
+    kind: str = "passage"  # "passage" (light shading) or "quote" (the exact phrase an answer relied on)
+    text: str
+
+
+class HighlightsIn(BaseModel):
+    texts: list[HighlightText]
+
+
+@app.post("/documents/{document_id}/pages/{n}/highlights")
+def page_highlights(document_id: str, n: int, body: HighlightsIn) -> dict:
+    """Where each text appears on page `n`, as boxes in page fractions (0-1) for drawing over the
+    page image. A text that cannot be found well enough gets no boxes rather than wrong ones."""
+    from papertrail.ingest.highlight import locate_on_page
+
+    if not body.texts or len(body.texts) > 10:
+        raise HTTPException(422, "Send between 1 and 10 texts")
+    if any(t.kind not in ("passage", "quote") or len(t.text) > 6000 for t in body.texts):
+        raise HTTPException(422, 'Each text needs kind "passage" or "quote" and at most 6000 characters')
+    with db.session() as conn:
+        doc = _require_document(conn, document_id)
+    if n < 1 or n > doc["n_pages"]:
+        raise HTTPException(404, "Page not found")
+    pdf_path = get_settings().data_dir / "files" / f"{doc['sha256']}.pdf"
+    if not pdf_path.exists():
+        raise HTTPException(404, "The original PDF is not stored")
+    return {"page": n, "spans": locate_on_page(pdf_path, n, [(t.kind, t.text) for t in body.texts])}
+
+
 @app.get("/workspaces/{workspace_id}/runs")
 def list_runs(workspace_id: str, limit: int = Query(50, ge=1, le=500)) -> list[dict]:
     """Recent runs, newest first, with claim counts (for the activity card)."""

@@ -107,7 +107,7 @@ function SourcesTab({ answer }: { answer: AskResponse }) {
 }
 
 function MapTab() {
-  const { evidence, mapFilter, setPage } = useApp();
+  const { evidence, mapFilter, setPage, openStance } = useApp();
   if (!evidence)
     return (
       <p className="text-sm text-muted">
@@ -128,7 +128,7 @@ function MapTab() {
       <div className="space-y-3">
         {rows.length === 0 && <p className="text-sm text-muted">No paper contradicts this.</p>}
         {rows.map(({ p, i }) => (
-          <EvidenceRow key={p.document_id} paper={p} index={i} expandable />
+          <EvidenceRow key={p.document_id} paper={p} index={i} expandable onOpenInPaper={() => openStance(evidence, evidence.papers.indexOf(p))} />
         ))}
       </div>
       <button type="button" className="mt-3 text-sm font-medium text-primary hover:underline" onClick={() => setPage("map")}>

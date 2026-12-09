@@ -1,6 +1,7 @@
 {
   "run": "eval-20261127-090733",
   "reportable": true,
+  "post_eval": false,
   "labels_sha256": "82be474ff1eda918059081e1401e3d5cce40553a0bf01fc08b52430b71931bd6",
   "model": "qwen2.5:7b",
   "questions_scored": 75,
@@ -214,6 +215,42 @@
       "n": 15,
       "of": 54,
       "rate": 0.278
+    },
+    "answers_given": 41,
+    "answers_given_correct": {
+      "n": 30,
+      "of": 41,
+      "rate": 0.732
+    },
+    "answers_given_partially_correct": {
+      "n": 9,
+      "of": 41,
+      "rate": 0.22
+    },
+    "answers_given_wrong": {
+      "n": 2,
+      "of": 41,
+      "rate": 0.049
+    },
+    "all_evidence_retrieved_correct": {
+      "n": 17,
+      "of": 19,
+      "rate": 0.895
+    },
+    "all_evidence_retrieved_refused": {
+      "n": 0,
+      "of": 19,
+      "rate": 0.0
+    },
+    "not_all_evidence_retrieved_correct": {
+      "n": 13,
+      "of": 35,
+      "rate": 0.371
+    },
+    "not_all_evidence_retrieved_refused": {
+      "n": 13,
+      "of": 35,
+      "rate": 0.371
     }
   }
 }

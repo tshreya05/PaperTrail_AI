@@ -27,5 +27,12 @@ Model `qwen2.5:7b` · 75 questions · labels sha256 `82be474ff1ed`
 | answers correct | 30/54 (56%) |
 | answers partially correct | 9/54 (17%) |
 | answers wrong | 15/54 (28%) |
+| answers given correct | 30/41 (73%) |
+| answers given partially correct | 9/41 (22%) |
+| answers given wrong | 2/41 (5%) |
+| all evidence retrieved correct | 17/19 (90%) |
+| all evidence retrieved refused | 0/19 (0%) |
+| not all evidence retrieved correct | 13/35 (37%) |
+| not all evidence retrieved refused | 13/35 (37%) |
 
 Total run time: 256.1 min

@@ -186,7 +186,7 @@ def _read_labels(path: Path, key: str, col: str) -> dict:
         return {r[key].strip(): r[col].strip().lower() for r in csv.DictReader(f) if r.get(col, "").strip()}
 
 
-def hand_label_metrics(run_dir: Path, records: list[dict]) -> dict | None:
+def hand_label_metrics(run_dir: Path, records: list[dict], rows_by_id: dict | None = None) -> dict | None:
     claim_labels = _read_labels(run_dir / "label_claims.csv", "key", "supported")
     answer_labels = _read_labels(run_dir / "label_answers.csv", "id", "correct")
     if not claim_labels and not answer_labels:
@@ -220,6 +220,27 @@ def hand_label_metrics(run_dir: Path, records: list[dict]) -> dict | None:
         out["answers_wrong"] = ratio(vals.count("no"), len(vals))
         if unrecognized:
             out["answer_labels_unrecognized"] = unrecognized
+
+        # Among answers actually given (not refused), and by whether the evidence reached the model.
+        by_id = {r["id"]: r for r in records}
+        given = [normalized[k] for k in normalized if normalized[k] and k in by_id and not by_id[k]["refused"]]
+        out["answers_given"] = len(given)
+        out["answers_given_correct"] = ratio(given.count("yes"), len(given))
+        out["answers_given_partially_correct"] = ratio(given.count("partial"), len(given))
+        out["answers_given_wrong"] = ratio(given.count("no"), len(given))
+        if rows_by_id:
+            groups: dict[str, list[str]] = {"all_evidence_retrieved": [], "not_all_evidence_retrieved": []}
+            for qid, label in normalized.items():
+                rec, row = by_id.get(qid), rows_by_id.get(qid)
+                if not label or rec is None or row is None or rec["mode"] != "answer":
+                    continue
+                ev = evidence_of(row)
+                full = bool(ev) and all(any(quote_in(e, c["text"]) for c in rec["retrieved"]) for e in ev)
+                outcome = "refused" if rec["refused"] else label
+                groups["all_evidence_retrieved" if full else "not_all_evidence_retrieved"].append(outcome)
+            for g, outcomes in groups.items():
+                out[f"{g}_correct"] = ratio(outcomes.count("yes"), len(outcomes))
+                out[f"{g}_refused"] = ratio(outcomes.count("refused"), len(outcomes))
     return out
 
 
@@ -253,7 +274,7 @@ def score(run_dir: Path) -> dict:
         "stances": stance_metrics(records, rows),
         "latency": latency_metrics(records),
     }
-    hand = hand_label_metrics(run_dir, records)
+    hand = hand_label_metrics(run_dir, records, rows)
     if hand:
         m["hand_labels"] = hand
     return m

@@ -1,0 +1,706 @@
+{
+  "diagnostic": true,
+  "rule": "Diagnostic (10 Dec, not pre-registered): would a key-term answer check catch wrong answers?\n\nRule, fixed before looking at the result: the question's content terms are its words after\nthe keyword tokenizer (lower-case, stop words removed), at least 4 characters, minus generic\nquestion words. A term counts as covered if it (or its first 5 letters, for plurals and\ninflections) appears in the answer's quoted evidence. An answer is flagged when coverage is\nbelow the cut-off. Reported at cut-offs 0.25 and 0.5, against the author's blind labels, on\nthe answers actually given in v1-on-v2set and v2-on-v2set (+ v2's two answered unanswerable\nquestions, wrong by definition). Also with the cited passages instead of the quotes.\nNo model calls; these answers were already used, so this only says whether the idea is worth\npre-registering.\n    python eval/experiments/answer_check.py\n",
+  "summary": {
+    "cov_quotes < 0.25": {
+      "yes": {
+        "flagged": 9,
+        "of": 23
+      },
+      "partial": {
+        "flagged": 1,
+        "of": 8
+      },
+      "no": {
+        "flagged": 7,
+        "of": 13
+      }
+    },
+    "cov_quotes < 0.5": {
+      "yes": {
+        "flagged": 17,
+        "of": 23
+      },
+      "partial": {
+        "flagged": 5,
+        "of": 8
+      },
+      "no": {
+        "flagged": 9,
+        "of": 13
+      }
+    },
+    "cov_passages < 0.25": {
+      "yes": {
+        "flagged": 0,
+        "of": 23
+      },
+      "partial": {
+        "flagged": 0,
+        "of": 8
+      },
+      "no": {
+        "flagged": 0,
+        "of": 13
+      }
+    },
+    "cov_passages < 0.5": {
+      "yes": {
+        "flagged": 2,
+        "of": 23
+      },
+      "partial": {
+        "flagged": 2,
+        "of": 8
+      },
+      "no": {
+        "flagged": 1,
+        "of": 13
+      }
+    }
+  },
+  "rows": [
+    {
+      "run": "v1",
+      "id": "S02",
+      "label": "yes",
+      "terms": [
+        "attention",
+        "computed",
+        "local",
+        "luong",
+        "over",
+        "positions",
+        "source",
+        "under"
+      ],
+      "cov_quotes": 0.25,
+      "cov_passages": 0.75
+    },
+    {
+      "run": "v1",
+      "id": "S03",
+      "label": "yes",
+      "terms": [
+        "base",
+        "dimension",
+        "head",
+        "query",
+        "transformer"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.4
+    },
+    {
+      "run": "v1",
+      "id": "S04",
+      "label": "partial",
+      "terms": [
+        "chen",
+        "results",
+        "rnmt+",
+        "tasks",
+        "translation"
+      ],
+      "cov_quotes": 0.4,
+      "cov_passages": 0.6
+    },
+    {
+      "run": "v1",
+      "id": "S06",
+      "label": "yes",
+      "terms": [
+        "convolution",
+        "kernel",
+        "lightweight",
+        "normalized",
+        "weights"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v1",
+      "id": "S08",
+      "label": "yes",
+      "terms": [
+        "head",
+        "identify",
+        "role",
+        "specialized",
+        "voita"
+      ],
+      "cov_quotes": 0.2,
+      "cov_passages": 0.8
+    },
+    {
+      "run": "v1",
+      "id": "S09",
+      "label": "yes",
+      "terms": [
+        "against",
+        "attention",
+        "baseline",
+        "compare",
+        "jain",
+        "wallace",
+        "weights"
+      ],
+      "cov_quotes": 0.14,
+      "cov_passages": 0.57
+    },
+    {
+      "run": "v1",
+      "id": "S10",
+      "label": "yes",
+      "terms": [
+        "previous",
+        "reuse",
+        "segment",
+        "transformer"
+      ],
+      "cov_quotes": 0.75,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v1",
+      "id": "S14",
+      "label": "yes",
+      "terms": [
+        "complexity",
+        "pattern",
+        "reach",
+        "sparse",
+        "strided",
+        "transformers"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v1",
+      "id": "S15",
+      "label": "yes",
+      "terms": [
+        "attention",
+        "global",
+        "longformer",
+        "pattern",
+        "tokens"
+      ],
+      "cov_quotes": 0.6,
+      "cov_passages": 0.6
+    },
+    {
+      "run": "v1",
+      "id": "S16",
+      "label": "yes",
+      "terms": [
+        "group",
+        "keys",
+        "queries",
+        "reformer",
+        "similar",
+        "technique"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v1",
+      "id": "S17",
+      "label": "no",
+      "terms": [
+        "dimension",
+        "linformer",
+        "lower",
+        "project"
+      ],
+      "cov_quotes": 0.5,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v1",
+      "id": "S18",
+      "label": "yes",
+      "terms": [
+        "approximate",
+        "favor+",
+        "kernel",
+        "performers",
+        "softmax"
+      ],
+      "cov_quotes": 0.4,
+      "cov_passages": 0.8
+    },
+    {
+      "run": "v1",
+      "id": "S19",
+      "label": "yes",
+      "terms": [
+        "matrix",
+        "parameterization",
+        "state",
+        "structured"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.75
+    },
+    {
+      "run": "v1",
+      "id": "S20",
+      "label": "partial",
+      "terms": [
+        "dependent",
+        "input",
+        "make",
+        "mamba",
+        "mechanism",
+        "selection"
+      ],
+      "cov_quotes": 0.33,
+      "cov_passages": 0.33
+    },
+    {
+      "run": "v1",
+      "id": "M01",
+      "label": "yes",
+      "terms": [
+        "bahdanau",
+        "encoder",
+        "luong",
+        "recurrent"
+      ],
+      "cov_quotes": 0.25,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v1",
+      "id": "M09",
+      "label": "partial",
+      "terms": [
+        "arena",
+        "long",
+        "meaningful",
+        "modeling",
+        "range",
+        "sequence",
+        "test"
+      ],
+      "cov_quotes": 0.71,
+      "cov_passages": 0.86
+    },
+    {
+      "run": "v1",
+      "id": "M10",
+      "label": "yes",
+      "terms": [
+        "attention",
+        "free",
+        "gmlp",
+        "language",
+        "mamba",
+        "modeling",
+        "work"
+      ],
+      "cov_quotes": 0.43,
+      "cov_passages": 0.86
+    },
+    {
+      "run": "v2",
+      "id": "S01",
+      "label": "partial",
+      "terms": [
+        "annotation",
+        "bahdanau",
+        "formed",
+        "source"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.25
+    },
+    {
+      "run": "v2",
+      "id": "S02",
+      "label": "yes",
+      "terms": [
+        "attention",
+        "computed",
+        "local",
+        "luong",
+        "over",
+        "positions",
+        "source",
+        "under"
+      ],
+      "cov_quotes": 0.25,
+      "cov_passages": 0.75
+    },
+    {
+      "run": "v2",
+      "id": "S03",
+      "label": "no",
+      "terms": [
+        "base",
+        "dimension",
+        "head",
+        "query",
+        "transformer"
+      ],
+      "cov_quotes": 0.2,
+      "cov_passages": 0.8
+    },
+    {
+      "run": "v2",
+      "id": "S04",
+      "label": "yes",
+      "terms": [
+        "chen",
+        "results",
+        "rnmt+",
+        "tasks",
+        "translation"
+      ],
+      "cov_quotes": 0.4,
+      "cov_passages": 0.8
+    },
+    {
+      "run": "v2",
+      "id": "S05",
+      "label": "no",
+      "terms": [
+        "convolutions",
+        "convs2s",
+        "encoder",
+        "field",
+        "input",
+        "layers",
+        "receptive",
+        "stacks",
+        "tokens",
+        "width"
+      ],
+      "cov_quotes": 0.3,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v2",
+      "id": "S06",
+      "label": "yes",
+      "terms": [
+        "convolution",
+        "kernel",
+        "lightweight",
+        "normalized",
+        "weights"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v2",
+      "id": "S07",
+      "label": "no",
+      "terms": [
+        "attention",
+        "happens",
+        "heads",
+        "michel",
+        "pruned",
+        "quality",
+        "test",
+        "time",
+        "translation"
+      ],
+      "cov_quotes": 0.44,
+      "cov_passages": 0.67
+    },
+    {
+      "run": "v2",
+      "id": "S08",
+      "label": "no",
+      "terms": [
+        "head",
+        "identify",
+        "role",
+        "specialized",
+        "voita"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.4
+    },
+    {
+      "run": "v2",
+      "id": "S09",
+      "label": "no",
+      "terms": [
+        "against",
+        "attention",
+        "baseline",
+        "compare",
+        "jain",
+        "wallace",
+        "weights"
+      ],
+      "cov_quotes": 0.14,
+      "cov_passages": 0.57
+    },
+    {
+      "run": "v2",
+      "id": "S10",
+      "label": "yes",
+      "terms": [
+        "previous",
+        "reuse",
+        "segment",
+        "transformer"
+      ],
+      "cov_quotes": 0.75,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v2",
+      "id": "S11",
+      "label": "yes",
+      "terms": [
+        "alibi",
+        "penalty",
+        "quantity",
+        "scale"
+      ],
+      "cov_quotes": 0.25,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v2",
+      "id": "S12",
+      "label": "no",
+      "terms": [
+        "apply",
+        "keys",
+        "operation",
+        "queries",
+        "roformer"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.6
+    },
+    {
+      "run": "v2",
+      "id": "S13",
+      "label": "yes",
+      "terms": [
+        "learning",
+        "need",
+        "rate",
+        "usually",
+        "warm",
+        "xiong"
+      ],
+      "cov_quotes": 0.5,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v2",
+      "id": "S14",
+      "label": "no",
+      "terms": [
+        "complexity",
+        "pattern",
+        "reach",
+        "sparse",
+        "strided",
+        "transformers"
+      ],
+      "cov_quotes": 0.5,
+      "cov_passages": 0.83
+    },
+    {
+      "run": "v2",
+      "id": "S15",
+      "label": "no",
+      "terms": [
+        "attention",
+        "global",
+        "longformer",
+        "pattern",
+        "tokens"
+      ],
+      "cov_quotes": 0.6,
+      "cov_passages": 0.8
+    },
+    {
+      "run": "v2",
+      "id": "S16",
+      "label": "yes",
+      "terms": [
+        "group",
+        "keys",
+        "queries",
+        "reformer",
+        "similar",
+        "technique"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.33
+    },
+    {
+      "run": "v2",
+      "id": "S17",
+      "label": "partial",
+      "terms": [
+        "dimension",
+        "linformer",
+        "lower",
+        "project"
+      ],
+      "cov_quotes": 0.25,
+      "cov_passages": 0.75
+    },
+    {
+      "run": "v2",
+      "id": "S18",
+      "label": "partial",
+      "terms": [
+        "approximate",
+        "favor+",
+        "kernel",
+        "performers",
+        "softmax"
+      ],
+      "cov_quotes": 0.8,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v2",
+      "id": "S19",
+      "label": "no",
+      "terms": [
+        "matrix",
+        "parameterization",
+        "state",
+        "structured"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.5
+    },
+    {
+      "run": "v2",
+      "id": "S20",
+      "label": "partial",
+      "terms": [
+        "dependent",
+        "input",
+        "make",
+        "mamba",
+        "mechanism",
+        "selection"
+      ],
+      "cov_quotes": 0.5,
+      "cov_passages": 0.83
+    },
+    {
+      "run": "v2",
+      "id": "M03",
+      "label": "yes",
+      "terms": [
+        "attention",
+        "conclude",
+        "heads",
+        "michel",
+        "most",
+        "redundant",
+        "voita"
+      ],
+      "cov_quotes": 0.29,
+      "cov_passages": 0.71
+    },
+    {
+      "run": "v2",
+      "id": "M07",
+      "label": "no",
+      "terms": [
+        "length",
+        "linear",
+        "linformer",
+        "longformer",
+        "reformer",
+        "sequence"
+      ],
+      "cov_quotes": 0.83,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v2",
+      "id": "M08",
+      "label": "yes",
+      "terms": [
+        "approximate",
+        "attention",
+        "linformer",
+        "matrix",
+        "performers",
+        "rank"
+      ],
+      "cov_quotes": 0.83,
+      "cov_passages": 0.83
+    },
+    {
+      "run": "v2",
+      "id": "M09",
+      "label": "yes",
+      "terms": [
+        "arena",
+        "long",
+        "meaningful",
+        "modeling",
+        "range",
+        "sequence",
+        "test"
+      ],
+      "cov_quotes": 0.71,
+      "cov_passages": 0.71
+    },
+    {
+      "run": "v2",
+      "id": "M10",
+      "label": "partial",
+      "terms": [
+        "attention",
+        "free",
+        "gmlp",
+        "language",
+        "mamba",
+        "modeling",
+        "work"
+      ],
+      "cov_quotes": 0.43,
+      "cov_passages": 1.0
+    },
+    {
+      "run": "v2",
+      "id": "U04",
+      "label": "no",
+      "terms": [
+        "average",
+        "glue",
+        "score"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.67
+    },
+    {
+      "run": "v2",
+      "id": "U05",
+      "label": "no",
+      "terms": [
+        "accuracy",
+        "bert",
+        "clark",
+        "squad"
+      ],
+      "cov_quotes": 0.0,
+      "cov_passages": 0.75
+    }
+  ]
+}

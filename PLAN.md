@@ -208,6 +208,18 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > **New question set frozen (10 Dec 12:12):** `eval/questions_v2.csv`, 37 questions (20 single, 10 multi, 7 unanswerable), sha256 `97c3d32d9cda05e1bbe1777660de20df973d2321bbd59b3fc36f3d61d2395ec7`. Questions and expected answers by the author. 29 evidence phrases were paraphrases and were replaced, before freezing, with exact sentences from the PDFs found by plain text search (not the retrieval system), each marked in `notes`; M08's two phrases were swapped back to the right papers; `expected_stances` cleared on multi rows (unused there).
 >
 > **Fusion held-out test (`eval/results/post-eval-fusion-heldout-20261210-121459`, 10 multi-paper questions): criterion met.** Evidence phrases A 7/22 → **E 10/22**; all evidence 0/10 → **1/10**; detector fired on 8/10; longest prompt ≈ 3,700 tokens. Small sample (3 more passages, 1 more question), but the rule was fixed in advance. **Decision: multi-paper fusion is part of v2** (`eval/configs/v2.env`).
+>
+> **v1 and v2 runs on the new set (10 Dec), automatic metrics:** `eval/results/v1-on-v2set-20261210-121543` (v1 config, 103 min) and `eval/results/v2-on-v2set-20261210-135914` (v2 config, 161 min); both reportable, labels sha256 `97c3d32d9cda…`. Commits `b08b292` / `906cad4` (no change to `papertrail/` between them); `+uncommitted-changes` = the author's README draft only.
+>
+> | | v1 | v2 |
+> |---|---|---|
+> | Answerable questions wrongly refused | 13/30 | **5/30** |
+> | Evidence phrases retrieved | 15/42 | **23/42** |
+> | Unanswerable questions refused | **7/7** | 5/7 (U04, U05 answered) |
+> | Total run time | 103 min | 161 min |
+>
+> - **Criterion part (c) fails:** v2 answered 2 unanswerable questions, v1 none. Since all three parts are required, **v2 does not meet the pre-registered criterion**, whatever the hand labels show for (a) and (b). This is reported as such.
+> - Correctness (the primary outcome) waits on the author's blind labels: `eval/results/blind-labels-20261210-164117` (60 answers, 53 claims, both runs shuffled, run hidden). Then `blind_pair.py split` and `compare_runs.py`.
 
 | 21 | Buffer | — |
 

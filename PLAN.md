@@ -220,6 +220,25 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 >
 > - **Criterion part (c) fails:** v2 answered 2 unanswerable questions, v1 none. Since all three parts are required, **v2 does not meet the pre-registered criterion**, whatever the hand labels show for (a) and (b). This is reported as such.
 > - Correctness (the primary outcome) waits on the author's blind labels: `eval/results/blind-labels-20261210-164117` (60 answers, 53 claims, both runs shuffled, run hidden). Then `blind_pair.py split` and `compare_runs.py`.
+>
+> **Result with the author's blind labels (10 Dec; `eval/results/compare-v1-on-v2set-20261210-121543-vs-v2-on-v2set-20261210-135914`): v2 is worse; the pre-registered criterion fails on all three parts.**
+>
+> | | v1 | v2 |
+> |---|---|---|
+> | **Correct answers (primary)** | **13/30** | 10/30 |
+> | Partial | 3 | 5 |
+> | Wrong, answer given | **1** | 10 |
+> | False refusals | 13 | **5** |
+> | Unanswerable answered | **0/7** | 2/7 |
+> | When it answers: correct | **13/17** | 10/25 |
+> | Unsupported claims, verification off → on | 4/19 → 2/15 | 10/34 → 5/26 |
+> | Median seconds per question | 160 | 238 |
+>
+> - Criterion: (a) more correct — **no** (13 → 10); (b) wrong answers given ≤ v1 + 2 — **no** (1 → 10); (c) no more unanswerable answered — **no** (0 → 2). Per question: better 8 · same 13 · worse 9.
+> - **v1 replicates its official behaviour on fresh questions:** when it answers it is usually right (13/17 here, 30/41 officially); its errors are refusals. v2 converts refusals into answers, but most of the new answers are wrong.
+> - **Diagnostic, not pre-registered — where v2 went wrong:** of the 9 questions that got worse, 6 are single-paper questions v1 answered correctly. v2's answers there are one sentence (so prompt v3 did not make answers longer) and confidently use a plausible but wrong passage (e.g. S14: a perplexity figure instead of the O(n√n) complexity; S15: "task-motivated" instead of attending to all tokens). In 2 of those, v1's passages contained the evidence phrase and v2's did not (S08, S15). **The likely cause is the retrieval changes (hybrid + reranker), which put more confident-looking but off-target passages in front of the model, and also push the best cosine above the refusal threshold more often.** Which component is responsible is not established (no ablation was pre-registered).
+> - Retrieval metrics improved (evidence 15/42 → 23/42) while correctness fell: **more evidence retrieved did not mean better answers**, and the evidence-phrase metric is a poor stand-in for correctness.
+> - **Decision:** v1 stays the default configuration. Hybrid, reranker, fusion and prompt v3 stay available but off. The official numbers and the v1 resume bullets are unchanged; this run adds that v1's behaviour held on 37 fresh questions. Any further change needs a new pre-registration and, because this set has now been used to diagnose, a further fresh question set.
 
 | 21 | Buffer | — |
 

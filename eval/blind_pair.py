@@ -108,9 +108,13 @@ def export(run_a: Path, run_b: Path) -> None:
 
 def split(folder: Path) -> None:
     key = json.loads((folder / "KEY-do-not-open-before-labelling.json").read_text(encoding="utf-8"))
-    with open(folder / "label_answers.csv", encoding="utf-8-sig", newline="") as f:
+    def sheet(name: str) -> Path:  # a filled copy saved as <name>_labelled.csv is preferred
+        labelled = folder / f"{name}_labelled.csv"
+        return labelled if labelled.exists() else folder / f"{name}.csv"
+
+    with open(sheet("label_answers"), encoding="utf-8-sig", newline="") as f:
         answers = list(csv.DictReader(f))
-    with open(folder / "label_claims.csv", encoding="utf-8-sig", newline="") as f:
+    with open(sheet("label_claims"), encoding="utf-8-sig", newline="") as f:
         claims = list(csv.DictReader(f))
     blank = [a["code"] for a in answers if not a["correct"].strip()] + [c["code"] for c in claims if not c["supported"].strip()]
     if blank:

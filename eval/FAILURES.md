@@ -176,3 +176,11 @@ Run settings: `qwen2.5:7b` (Ollama, CPU), `bge-small-en-v1.5`, top_k 8, chunk 40
 - Keyword-only retrieval scores far higher on the eval set (46/77 evidence phrases) than on the development questions, where it is the worst of the three (5/8). The eval questions were AI-drafted from the paper text and often contain its exact terms ("FAVOR+", "warmup", "ListOps", paper names), which keyword search matches easily.
 - **Effect:** the evaluation likely overstates how well keyword matching works and may understate the value of meaning-based search for real users who paraphrase. A limitation of the evaluation set, not of the system.
 - **Action:** stated as a limitation; a person-written paraphrased question set would be needed to compare retrieval methods fairly.
+
+## F17 — v2 configuration: more answers, mostly wrong (10 Dec, fresh question set)
+
+- **Runs:** `v1-on-v2set-20261210-121543` vs `v2-on-v2set-20261210-135914` on `eval/questions_v2.csv` (37 new questions), author's blind labels.
+- **Pattern:** v2 (hybrid + reranker + prompt v3 + multi-paper fusion) cut false refusals 13 → 5 and raised evidence retrieved 15/42 → 23/42, but correct answers fell 13 → 10 and wrong given answers rose 1 → 10; it also answered 2 of 7 unanswerable questions (U04, U05).
+- **Likely cause (diagnostic, not proven):** retrieval surfaces passages that look relevant but are off-target, and the model answers confidently from them (S14, S15, S19). The refusal threshold, calibrated for vector retrieval, is passed more often.
+- **Lesson:** retrieval recall alone is the wrong target for this system; a change must be judged on answer correctness and refusals. Candidate next steps (each needs its own pre-registration and fresh questions): ablate hybrid vs reranker; recalibrate the refusal threshold for the new retrieval; require the cited quote to contain the question's key term.
+

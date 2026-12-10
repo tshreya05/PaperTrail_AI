@@ -47,7 +47,16 @@ Rules:
 - If the sources do not contain the answer, set "answerable" to false and leave "sentences" empty.
 - Do not mention the sources or labels inside the sentence text itself."""
 
-SYSTEM = {1: SYSTEM_V1, 2: SYSTEM_V2}
+# v3 (v2 configuration, PLAN.md pre-registration of 10 Dec): one rule replaced, verbatim, to
+# stop answers dropping figures and parts of the question (FAILURES.md F10).
+SYSTEM_V3 = SYSTEM_V2.replace(
+    "- Write 1 to 5 short sentences. Each sentence makes one point.",
+    "- Write 1 to 6 short sentences. Each sentence makes one point. Answer every part of the question, "
+    "and include the numbers (sizes, scores, counts) the sources give for it.",
+)
+assert SYSTEM_V3 != SYSTEM_V2
+
+SYSTEM = {1: SYSTEM_V1, 2: SYSTEM_V2, 3: SYSTEM_V3}
 
 REFUSAL_NO_MATCH = "I couldn't find anything relevant to this question in the papers in this workspace."
 REFUSAL_MODEL = "The retrieved passages don't contain an answer to this question."

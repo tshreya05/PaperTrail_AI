@@ -88,6 +88,7 @@ def retrieve_fused(
     most = split_k(k, len(document_ids))[0]
 
     per_paper: dict[str, list[str]] = {}
+    reranked: dict[str, float] = {}
     fused_of: dict[str, float] = {}
     cosine: dict[str, float] = {}
     for doc, sub in zip(document_ids, subqueries):
@@ -103,7 +104,11 @@ def retrieve_fused(
                 rankings.append([h.chunk_id for h in index.search(q, s.hybrid_candidates, doc)])
         fused = fuse(rankings, s.rrf_k)
         fused_of.update(fused)
-        per_paper[doc] = sorted(fused, key=lambda cid: (fused[cid], cosine.get(cid, 0.0)), reverse=True)[:most]
+        ranked = sorted(fused, key=lambda cid: (fused[cid], cosine.get(cid, 0.0)), reverse=True)
+        if s.reranker_model:  # v2: the cross-encoder re-sorts this paper's top candidates
+            ranked, scores = rerank_ids(conn, question, ranked[: s.hybrid_candidates])
+            reranked.update(scores)
+        per_paper[doc] = ranked[:most]
 
     missing = [cid for ids in per_paper.values() for cid in ids if cid not in cosine]
     if missing:  # found only by the sub-query or BM25: cosine to the original question from stored vectors
@@ -114,6 +119,9 @@ def retrieve_fused(
     picked = [cid for d, n in zip(order, split_k(k, len(order))) for cid in per_paper[d][:n]]
     chunks = db.get_chunks_by_ids(conn, picked)
     out = [{**c, "score": round(cosine.get(c["id"], 0.0), 4), "rrf": round(fused_of[c["id"]], 5)} for c in chunks]
+    for c in out:
+        if c["id"] in reranked:
+            c["rerank"] = round(reranked[c["id"]], 4)
     return sorted(out, key=lambda c: c["score"], reverse=True)
 
 
@@ -202,6 +210,9 @@ def retrieve_hybrid(
     cosine = {h.chunk_id: h.score for h in v_hits}
     fused = fuse([[h.chunk_id for h in v_hits], [h.chunk_id for h in k_hits]], s.rrf_k)
     ordered = sorted(fused, key=lambda cid: (fused[cid], cosine.get(cid, 0.0)), reverse=True)
+    reranked = {}
+    if s.reranker_model:
+        ordered, reranked = rerank_ids(conn, question, ordered[: s.hybrid_candidates])
     picked = ordered[:k] if document_id else cap_per_paper(ordered, doc_of, k, s.max_chunks_per_paper)
 
     missing = [cid for cid in picked if cid not in cosine]
@@ -210,7 +221,21 @@ def retrieve_hybrid(
             cosine[cid] = sum(a * b for a, b in zip(vector, vec))
 
     chunks = db.get_chunks_by_ids(conn, picked)
-    return [{**c, "score": round(cosine.get(c["id"], 0.0), 4), "rrf": round(fused[c["id"]], 5)} for c in chunks]
+    out = [{**c, "score": round(cosine.get(c["id"], 0.0), 4), "rrf": round(fused[c["id"]], 5)} for c in chunks]
+    for c in out:
+        if c["id"] in reranked:
+            c["rerank"] = round(reranked[c["id"]], 4)
+    return out
+
+
+def rerank_ids(conn: sqlite3.Connection, question: str, ids: list[str]) -> tuple[list[str], dict[str, float]]:
+    """Reorder chunk ids by cross-encoder score on (question, section heading + text)."""
+    from papertrail.retrieval.rerank import rerank_scores
+
+    chunks = db.get_chunks_by_ids(conn, ids)
+    scores = rerank_scores(get_settings().reranker_model, question, [_passage_text(c) for c in chunks])
+    by_id = {c["id"]: sc for c, sc in zip(chunks, scores)}
+    return sorted(by_id, key=lambda cid: by_id[cid], reverse=True), by_id
 
 
 @dataclass

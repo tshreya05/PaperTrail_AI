@@ -1,0 +1,3 @@
+﻿id,type,question,papers,expected_answer,evidence,evidence_paper,expected_stances,notes
+EX1,single,How many attention heads does the base Transformer use?,1706.03762,8 heads,h = 8 parallel attention layers,1706.03762,,EXAMPLE ROW - ignored by the validator
+EX2,contradiction,Does self-attention outperform recurrent networks for machine translation?,1706.03762 | 1804.09849,Mixed: the Transformer paper says yes; RNMT+ reports an RNN model that beats it,On both WMT 2014 English-to-German and WMT 2014 English-to-French translation tasks | significantly outperforms all three fundamental architectures,1706.03762 | 1804.09849,1706.03762=supporting | 1804.09849=contradicting,EXAMPLE ROW - ignored by the validator

@@ -43,6 +43,24 @@ def git_commit() -> str:
         return "no-commit"
 
 
+def load_config_file(path: Path) -> dict:
+    """Set PAPERTRAIL_* variables from a settings file (they win over .env). Returns its path,
+    sha256 and values, stored in the run's config.json."""
+    import hashlib
+
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, value = line.partition("=")
+        if not key.startswith("PAPERTRAIL_"):
+            sys.exit(f"{path}: unexpected line {line!r}")
+        os.environ[key.strip()] = value.strip()
+        values[key.strip()] = value.strip()
+    return {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "values": values}
+
+
 def wait_for_ollama(host: str, model: str, timeout_s: float = 180, poll_s: float = 5) -> None:
     """Before starting, wait for Ollama (it may still be starting after login) and check the model is installed."""
     import httpx
@@ -142,9 +160,14 @@ def main() -> None:
     ap.add_argument("--name", default="eval", help="run name prefix")
     ap.add_argument("--resume", help="existing run folder to continue")
     ap.add_argument("--workdir", default=str(ROOT / "eval" / "workdir"), help="persistent ingestion + LLM cache folder")
+    ap.add_argument("--sheet", help="question sheet (default eval/questions.csv); its lock is <sheet>.lock")
+    ap.add_argument("--config", help="settings file of PAPERTRAIL_* lines, e.g. eval/configs/v2.env")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
+    if args.sheet:
+        vq.use_sheet(args.sheet)
+    config_file = load_config_file(Path(args.config)) if args.config else None
     lock = {"unfrozen": True} if args.unfrozen else vq.check_lock()
     reportable = not args.unfrozen
 
@@ -176,6 +199,8 @@ def main() -> None:
             "reportable": reportable,
             "post_eval": args.name.startswith("post-eval"),  # a change made after the official run: report separately
             "lock": lock,
+            "sheet": str(vq.SHEET.relative_to(ROOT)) if vq.SHEET.is_relative_to(ROOT) else str(vq.SHEET),
+            "config_file": config_file,
             "git_commit": git_commit(),
             "settings": get_settings().snapshot(),
             "python": platform.python_version(),

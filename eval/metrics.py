@@ -318,6 +318,9 @@ def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     run_dir = Path(sys.argv[1])
+    sheet = json.loads((run_dir / "config.json").read_text(encoding="utf-8")).get("sheet")
+    if sheet:  # runs on another question set (e.g. eval/questions_v2.csv) are scored against it
+        vq.use_sheet(ROOT / sheet if not Path(sheet).is_absolute() else sheet)
     if "--export-labels" in sys.argv:
         records = [json.loads(x) for x in (run_dir / "outputs.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
         export_labels(run_dir, records, {r["id"].strip(): r for r in vq.load_rows()})

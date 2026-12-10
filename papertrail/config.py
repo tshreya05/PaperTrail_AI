@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 1024  # max generated tokens per call
     llm_timeout_s: float = 600.0  # CPU inference is slow
     llm_cache: bool = True  # cache identical LLM requests in SQLite
-    answer_prompt_version: int = 2  # 1 = original; 2 = quote-then-cite, third person
+    answer_prompt_version: int = 2  # 1 = original; 2 = quote-then-cite, third person; 3 = v2 + answer every part, include numbers
     verify_claims: bool = True  # split answers into claims and label each against its sources
     unverified_policy: str = "flag"  # flag: keep and tag unverified claims; remove: show supported claims only
     stance_prompt_version: int = 2  # 1 = original; 2 = yes/no/unclear mapped in code, own-findings rule, abstract included
@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     # multi-paper retrieval pre-registration, 9 Dec 17:50). Off by default.
     multi_paper_fusion: bool = False
     multi_paper_top_k: int = 12
+    # Cross-encoder that re-sorts the top hybrid candidates, e.g. "BAAI/bge-reranker-base"
+    # (v2 configuration, PLAN.md pre-registration of 10 Dec). Empty = off. Used with hybrid
+    # retrieval and multi-paper fusion only.
+    reranker_model: str = ""
 
     def snapshot(self) -> dict:
         """JSON-safe copy of the settings, stored with each run."""

@@ -24,6 +24,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SHEET = ROOT / "eval" / "questions.csv"
 LOCK = ROOT / "eval" / "questions.lock"
+
+
+def use_sheet(path: str | Path) -> None:
+    """Point the module at another question sheet; its lock is the same name with .lock."""
+    global SHEET, LOCK
+    SHEET = Path(path).resolve()
+    LOCK = SHEET.with_suffix(".lock")
 PAPERS = ROOT / "eval" / "papers"
 
 COLUMNS = ["id", "type", "question", "papers", "expected_answer", "evidence", "evidence_paper", "expected_stances", "notes"]
@@ -182,6 +189,8 @@ def check_lock() -> dict:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--sheet" in sys.argv:  # e.g. --sheet eval/questions_v2.csv (lock: eval/questions_v2.lock)
+        use_sheet(sys.argv[sys.argv.index("--sheet") + 1])
     rows = load_rows()
     errors, warnings = validate(rows)
     mix = Counter(r["type"].strip().lower() for r in rows)

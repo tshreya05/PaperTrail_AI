@@ -247,6 +247,18 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Prepared for 11 Dec: `eval/configs/v1-hybrid-rerank.env` (v1 + hybrid + reranker only) to isolate retrieval as the cause of v2's failure.
 >
 > **Diagnostic, not pre-registered — a key-term answer check (10 Dec, `eval/results/diagnostic-answer-check-20261210`, no model calls): does not work.** Rule fixed before looking: flag an answer when its quotes contain under a set share of the question's content words. On the 44 answers given in the two runs (author's labels; v2's 2 answered unanswerable counted wrong): at 25% coverage it flags 7/13 wrong answers **but also 9/23 correct ones**; at 50%, 9/13 wrong and 17/23 correct. Using the cited passages instead flags almost nothing (0–2 of each). Word overlap does not tell right from wrong: correct answers often quote the answer itself without the question's words (v1 S14 quotes "O(n√n)"), and wrong answers come from passages that share the question's words. **Not worth pre-registering.** A useful answer check must judge meaning, e.g. asking the model whether the quote answers *this* question.
+>
+> **How the 11 Dec diagnostic run will be read — written 10 Dec, before the run.** Run `diag-hybrid-rerank-on-v2set` (v1 + hybrid + reranker; prompt v2, no fusion) on `eval/questions_v2.csv` (sha256 `97c3d32d…`). Main measure: wrong answers given (author-labelled), v1 = 1, v2 = 10; also correct answers (v1 13, v2 10) and unanswerable answered (v1 0, v2 2).
+> - **7 or more wrong:** retrieval (hybrid + reranker) is the main cause of v2's failure.
+> - **3 or fewer wrong:** retrieval is not the main cause; the prompt v3 and/or fusion are.
+> - **4–6 wrong:** both contribute; no single cause is claimed.
+> - Unanswerable answered (0, 1 or 2) is reported alongside and read the same way. The run cannot separate hybrid from the reranker, or prompt v3 from fusion. It is a diagnostic on a used set: it explains, it does not establish an improvement.
+>
+> **Start here (11 Dec).** Pre-flight checked 10 Dec: `qwen2.5:7b` in Ollama, reranker and bge-small cached, settings file loads (hybrid, reranker, prompt 2, fusion off, top_k 8, threshold 0.61), question sheet validates against its lock.
+> 1. Make sure Ollama is running, nothing else uses `eval/workdir`, then run (about 2–2½ h):
+>    `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v2.csv --config eval\configs\v1-hybrid-rerank.env --name diag-hybrid-rerank-on-v2set`
+> 2. Carry over labels for answers word-for-word identical to already-labelled v1/v2 answers; blind-label the rest (`eval/blind_pair.py`).
+> 3. Compare with `eval/compare_runs.py` against both v1 and v2, apply the reading rules above, record in this file and in F17.
 
 | 21 | Buffer | — |
 

@@ -1,0 +1,399 @@
+{
+  "post_eval": true,
+  "note": "Combined multi-paper retrieval; pre-registered in PLAN.md (9 Dec 17:50).",
+  "heldout": "eval\\questions_v2.csv",
+  "sha256": "97c3d32d9cda05e1bbe1777660de20df973d2321bbd59b3fc36f3d61d2395ec7",
+  "settings": {
+    "data_dir": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir",
+    "db_path": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\eval.db",
+    "ollama_host": "http://localhost:11434",
+    "llm_model": "qwen2.5:7b",
+    "llm_temperature": 0.0,
+    "llm_seed": 0,
+    "llm_num_ctx": 8192,
+    "llm_max_tokens": 1024,
+    "llm_timeout_s": 600.0,
+    "llm_cache": true,
+    "answer_prompt_version": 2,
+    "verify_claims": true,
+    "unverified_policy": "flag",
+    "stance_prompt_version": 2,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "qdrant_location": "D:\\OneDrive - Uno Minda Limited\\Desktop\\PaperTrail AI\\eval\\workdir\\qdrant",
+    "qdrant_collection": "chunks",
+    "chunk_tokens": 400,
+    "chunk_overlap": 50,
+    "top_k": 8,
+    "min_relevance": 0.61,
+    "retrieval_mode": "vector",
+    "hybrid_candidates": 30,
+    "rrf_k": 60,
+    "max_chunks_per_paper": 5,
+    "named_paper_retrieval": false,
+    "subquestion_retrieval": false,
+    "multi_paper_fusion": false,
+    "multi_paper_top_k": 12,
+    "reranker_model": ""
+  },
+  "summary": {
+    "all": {
+      "A": {
+        "evidence_phrases": "7/22",
+        "questions_all_evidence": "0/10",
+        "paper_coverage": 0.783,
+        "below_threshold": 0
+      },
+      "E": {
+        "evidence_phrases": "10/22",
+        "questions_all_evidence": "1/10",
+        "paper_coverage": 0.9,
+        "below_threshold": 0
+      }
+    },
+    "multi": {
+      "A": {
+        "evidence_phrases": "7/22",
+        "questions_all_evidence": "0/10",
+        "paper_coverage": 0.783,
+        "below_threshold": 0
+      },
+      "E": {
+        "evidence_phrases": "10/22",
+        "questions_all_evidence": "1/10",
+        "paper_coverage": 0.9,
+        "below_threshold": 0
+      }
+    }
+  },
+  "detector_fires": "8/10",
+  "prompt_tokens": [
+    {
+      "id": "M01",
+      "approx_tokens": 3212,
+      "chunk_tokens": 3420
+    },
+    {
+      "id": "M03",
+      "approx_tokens": 2933,
+      "chunk_tokens": 2691
+    },
+    {
+      "id": "M04",
+      "approx_tokens": 3336,
+      "chunk_tokens": 3336
+    },
+    {
+      "id": "M06",
+      "approx_tokens": 3724,
+      "chunk_tokens": 3658
+    },
+    {
+      "id": "M07",
+      "approx_tokens": 3144,
+      "chunk_tokens": 3191
+    },
+    {
+      "id": "M08",
+      "approx_tokens": 3698,
+      "chunk_tokens": 3707
+    },
+    {
+      "id": "M09",
+      "approx_tokens": 2992,
+      "chunk_tokens": 2837
+    },
+    {
+      "id": "M10",
+      "approx_tokens": 3062,
+      "chunk_tokens": 3051
+    }
+  ],
+  "prompt_budget": 7168,
+  "success_criterion_met": true,
+  "rows": [
+    {
+      "id": "M01",
+      "type": "multi",
+      "question": "Do Bahdanau et al. and Luong et al. both use a recurrent encoder?",
+      "named": [
+        "1409.0473",
+        "1508.04025"
+      ],
+      "subqueries": [
+        "Does NEURAL MACHINE TRANSLATION BY JOINTLY LEARNING TO ALIGN AND TRANSLATE use a recurrent encoder?",
+        "Does Effective Approaches to Attention-based Neural Machine Translation use a recurrent encoder?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.685
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6438
+      }
+    },
+    {
+      "id": "M02",
+      "type": "multi",
+      "question": "Does RNMT+ show that an attention-free recurrent model beats the Transformer?",
+      "named": [
+        "1804.09849"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8099
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.8099
+      }
+    },
+    {
+      "id": "M03",
+      "type": "multi",
+      "question": "Do Michel et al. and Voita et al. both conclude that most attention heads are redundant?",
+      "named": [
+        "1905.10650",
+        "1905.09418"
+      ],
+      "subqueries": [
+        "Do most attention heads become redundant?",
+        "Do most attention heads become redundant?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6941
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6851
+      }
+    },
+    {
+      "id": "M04",
+      "type": "multi",
+      "question": "Do Clark et al. and Jain and Wallace agree that heads matching syntax show the model relies on them?",
+      "named": [
+        "1906.04341",
+        "1908.04626"
+      ],
+      "subqueries": [
+        "Does BERT rely on heads matching syntax?",
+        "Do Jain and Wallace agree on heads matching syntax?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7202
+      },
+      "E": {
+        "phrases": 0,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 0.5,
+        "top_cosine": 0.7202
+      }
+    },
+    {
+      "id": "M05",
+      "type": "multi",
+      "question": "Do Jain and Wallace and Wiegreffe and Pinter both show that attention is never an explanation?",
+      "named": [
+        "1908.04626"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6341
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.6341
+      }
+    },
+    {
+      "id": "M06",
+      "type": "multi",
+      "question": "Do ALiBi, RoFormer, and Transformer-XL all add absolute position embeddings to the input tokens?",
+      "named": [
+        "2104.09864",
+        "1901.02860",
+        "2108.12409"
+      ],
+      "subqueries": [
+        "RoFormer absolute position embeddings?",
+        "Transformer-XL absolute position embeddings?",
+        "ALiBi absolute position embeddings?"
+      ],
+      "A": {
+        "phrases": 0,
+        "of": 3,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.6666666666666666,
+        "top_cosine": 0.7953
+      },
+      "E": {
+        "phrases": 2,
+        "of": 3,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7953
+      }
+    },
+    {
+      "id": "M07",
+      "type": "multi",
+      "question": "Are Longformer, Reformer, and Linformer all linear in sequence length?",
+      "named": [
+        "2001.04451",
+        "2004.05150",
+        "2006.04768"
+      ],
+      "subqueries": [
+        "Is Reformer linear in sequence length?",
+        "Is Longformer linear in sequence length?",
+        "Is Linformer linear in sequence length?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 3,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 0.6666666666666666,
+        "top_cosine": 0.7616
+      },
+      "E": {
+        "phrases": 1,
+        "of": 3,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7616
+      }
+    },
+    {
+      "id": "M08",
+      "type": "multi",
+      "question": "Do Performers and Linformer both approximate attention with a low-rank matrix?",
+      "named": [
+        "2006.04768",
+        "2009.14794"
+      ],
+      "subqueries": [
+        "Does Linformer use a low-rank matrix approximation?",
+        "Does Performers use a low-rank matrix approximation?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7422
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7422
+      }
+    },
+    {
+      "id": "M09",
+      "type": "multi",
+      "question": "Do Long Range Arena and S4 both show that long-range modeling is a meaningful test for sequence models?",
+      "named": [
+        "2011.04006",
+        "2111.00396"
+      ],
+      "subqueries": [
+        "Does LONG RANGE ARENA show long-range modeling is meaningful?",
+        "Does S4 demonstrate long-range modeling significance?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7816
+      },
+      "E": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7816
+      }
+    },
+    {
+      "id": "M10",
+      "type": "multi",
+      "question": "Do gMLP and Mamba both show that attention-free models can work for language modeling?",
+      "named": [
+        "2312.00752",
+        "2105.08050"
+      ],
+      "subqueries": [
+        "Does Mamba show attention-free models work for language modeling?",
+        "Does gMLP show attention-free models work for language modeling?"
+      ],
+      "A": {
+        "phrases": 1,
+        "of": 2,
+        "all": false,
+        "n_passages": 8,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7586
+      },
+      "E": {
+        "phrases": 2,
+        "of": 2,
+        "all": true,
+        "n_passages": 12,
+        "paper_coverage": 1.0,
+        "top_cosine": 0.7586
+      }
+    }
+  ]
+}

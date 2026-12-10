@@ -204,6 +204,10 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **What may be claimed:** only the v1-vs-v2 numbers on the new set. The official v1 numbers on the 75-question set stay as they are and are never replaced or mixed.
 >
 > **v2 build (10 Dec):** done as pre-registered. Reranker in `papertrail/retrieval/rerank.py` (hybrid and fused retrieval); prompt v3 in `answer/generate.py`; settings files `eval/configs/v1.env` (official configuration, explicit) and `eval/configs/v2.env`; `run_eval.py --sheet --config`; blind paired labels `eval/blind_pair.py`; template `eval/questions_v2.csv`. Smoke test only (unfrozen, not a result): `eval/results/smoke-v2-20261210-111455`, 2 old questions, ran with the v2 settings; the reranker adds ~13 s per question on CPU. **Next:** the author writes and freezes `eval/questions_v2.csv`; then the fusion held-out test; then the two runs.
+>
+> **New question set frozen (10 Dec 12:12):** `eval/questions_v2.csv`, 37 questions (20 single, 10 multi, 7 unanswerable), sha256 `97c3d32d9cda05e1bbe1777660de20df973d2321bbd59b3fc36f3d61d2395ec7`. Questions and expected answers by the author. 29 evidence phrases were paraphrases and were replaced, before freezing, with exact sentences from the PDFs found by plain text search (not the retrieval system), each marked in `notes`; M08's two phrases were swapped back to the right papers; `expected_stances` cleared on multi rows (unused there).
+>
+> **Fusion held-out test (`eval/results/post-eval-fusion-heldout-20261210-121459`, 10 multi-paper questions): criterion met.** Evidence phrases A 7/22 → **E 10/22**; all evidence 0/10 → **1/10**; detector fired on 8/10; longest prompt ≈ 3,700 tokens. Small sample (3 more passages, 1 more question), but the rule was fixed in advance. **Decision: multi-paper fusion is part of v2** (`eval/configs/v2.env`).
 
 | 21 | Buffer | — |
 

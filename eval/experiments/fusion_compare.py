@@ -47,7 +47,8 @@ if args.heldout:
     path = Path(args.heldout)
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
     with open(path, encoding="utf-8-sig", newline="") as f:
-        rows = [r for r in csv.DictReader(f) if r.get("question", "").strip()]
+        # the pre-registered held-out test uses the multi-paper questions only
+        rows = [r for r in csv.DictReader(f) if r.get("question", "").strip() and r["type"].strip() == "multi"]
     source = {"heldout": str(path), "sha256": sha}
     arms = ["A", "E"]
 else:

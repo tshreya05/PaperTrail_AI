@@ -110,9 +110,10 @@ def test_settings_files_cover_the_pre_registered_changes():
     assert v1["PAPERTRAIL_RETRIEVAL_MODE"] == "vector" and v1["PAPERTRAIL_RERANKER_MODEL"] == ""
     assert v1["PAPERTRAIL_ANSWER_PROMPT_VERSION"] == "2"
     changed = {k for k in v1 if v2.get(k) != v1[k]}
-    assert changed == {"PAPERTRAIL_RETRIEVAL_MODE", "PAPERTRAIL_RERANKER_MODEL", "PAPERTRAIL_ANSWER_PROMPT_VERSION"}
+    assert changed == {"PAPERTRAIL_RETRIEVAL_MODE", "PAPERTRAIL_RERANKER_MODEL", "PAPERTRAIL_ANSWER_PROMPT_VERSION",
+                       "PAPERTRAIL_MULTI_PAPER_FUSION"}  # fusion: passed its held-out test (10 Dec)
     assert v2["PAPERTRAIL_RERANKER_MODEL"] == "BAAI/bge-reranker-base"
-    assert v2["PAPERTRAIL_MULTI_PAPER_FUSION"] == "false"  # flipped only if the held-out test passes
+    assert v2["PAPERTRAIL_MULTI_PAPER_FUSION"] == "true"
 
 
 def test_load_config_file_sets_environment(tmp_path, monkeypatch):

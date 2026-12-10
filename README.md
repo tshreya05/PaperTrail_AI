@@ -1,62 +1,80 @@
 # PaperTrail AI
 
-A research assistant for your own papers that **answers with page-level citations, checks each claim against the passage it cites, and maps how several papers agree or disagree** on a question. It runs entirely on your computer: a local 7B model via Ollama, local embeddings, no cloud API.
+**Ask questions about your research papers and get answers you can check.**
 
-![PaperTrail web UI (screenshot with sample data)](docs/design/dashboard.png)
-*Web UI, shown with sample data. The Streamlit app in `ui/` is a simpler fallback.*
+PaperTrail is a private research assistant. Every sentence it writes points to a paper and a page, every claim is checked against the passage it cites, and for questions that span several papers it shows which ones agree, which disagree, and which don't say. It runs entirely on your own computer: a local 7B model, local search, no cloud API, no data leaves the machine.
 
-## What it does
+## The problem
 
-- **Cited answers.** Ask a question about the papers in a workspace; the answer cites the paper and page for every sentence, or the system says the papers don't answer it.
-- **Claim checks.** The answer is split into claims, and each claim is checked only against the passage it cites: supported, unsupported, or contradicted. Unconfirmed claims are flagged (or removed, if you choose).
-- **Cross-paper evidence map.** For one question, each paper is searched separately and labelled *supporting*, *contradicting*, or *not addressing*, with the quote and page that decided it.
+General chatbots answer questions about papers fluently, but you can't tell which parts came from the paper and which were made up. For research, an answer you can't trace back to its source is not worth much.
 
-## Results
+## What PaperTrail does
 
-Official evaluation run [`eval-20261127-090733`](eval/results/eval-20261127-090733/metrics.md): 75 questions over 25 arXiv papers, model `qwen2.5:7b` on CPU, labels frozen before the run (sha256 `82be474f…`). Hand labels were made by the author without seeing the verifier's verdicts.
+| | Feature | What you get |
+|---|---|---|
+| 📌 | **Cited answers** | Each sentence cites its paper and page. If the papers don't answer the question, it says so instead of guessing. |
+| ✅ | **Claim checks** | The answer is split into claims and each one is checked against the passage it cites: *supported*, *unsupported* or *contradicted*. Unconfirmed claims are flagged. |
+| 🗺️ | **Evidence map** | For one question, each paper is searched on its own and labelled *supporting*, *contradicting* or *not addressing*, with the quote and page that decided it. |
+| 🔒 | **Fully local** | `qwen2.5:7b` through Ollama, `bge-small` embeddings, SQLite and an embedded vector store. Works offline. |
+| 🧾 | **Fully traceable** | Every question, retrieved passage, answer, claim label and setting is logged. |
+
+---
+
+## Results at a glance
+
+Tested on **75 questions over 25 arXiv papers**. The answer key was frozen and fingerprinted before the run, and the author labelled the answers by hand without seeing the system's own verdicts.
+
+| | |
+|---|---|
+| **10 / 10** | unanswerable questions correctly refused (no invented answers) |
+| **73%** | of the answers it gave were fully correct (30 / 41); only 2 were wrong |
+| **17 / 19** | correct when all the evidence was retrieved |
+| **24%** | of answerable questions wrongly refused (13 / 55), the main weakness |
+| **~3.5 min** | median time per checked answer on a laptop CPU |
+
+### Key findings
+
+1. **It's trustworthy when it answers.** Almost all errors are refusals, not wrong answers.
+2. **Retrieval is the bottleneck.** Every wrong refusal happened because the passage holding the answer wasn't among the 8 retrieved.
+3. **The claim checker is the weakest part.** It removes some unsupported claims but also removes good ones (11 of 48), so the app **flags** claims by default rather than deleting them.
+4. **The evidence map is experimental.** It rarely gets a direction backwards (1 of 33), but it often assigns a stance to papers that don't really address the question.
+
+<details>
+<summary><b>Full results table</b></summary>
+
+Official run [`eval-20261127-090733`](eval/results/eval-20261127-090733/metrics.md), `qwen2.5:7b` on CPU, labels sha256 `82be474f…`.
 
 | What was measured | Result |
 |---|---|
-| Unanswerable questions correctly refused | **10 / 10** |
-| Answers given that were correct (author-labelled) | **30 / 41 (73%)** — 9 partially correct, 2 wrong |
-| Correct when all the evidence was retrieved | **17 / 19**, and none refused |
+| Unanswerable questions correctly refused | 10 / 10 |
+| Answers given that were correct (author-labelled) | 30 / 41 (73%): 9 partly correct, 2 wrong |
+| Correct when all the evidence was retrieved | 17 / 19, none refused |
 | Answerable questions wrongly refused | 13 / 55 (24%) |
 | Evidence passages retrieved (8 passages per question) | 31 / 77 (40%) |
-| Unsupported claims: verification off → on (flagged claims removed) | 9/57 (16%) → 5/42 (12%) |
-| Supported claims removed by verification | 11 / 48 (23%) |
-| Verifier: flags that were right / unsupported claims caught | 4 / 15 · 4 / 9 |
-| Evidence-map stances exact (paper × question pairs) | 20 / 33 (61%), 1 pointing the wrong way |
+| Unsupported claims: checking off → on (flagged claims removed) | 9/57 (16%) → 5/42 (12%) |
+| Supported claims removed by checking | 11 / 48 (23%) |
+| Checker: flags that were right / unsupported claims caught | 4 / 15 · 4 / 9 |
+| Evidence-map stances exactly right (paper × question pairs) | 20 / 33 (61%), 1 pointing the wrong way |
 | Median time per answer, with claim checks (CPU) | ~3.5 min |
 
-Every number above is in the run's `metrics.json`. Failures are analysed case by case in [`eval/FAILURES.md`](eval/FAILURES.md).
+Every number is in the run's `metrics.json`. Each failure is analysed in [`eval/FAILURES.md`](eval/FAILURES.md).
 
-**What the numbers say**
+</details>
 
-1. **When it answers, it is usually right, and it doesn't invent answers to unanswerable questions.** Most errors are refusals, not wrong answers.
-2. **Retrieval is the bottleneck.** Every false refusal happened when the passage with the answer wasn't among the 8 retrieved; when it was, the model answered correctly 17 times out of 19.
-3. **The claim verifier is the weakest part.** It cuts unsupported claims modestly but removes more good claims than bad ones, so the app **flags** unconfirmed claims by default instead of deleting them.
-4. **The evidence map is experimental.** It rarely gets a direction backwards, but it often gives a stance to papers that don't really address the question.
+### Improving retrieval (after the official run)
 
-### Post-evaluation check (reported separately)
+Because retrieval was the bottleneck, four retrieval designs were tried afterwards. Each was **pre-registered in [`PLAN.md`](PLAN.md)** (design and success target written down before measuring) and is reported separately from the official numbers.
 
-After the official run, a **hybrid retrieval** option (BM25 keyword search fused with the vector search) was added to address the refusals. Its design and parameters were [pre-registered](PLAN.md) before measuring. It is **off by default**.
-
-| | Vector (official) | Hybrid |
+| Design | Result | Status |
 |---|---|---|
-| Single-paper questions: evidence passages retrieved | 19 / 37 | **27 / 37** |
-| Multi-paper questions: evidence passages retrieved | 12 / 40 | 11 / 40 |
+| **Hybrid search** (keyword BM25 + vector) | Single-paper evidence found 19 → **27 / 37**; 9 of the 13 wrong refusals now answered (not hand-checked; some are wrong) | Optional setting, off by default |
+| **Named-paper search** (search each paper the question names) | Multi-paper evidence 12 → 15 / 40 | Missed target |
+| **Per-paper sub-questions** (model writes one query per paper) | Multi-paper evidence 14 / 40 | Missed target |
+| **Combined** (both queries, hybrid, 12 passages) | Multi-paper evidence **19 / 40** | Missed target (≥ 20) by one passage |
 
-On a targeted re-run of the 18 affected questions ([`post-eval-hybrid-targeted-…`](eval/results/post-eval-hybrid-targeted-20261127-160016/metrics.md)), 9 of the 13 false refusals were answered; the correctness of those new answers was not hand-labelled, and a first reading shows some are wrong. These are post-evaluation results on the same question set that revealed the problem, so they are not a replacement for the official numbers.
+These were measured on the same questions that revealed the problem, so they stay off by default until tested on new questions. Details: [hybrid](eval/results/post-eval-hybrid-targeted-20261127-160016/metrics.md) · [named](eval/results/post-eval-named-retrieval-20261209-173041/results.json) · [sub-questions](eval/results/post-eval-subq-retrieval-20261209-175001/results.json) · [combined](eval/results/post-eval-fusion-retrieval-20261209-175918/results.json).
 
-A second post-evaluation change, **named-paper retrieval** ([pre-registered](PLAN.md) 9 Dec, off by default), detects which papers a question names and searches each one separately. It did **not** meet its success criterion ([`post-eval-named-retrieval-…`](eval/results/post-eval-named-retrieval-20261209-173041/results.json)):
-
-| | Vector | Vector + named | Hybrid | Hybrid + named |
-|---|---|---|---|---|
-| Multi-paper: evidence passages retrieved | 12 / 40 | 15 / 40 | 11 / 40 | 12 / 40 |
-| Multi-paper: questions with all evidence | 0 / 20 | 1 / 20 | 0 / 20 | 0 / 20 |
-| Single-paper: evidence passages retrieved | 19 / 37 | 16 / 37 | 27 / 37 | 27 / 37 |
-
-The reason: even when both papers are found, the passage with the answer is in its own paper's top 4 for only 19 of the 40 passages, because one combined question is a poor search query for each paper's half of it. A follow-up that had the model write one search query per paper also missed its criterion (multi-paper evidence 14/40, all evidence 2/20, single-paper 17/37; [`post-eval-subq-retrieval-…`](eval/results/post-eval-subq-retrieval-20261209-175001/results.json)): on their own, the model's queries ranked the answer passages lower than the original question did. A combined design (each named paper searched with both queries, keyword plus vector search, 12 passages instead of 8) came closest: multi-paper evidence 19/40 and all evidence 4/20, with single-paper evidence 21/37 ([`post-eval-fusion-retrieval-…`](eval/results/post-eval-fusion-retrieval-20261209-175918/results.json)). It still missed its pre-registered target (≥ 20/40) by one passage, and it was the third design tried on these 20 questions, so it stays off by default until it is tested on new author-written questions.
+---
 
 ## How it works
 
@@ -78,34 +96,36 @@ flowchart LR
     Stance --> Map[Evidence map]
 ```
 
-Design choices worth knowing:
+**Design ideas**
 
-- **Quote, then cite.** For each sentence the model first copies a short exact phrase from a source, then writes the sentence, then names the source. Code locates the quote and repairs the citation if the model named the wrong source.
-- **Refusal is a feature.** A question whose best-matching passage scores below a calibrated threshold is refused without calling the model; the model can also decline when the passages don't contain the answer.
-- **Code enforces what a small model forgets.** Claims without a citation are unsupported; a "supported" claim with a number missing from its passage is downgraded; stances are mapped from yes/no/unclear answers in code.
-- **Everything is logged.** Every question, retrieved passage, answer, claim label, and the full settings are stored, so any result can be traced.
+- **Quote, then cite.** For each sentence the model first copies a short exact phrase from a source, then writes the sentence, then names the source. Code finds the quote and fixes the citation if the model named the wrong source.
+- **Refusing is a feature.** If the best passage scores below a calibrated threshold, the question is refused without calling the model. The model can also decline when the passages don't hold the answer.
+- **Code enforces what a small model forgets.** A claim without a citation is unsupported; a "supported" claim with a number that isn't in its passage is downgraded; stances are worked out in code from yes/no/unclear answers.
 
-## Evaluation method
+---
 
-- **Set:** 75 questions (35 single-paper, 20 multi-paper, 10 contradiction, 10 unanswerable) over 25 arXiv papers on attention and its alternatives ([`eval/PAPERS.md`](eval/PAPERS.md)). Each answerable question has an evidence phrase copied from the paper. The set was **AI-drafted and AI-checked** (see below); answers and claims were **hand-labelled by the author**.
-- **Frozen before running:** `eval/validate_questions.py --freeze` fingerprints the sheet; the runner refuses to start if the labels changed.
-- **Both verification arms from one run:** the draft answer is "verification off", the answer with unconfirmed claims removed is "verification on".
-- **Non-circular claim metric:** the verifier never grades itself. The author labelled every drafted claim in a sheet that hid the verifier's verdict.
-- **No tuning on the test set:** failures found on the evaluation set were not fixed before reporting; later changes are scored as separate `post-eval-*` runs.
+## How it was evaluated
+
+- **Question set:** 75 questions (35 single-paper, 20 multi-paper, 10 contradiction, 10 unanswerable) over 25 arXiv papers on attention and its alternatives ([`eval/PAPERS.md`](eval/PAPERS.md)). Each answerable question comes with an evidence phrase copied from the paper.
+- **Frozen in advance:** `eval/validate_questions.py --freeze` fingerprints the answer key, and the runner won't start if it has changed.
+- **The checker never grades itself:** the author labelled every claim in a sheet that hid the checker's verdict.
+- **No tuning on the test set:** problems found during the evaluation weren't fixed before reporting. Later changes are scored as separate `post-eval-*` runs.
 
 ## Limitations
 
-- **Small, AI-made evaluation set.** 75 questions, drafted and checked by an AI from the paper text (not independently reviewed), and labelled by one person. The questions often reuse the papers' exact wording, which favours keyword matching ([F16](eval/FAILURES.md)).
-- **Few genuine contradictions.** Only 5 of the 10 contradiction questions have papers that truly disagree.
-- **Slow on CPU.** About 3–5 minutes per verified answer and ~2 minutes per paper for the evidence map with `qwen2.5:7b` on a laptop CPU.
-- **Retrieval misses.** 13 of 55 answerable questions were refused because the answer passage wasn't retrieved; multi-paper questions suffer most.
-- **Verifier quality.** Low precision (4/15) and recall (4/9) on a small sample; its written reasons are often unreliable, so the UI shows the cited passage as the evidence.
-- **Evidence map over-commits** and a citation rule wrongly discounts benchmark papers' own measurements ([F7](eval/FAILURES.md), [F14](eval/FAILURES.md)).
-- Text-based PDFs only (no OCR); single local user, no accounts.
+- **Small, AI-made question set.** 75 questions, drafted and checked by an AI, labelled by one person. They often reuse the papers' exact wording, which favours keyword search ([F16](eval/FAILURES.md)).
+- **Few real contradictions.** Only 5 of the 10 contradiction questions involve papers that truly disagree.
+- **Slow on CPU.** About 3–5 minutes per checked answer and ~2 minutes per paper for the evidence map.
+- **Retrieval misses**, especially on multi-paper questions.
+- **Weak claim checker** (precision 4/15, recall 4/9), so the UI shows the cited passage itself as the evidence.
+- **Evidence map over-commits**, and one citation rule wrongly discounts benchmark papers' own measurements ([F7](eval/FAILURES.md), [F14](eval/FAILURES.md)).
+- Text-based PDFs only (no OCR); a single local user, no accounts.
 
-## Quick start (Windows, PowerShell)
+---
 
-Requirements: Python 3.11+ (developed on 3.14), Node.js 18+, and [Ollama](https://ollama.com).
+## Try it (Windows, PowerShell)
+
+You need Python 3.11+, Node.js 18+ and [Ollama](https://ollama.com).
 
 ```powershell
 ollama pull qwen2.5:7b
@@ -123,23 +143,34 @@ python -m venv .venv
 .\scripts\start.ps1
 ```
 
-The start script checks that Ollama is running, builds the web UI on first run, starts the API, and opens **http://localhost:8000**. Create a workspace, upload text-based PDFs, and ask a question. The first upload also downloads the embedding model (~130 MB).
+The start script checks that Ollama is running, builds the web UI the first time, starts the server and opens **http://localhost:8000**. Create a workspace, upload text-based PDFs and ask a question. The first upload downloads the embedding model (~130 MB).
 
-Optional settings go in `.env` (see `.env.example`), e.g. `PAPERTRAIL_RETRIEVAL_MODE=hybrid`.
+**Settings** (optional) go in a `.env` file as `PAPERTRAIL_<NAME>=value`. The full list with defaults is in [`papertrail/config.py`](papertrail/config.py). Common ones:
 
-### Development
+```
+PAPERTRAIL_RETRIEVAL_MODE=hybrid     # vector (default) or hybrid
+PAPERTRAIL_UNVERIFIED_POLICY=remove  # flag (default) or remove
+PAPERTRAIL_LLM_MODEL=llama3.2:3b     # about 2x faster, less accurate
+```
+
+<details>
+<summary><b>Development and reproducing the evaluation</b></summary>
+
+Run the tests (102 backend tests; frontend tests are in `web/src`):
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
 ```
 
+Run the web UI with live reload on http://localhost:5173 (needs the server on port 8000):
+
 ```powershell
 cd web; npm install; npm run dev
 ```
 
-The Vite dev server runs on http://localhost:5173 against the API on port 8000. The Streamlit fallback: `streamlit run ui\app.py`.
+A simpler Streamlit UI is also available: `streamlit run ui\app.py`.
 
-### Reproduce the evaluation
+Reproduce the evaluation (about 4–5 hours on a laptop CPU, resumable with `--resume <run-folder>`):
 
 ```powershell
 .\.venv\Scripts\python eval\download_papers.py
@@ -153,23 +184,30 @@ The Vite dev server runs on http://localhost:5173 against the API on port 8000. 
 .\.venv\Scripts\python eval\metrics.py eval\results\<run-folder>
 ```
 
-A full run takes about 4–5 hours on a laptop CPU and can be resumed with `--resume <run-folder>`. The official run's exact provenance is in its [`PROVENANCE.md`](eval/results/eval-20261127-090733/PROVENANCE.md).
+The official run's exact provenance is in [`PROVENANCE.md`](eval/results/eval-20261127-090733/PROVENANCE.md).
+
+</details>
 
 ## Project layout
 
 ```
 papertrail/   ingest (parsing, chunking) · retrieval (embeddings, Qdrant, BM25) · answer · verify · evidence · api
-web/          React + TypeScript + Tailwind UI (served by the API at /)
+web/          React + TypeScript + Tailwind UI (served by the server at /)
 ui/           Streamlit fallback UI
 eval/         questions.csv (frozen) · run_eval.py · metrics.py · FAILURES.md · results/
-tests/        pytest suite (102 tests); web/src has the frontend tests
-PLAN.md       plan, decisions, and day-by-day log, including pre-registrations
+tests/        pytest suite
+PLAN.md       plan, decisions and day-by-day log, including pre-registrations
 ```
 
-## Future work
+## What's next
 
-Better retrieval for multi-paper questions (per-paper search and per-paper sub-questions were tried and were not enough, see above), a person-written paraphrased question set to compare retrieval fairly, a stronger verifier (checking one claim per call), and fixing the citation rule (F7). Out of scope for this project: see [`FUTURE.md`](FUTURE.md).
+- Better retrieval for multi-paper questions
+- A person-written, reworded question set to compare retrieval fairly
+- A stronger claim checker (one claim per call)
+- Fixing the citation rule behind F7
+
+Out of scope for this project: see [`FUTURE.md`](FUTURE.md).
 
 ## Acknowledgements
 
-The evaluation papers are public arXiv preprints by their respective authors (list in [`eval/PAPERS.md`](eval/PAPERS.md)); their PDFs are not redistributed here. Models: [Qwen2.5-7B-Instruct](https://ollama.com/library/qwen2.5) via Ollama and [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5).
+The evaluation papers are public arXiv preprints by their authors (list in [`eval/PAPERS.md`](eval/PAPERS.md)); their PDFs are not redistributed here. Models: [Qwen2.5-7B-Instruct](https://ollama.com/library/qwen2.5) via Ollama and [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5).

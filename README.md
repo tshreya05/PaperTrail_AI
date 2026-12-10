@@ -74,6 +74,25 @@ Because retrieval was the bottleneck, four retrieval designs were tried afterwar
 
 These were measured on the same questions that revealed the problem, so they stay off by default until tested on new questions. Details: [hybrid](eval/results/post-eval-hybrid-targeted-20261127-160016/metrics.md) · [named](eval/results/post-eval-named-retrieval-20261209-173041/results.json) · [sub-questions](eval/results/post-eval-subq-retrieval-20261209-175001/results.json) · [combined](eval/results/post-eval-fusion-retrieval-20261209-175918/results.json).
 
+### Tested on fresh questions
+
+The improvements above were then tested properly: an improved configuration ("v2": hybrid search + a reranker + an answer prompt that asks for every part and every number + combined multi-paper search) against the official one ("v1"), on **37 new questions** the system had never seen. The plan and success criterion were [pre-registered](PLAN.md), the question set was frozen (sha256 `97c3d32d…`), and the author labelled both runs' answers in one shuffled sheet without knowing which run wrote them.
+
+| | v1 (official) | v2 |
+|---|---|---|
+| **Correct answers** (of 30 answerable) | **13** | 10 |
+| Partly correct | 3 | 5 |
+| Wrong answers given | **1** | 10 |
+| Answerable questions wrongly refused | 13 | **5** |
+| Unanswerable questions answered (of 7) | **0** | 2 |
+| Correct when it answers | **13 / 17** | 10 / 25 |
+
+- **v1 held up:** on new questions it behaves as in the official run. When it answers it is usually right, and it invents nothing for unanswerable questions; its errors are refusals.
+- **v2 was rejected:** it refused far less and found more evidence (23 vs 15 of 42 evidence passages), but most of its extra answers were wrong. It failed all three parts of its pre-registered criterion, so **v1 stays the default**.
+- **The lesson:** finding more relevant-looking passages did not give better answers. The model answered confidently from passages that were close but off-target. The refusal threshold could not have caught this either (a [diagnostic](eval/results/diagnostic-threshold-20261210-172544/results.json) found no cut-off that separates these questions), so the next fix has to check the answers, not the search.
+
+Runs: [`v1-on-v2set`](eval/results/v1-on-v2set-20261210-121543/metrics.md) · [`v2-on-v2set`](eval/results/v2-on-v2set-20261210-135914/metrics.md) · [comparison](eval/results/compare-v1-on-v2set-20261210-121543-vs-v2-on-v2set-20261210-135914/compare.md). Analysis: [F17](eval/FAILURES.md).
+
 ---
 
 ## How it works
@@ -201,10 +220,11 @@ PLAN.md       plan, decisions and day-by-day log, including pre-registrations
 
 ## What's next
 
-- Better retrieval for multi-paper questions
-- A person-written, reworded question set to compare retrieval fairly
+- An answer check that judges meaning: ask the model whether each quote actually answers *this* question, since the fresh-question test showed that better search alone gives confident wrong answers (a simple word-overlap check [did not work](eval/results/diagnostic-answer-check-20261210/results.json))
+- Find which part of v2 caused the wrong answers: a run with only hybrid search + reranker on the same 37 questions ([settings ready](eval/configs/v1-hybrid-rerank.env))
 - A stronger claim checker (one claim per call)
 - Fixing the citation rule behind F7
+- Another fresh question set for the next pre-registered change, since the 37-question set has now been used for diagnosis
 
 Out of scope for this project: see [`FUTURE.md`](FUTURE.md).
 

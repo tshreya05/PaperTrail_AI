@@ -1,0 +1,188 @@
+{
+  "runs": {
+    "A": "eval\\results\\diag-hybrid-only-on-v2set-20261211-153213"
+  },
+  "answers": {
+    "aed56d9": {
+      "run": "A",
+      "id": "S02"
+    },
+    "ad6f5bf": {
+      "run": "A",
+      "id": "S04"
+    },
+    "a0eafec": {
+      "run": "A",
+      "id": "S05"
+    },
+    "ad4aafe": {
+      "run": "A",
+      "id": "S07"
+    },
+    "ade08ba": {
+      "run": "A",
+      "id": "S08"
+    },
+    "a327ed8": {
+      "run": "A",
+      "id": "S09"
+    },
+    "aac6716": {
+      "run": "A",
+      "id": "S10"
+    },
+    "a4b1de4": {
+      "run": "A",
+      "id": "S11"
+    },
+    "acd2bb3": {
+      "run": "A",
+      "id": "S12"
+    },
+    "a15f9b9": {
+      "run": "A",
+      "id": "S14"
+    },
+    "afc9703": {
+      "run": "A",
+      "id": "S15"
+    },
+    "a6db139": {
+      "run": "A",
+      "id": "S16"
+    },
+    "a2c9736": {
+      "run": "A",
+      "id": "S18"
+    },
+    "a617982": {
+      "run": "A",
+      "id": "S19"
+    },
+    "aa94f2e": {
+      "run": "A",
+      "id": "S20"
+    },
+    "a57fec2": {
+      "run": "A",
+      "id": "M01"
+    },
+    "ae24f01": {
+      "run": "A",
+      "id": "M08"
+    },
+    "a157f9f": {
+      "run": "A",
+      "id": "M09"
+    },
+    "a64d902": {
+      "run": "A",
+      "id": "M10"
+    }
+  },
+  "claims": {
+    "c625bf9": {
+      "run": "A",
+      "key": "S02:c1"
+    },
+    "cae2e7b": {
+      "run": "A",
+      "key": "S04:c1"
+    },
+    "c789d6b": {
+      "run": "A",
+      "key": "S04:c2"
+    },
+    "c25cb49": {
+      "run": "A",
+      "key": "S05:c1"
+    },
+    "cda7f26": {
+      "run": "A",
+      "key": "S07:c1"
+    },
+    "cd9fae5": {
+      "run": "A",
+      "key": "S08:c1"
+    },
+    "c65f074": {
+      "run": "A",
+      "key": "S09:c1"
+    },
+    "cbf916c": {
+      "run": "A",
+      "key": "S10:c1"
+    },
+    "ca2d605": {
+      "run": "A",
+      "key": "S11:c1"
+    },
+    "cda642b": {
+      "run": "A",
+      "key": "S12:c1"
+    },
+    "cb9a205": {
+      "run": "A",
+      "key": "S14:c1"
+    },
+    "c0360bc": {
+      "run": "A",
+      "key": "S15:c1"
+    },
+    "cd08959": {
+      "run": "A",
+      "key": "S16:c1"
+    },
+    "cc2e816": {
+      "run": "A",
+      "key": "S18:c1"
+    },
+    "cc79422": {
+      "run": "A",
+      "key": "S19:c1"
+    },
+    "cc741c0": {
+      "run": "A",
+      "key": "S19:c2"
+    },
+    "cbd39bb": {
+      "run": "A",
+      "key": "S20:c1"
+    },
+    "cc410a5": {
+      "run": "A",
+      "key": "M01:c1"
+    },
+    "c3060d7": {
+      "run": "A",
+      "key": "M08:c1"
+    },
+    "cab51d1": {
+      "run": "A",
+      "key": "M08:c2"
+    },
+    "c6d5814": {
+      "run": "A",
+      "key": "M09:c1"
+    },
+    "cdc80ca": {
+      "run": "A",
+      "key": "M09:c2"
+    },
+    "c6d1e79": {
+      "run": "A",
+      "key": "M10:c1"
+    },
+    "c2d6880": {
+      "run": "A",
+      "key": "M10:c2"
+    }
+  },
+  "carried_from": [
+    "eval\\results\\v1-on-v2set-20261210-121543",
+    "eval\\results\\diag-hybrid-rerank-on-v2set-20261211-092031",
+    "eval\\results\\v2-on-v2set-20261210-135914"
+  ],
+  "carried_answers": [],
+  "carried_claims": []
+}

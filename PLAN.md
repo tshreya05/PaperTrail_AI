@@ -316,6 +316,7 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **Primary outcome:** correct answers (fully correct, of the answerable questions) and wrong answers given (labelled no, not refused).
 > - **Hybrid becomes the default only if all hold:** (a) B has more correct answers than A (at least 1 more); (b) B's wrong answers given ≤ A's + 1; (c) B answers no more unanswerable questions than A. Otherwise v1 stays the default.
 > - **Reported regardless:** partly correct, wrongful refusals, evidence recall, unsupported-claim rates, per-question better / same / worse, run times. With about 30 questions a difference of 1–2 is within noise; the result is reported as such.
+> - **Before freezing (11 Dec):** the author's sheet had its multi-paper rows scrambled (question and paper columns swapped, question letters separated by " | "); restored mechanically. 29 paraphrased evidence phrases replaced with exact PDF sentences by plain text search. T15 and T24 dropped by the author because they repeat facts tested in `questions.csv` (Q035, Q054). **Frozen 11 Dec:** 35 questions (19 single, 9 multi, 7 unanswerable), sha256 `e7701840…`.
 
 | 21 | Buffer | — |
 

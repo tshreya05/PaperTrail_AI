@@ -317,6 +317,11 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **Hybrid becomes the default only if all hold:** (a) B has more correct answers than A (at least 1 more); (b) B's wrong answers given ≤ A's + 1; (c) B answers no more unanswerable questions than A. Otherwise v1 stays the default.
 > - **Reported regardless:** partly correct, wrongful refusals, evidence recall, unsupported-claim rates, per-question better / same / worse, run times. With about 30 questions a difference of 1–2 is within noise; the result is reported as such.
 > - **Before freezing (11 Dec):** the author's sheet had its multi-paper rows scrambled (question and paper columns swapped, question letters separated by " | "); restored mechanically. 29 paraphrased evidence phrases replaced with exact PDF sentences by plain text search. T15 and T24 dropped by the author because they repeat facts tested in `questions.csv` (Q035, Q054). **Frozen 11 Dec:** 35 questions (19 single, 9 multi, 7 unanswerable), sha256 `e7701840…`.
+>
+> **Start here (12 Dec).** Pre-flight checked 11 Dec: `v1.env` loads as vector, `v1-hybrid.env` as hybrid (both: no reranker, prompt 2, no fusion, top_k 8); `questions_v3.csv` validates against its lock; `qwen2.5:7b` in Ollama. Make sure Ollama is running and nothing else uses `eval/workdir`, then run one after the other (about 1¾ h and 2 h):
+> 1. `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v3.csv --config eval\configs\v1.env --name v1-on-v3set`
+> 2. `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v3.csv --config eval\configs\v1-hybrid.env --name hybrid-on-v3set`
+> 3. `python eval/blind_pair.py export <v1 run> <hybrid run>`; label the shuffled sheet; `split`; score both with `metrics.py`; `compare_runs.py`; apply the rule above.
 
 | 21 | Buffer | — |
 

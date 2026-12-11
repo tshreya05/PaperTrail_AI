@@ -288,6 +288,12 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > | v2 (25) | 10 → 7 | 5 → 2 | 10 → 7 | 9 |
 >
 > - **Reading:** the check does not make the better search beat v1: hybrid + reranker with the check still has fewer correct (8 vs 13) and more wrong answers (3 vs 1) than v1 without it. On v1 it removes the one wrong answer but also 2 correct ones and adds refusals, which is v1's main weakness. The bar was a weaker test than the real goal (more correct answers without more wrong ones), so passing it narrowly is not taken as a reason to pre-register. Caveat: the same 7B model drafts and checks.
+>
+> **Hybrid search without the reranker — how it will be read, written 11 Dec before the run.** Settings `eval/configs/v1-hybrid.env` (v1 + hybrid; no reranker, prompt v2, no fusion) on 26 questions of `questions_v2`, chosen by rule: the 19 answerable questions the hybrid + reranker run answered (S02 S04 S05 S07 S08 S09 S10 S11 S12 S14 S15 S16 S18 S19 S20 M01 M08 M09 M10) and all 7 unanswerable. Blind labels for answers not identical to labelled ones.
+> - Main measure: wrong answers given among the 19 (hybrid + reranker: 7).
+> - **5 or more:** hybrid search itself causes most of the damage. **2 or fewer:** the reranker does. **3–4:** both contribute.
+> - Also reported: correct answers among the 19 (hybrid + reranker: 9 correct, 3 partly), and unanswerable answered (0 of 7 tolerated; any answered counts against hybrid).
+> - Limits: the 11 answerable questions the hybrid + reranker run refused are not run, so new answers there are not seen. Diagnostic on a used set: it explains, it does not establish an improvement.
 
 | 21 | Buffer | — |
 

@@ -307,6 +307,15 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Unanswerable: 7/7 refused (as v1 and hybrid + reranker).
 > - Hybrid's 4 wrong (S05, S09, S12, S14) are all among hybrid + reranker's 7; removing the reranker fixed S07, S15, S19. So the reranker adds wrong answers on top of hybrid's, and hybrid alone still adds some compared with v1.
 > - Hybrid alone gives the most correct answers on these 19 (13 vs v1's 11), at the cost of 4 wrong vs 0. The 11 other answerable questions were not run, so the full-set trade-off is unknown. A test of hybrid-only on a fresh question set, pre-registered, is the candidate next step; the reranker is dropped.
+>
+> **PRE-REGISTRATION — hybrid search vs vector search on a third, fresh question set (written 11 Dec 2026 17:20, before any question of the set exists).**
+> - **Question:** does hybrid search (BM25 + vector, RRF) give more correct answers than v1's vector search without materially more wrong ones?
+> - **Arms:** A = `eval/configs/v1.env` (vector). B = `eval/configs/v1-hybrid.env` (v1 + hybrid; no reranker, prompt v2, no fusion). Nothing else differs.
+> - **Questions:** `eval/questions_v3.csv`, written by the author, about 30 answerable (single and multi) and about 7 unanswerable, over the same 25 papers; none reused or paraphrased from `questions.csv` or `questions_v2.csv`. Evidence phrases are checked against the PDF text by plain text search (not by the retrieval system); then the sheet is frozen and fingerprinted before either arm runs. No changes to code or settings after freezing.
+> - **Labels:** both arms' answers on one shuffled blind sheet (`eval/blind_pair.py export`), labelled before the key is opened; correct = yes / partial / no against the expected answer.
+> - **Primary outcome:** correct answers (fully correct, of the answerable questions) and wrong answers given (labelled no, not refused).
+> - **Hybrid becomes the default only if all hold:** (a) B has more correct answers than A (at least 1 more); (b) B's wrong answers given ≤ A's + 1; (c) B answers no more unanswerable questions than A. Otherwise v1 stays the default.
+> - **Reported regardless:** partly correct, wrongful refusals, evidence recall, unsupported-claim rates, per-question better / same / worse, run times. With about 30 questions a difference of 1–2 is within noise; the result is reported as such.
 
 | 21 | Buffer | — |
 

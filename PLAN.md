@@ -276,6 +276,18 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **All 7 wrong answers (S05, S07, S09, S12, S14, S15, S19) are among v2's 10.** Hybrid + reranker alone reproduces most of the damage; v2's other 3 (S03, S08, M07) and its 2 answered unanswerable questions (U04, U05) come from prompt v3 and/or fusion (M07 is multi-paper, where fusion acts).
 > - Per question against v1: 3 better, 20 same, 7 worse. Against v2: 6 better, 21 same, 3 worse.
 > - It cannot separate hybrid from the reranker. It is a diagnostic on a used set and establishes no improvement. **v1 stays the default.** A next step would test the reranker and hybrid apart, or an answer check that judges meaning, each pre-registered on a fresh question set.
+>
+> **Diagnostic, not pre-registered — a meaning-based answer check (11 Dec, `eval/results/diagnostic-meaning-check-20261211`, `eval/experiments/meaning_check.py`).** After an answer is drafted, the same model is asked whether the cited passages answer *this* question and whether the answer states what they say; "does_not_answer" would turn the answer into a refusal. Run on the 58 distinct answers given in the three runs on `questions_v2`, against their blind labels. Bar written before running: flag at least 50% of wrong answers and at most 20% of correct ones.
+> - **Result: passes the bar only at its edges.** Wrong flagged 9/18 (50%); correct flagged 6/31 (19%); partly correct flagged 5/9.
+> - **Applied to each run (answerable questions):**
+>
+> | | kept correct | kept partly | kept wrong | turned into refusals |
+> |---|---|---|---|---|
+> | v1 (17 answered) | 13 → 11 | 3 → 2 | 1 → **0** | 4 |
+> | v1 + hybrid + reranker (19) | 9 → 8 | 3 → 0 | 7 → 3 | 8 |
+> | v2 (25) | 10 → 7 | 5 → 2 | 10 → 7 | 9 |
+>
+> - **Reading:** the check does not make the better search beat v1: hybrid + reranker with the check still has fewer correct (8 vs 13) and more wrong answers (3 vs 1) than v1 without it. On v1 it removes the one wrong answer but also 2 correct ones and adds refusals, which is v1's main weakness. The bar was a weaker test than the real goal (more correct answers without more wrong ones), so passing it narrowly is not taken as a reason to pre-register. Caveat: the same 7B model drafts and checks.
 
 | 21 | Buffer | — |
 

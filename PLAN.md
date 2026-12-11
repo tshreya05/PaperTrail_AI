@@ -294,6 +294,19 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **5 or more:** hybrid search itself causes most of the damage. **2 or fewer:** the reranker does. **3–4:** both contribute.
 > - Also reported: correct answers among the 19 (hybrid + reranker: 9 correct, 3 partly), and unanswerable answered (0 of 7 tolerated; any answered counts against hybrid).
 > - Limits: the 11 answerable questions the hybrid + reranker run refused are not run, so new answers there are not seen. Diagnostic on a used set: it explains, it does not establish an improvement.
+>
+> **Result (`eval/results/diag-hybrid-only-on-v2set-20261211-153213`, 92 min; blind labels `blind-labels-20261211-170448`, none carried over): both contribute** — 4 wrong answers, the 3–4 band of the rule above.
+>
+> | On the same 19 answerable questions | v1 | hybrid only | hybrid + reranker | v2 |
+> |---|---|---|---|---|
+> | Correct | 11 | **13** | 9 | 7 |
+> | Partly correct | 3 | 2 | 3 | 3 |
+> | Wrong answers given | **0** | 4 | 7 | 8 |
+> | Refused | 5 | 0 | 0 | 1 |
+>
+> - Unanswerable: 7/7 refused (as v1 and hybrid + reranker).
+> - Hybrid's 4 wrong (S05, S09, S12, S14) are all among hybrid + reranker's 7; removing the reranker fixed S07, S15, S19. So the reranker adds wrong answers on top of hybrid's, and hybrid alone still adds some compared with v1.
+> - Hybrid alone gives the most correct answers on these 19 (13 vs v1's 11), at the cost of 4 wrong vs 0. The 11 other answerable questions were not run, so the full-set trade-off is unknown. A test of hybrid-only on a fresh question set, pre-registered, is the candidate next step; the reranker is dropped.
 
 | 21 | Buffer | — |
 

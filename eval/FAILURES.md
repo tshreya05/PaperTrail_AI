@@ -185,3 +185,5 @@ Run settings: `qwen2.5:7b` (Ollama, CPU), `bge-small-en-v1.5`, top_k 8, chunk 40
 - **Lesson:** retrieval recall alone is the wrong target for this system; a change must be judged on answer correctness and refusals. Candidate next steps (each needs its own pre-registration and fresh questions): ablate hybrid vs reranker; recalibrate the refusal threshold for the new retrieval; require the cited quote to contain the question's key term.
 
 **F17 follow-up (11 Dec, diagnostic run v1 + hybrid + reranker, prompt v2, no fusion):** 7 wrong answers given (v1 1, v2 10), all 7 among v2's wrong answers; 0 of 7 unanswerable answered. Retrieval (hybrid + reranker) is the main cause of v2's wrong answers; prompt v3 and/or fusion add the rest and the answered unanswerable questions. Details in PLAN.md.
+
+**F17 follow-up 2 (11 Dec, hybrid without reranker, 26 questions):** on the 19 answerable questions, 13 correct / 2 partly / 4 wrong (hybrid + reranker 9 / 3 / 7; v1 11 / 3 / 0 with 5 refused); 7/7 unanswerable refused. The reranker causes 3 of the 7 wrong answers; hybrid search causes the other 4. Details in PLAN.md.

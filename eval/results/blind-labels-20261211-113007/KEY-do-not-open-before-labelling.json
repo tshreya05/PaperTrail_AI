@@ -1,0 +1,313 @@
+{
+  "runs": {
+    "A": "eval\\results\\diag-hybrid-rerank-on-v2set-20261211-092031"
+  },
+  "answers": {
+    "a5febf5": {
+      "run": "A",
+      "id": "S02"
+    },
+    "ae121dd": {
+      "run": "A",
+      "id": "S03"
+    },
+    "a4d2783": {
+      "run": "A",
+      "id": "S04"
+    },
+    "ad3ec44": {
+      "run": "A",
+      "id": "S05"
+    },
+    "a02cbf0": {
+      "run": "A",
+      "id": "S06"
+    },
+    "a0a0b62": {
+      "run": "A",
+      "id": "S07"
+    },
+    "ad3d316": {
+      "run": "A",
+      "id": "S08"
+    },
+    "ae123ce": {
+      "run": "A",
+      "id": "S09"
+    },
+    "aafdf8b": {
+      "run": "A",
+      "id": "S10"
+    },
+    "aa0ec89": {
+      "run": "A",
+      "id": "S14"
+    },
+    "aec80c8": {
+      "run": "A",
+      "id": "S16"
+    },
+    "a40b1ec": {
+      "run": "A",
+      "id": "S17"
+    },
+    "a67a9af": {
+      "run": "A",
+      "id": "S19"
+    },
+    "ac95063": {
+      "run": "A",
+      "id": "M01"
+    },
+    "a519fad": {
+      "run": "A",
+      "id": "M08"
+    },
+    "a28d71f": {
+      "run": "A",
+      "id": "M09"
+    },
+    "a32e8ba": {
+      "run": "A",
+      "id": "M10"
+    }
+  },
+  "claims": {
+    "cc2aebf": {
+      "run": "A",
+      "key": "S02:c1"
+    },
+    "c4ad96a": {
+      "run": "A",
+      "key": "S04:c1"
+    },
+    "cf756bc": {
+      "run": "A",
+      "key": "S04:c2"
+    },
+    "ccd251b": {
+      "run": "A",
+      "key": "S05:c1"
+    },
+    "c7a5f4b": {
+      "run": "A",
+      "key": "S07:c1"
+    },
+    "c572601": {
+      "run": "A",
+      "key": "S08:c1"
+    },
+    "c5021ca": {
+      "run": "A",
+      "key": "S08:c2"
+    },
+    "c1b17c5": {
+      "run": "A",
+      "key": "S09:c1"
+    },
+    "c6bba02": {
+      "run": "A",
+      "key": "S10:c2"
+    },
+    "c95b208": {
+      "run": "A",
+      "key": "S11:c1"
+    },
+    "c2c414b": {
+      "run": "A",
+      "key": "S14:c1"
+    },
+    "cbecce4": {
+      "run": "A",
+      "key": "S14:c2"
+    },
+    "c878d31": {
+      "run": "A",
+      "key": "S16:c1"
+    },
+    "cc26bd6": {
+      "run": "A",
+      "key": "S19:c1"
+    },
+    "c2acd45": {
+      "run": "A",
+      "key": "M01:c1"
+    },
+    "cc0e83f": {
+      "run": "A",
+      "key": "M08:c1"
+    },
+    "c9e87b7": {
+      "run": "A",
+      "key": "M08:c2"
+    },
+    "c2b6c39": {
+      "run": "A",
+      "key": "M09:c1"
+    },
+    "c2cd8d7": {
+      "run": "A",
+      "key": "M09:c2"
+    },
+    "ca75374": {
+      "run": "A",
+      "key": "M10:c1"
+    },
+    "ccc97f1": {
+      "run": "A",
+      "key": "M10:c2"
+    }
+  },
+  "carried_from": [
+    "eval\\results\\v1-on-v2set-20261210-121543",
+    "eval\\results\\v2-on-v2set-20261210-135914"
+  ],
+  "carried_answers": [
+    {
+      "id": "S01",
+      "question": "In Bahdanau et al., how is each source annotation formed?",
+      "expected_answer": "By concatenating the forward and backward hidden states of a bidirectional RNN",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S11",
+      "question": "What quantity does the ALiBi penalty scale with?",
+      "expected_answer": "The distance between the query and key positions",
+      "system_answer": "The ALiBi penalty scales with the distance between the relevant key and query. [1]",
+      "correct": "yes",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S12",
+      "question": "What operation does RoFormer apply to queries and keys?",
+      "expected_answer": "A position-dependent rotation",
+      "system_answer": "RoFormer applies the operation \u03c6(qm)\u22ba\u03c6(kn) to queries and keys. [1]",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S13",
+      "question": "Does Pre-LN usually need learning rate warm-up, according to Xiong et al.?",
+      "expected_answer": "No, warm-up can be removed for Pre-LN",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S15",
+      "question": "Which attention pattern do Longformer's global tokens use?",
+      "expected_answer": "Full attention to and from all positions",
+      "system_answer": "Longformer's global tokens use a task-motivated global attention pattern. [1]",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S18",
+      "question": "What does FAVOR+ use to approximate the softmax kernel in Performers?",
+      "expected_answer": "Random features",
+      "system_answer": "FAVOR+ uses new methods for approximating softmax and Gaussian kernels. [1]",
+      "correct": "partial",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "S20",
+      "question": "What does Mamba's selection mechanism make dependent on the input?",
+      "expected_answer": "The SSM parameters, such as the step size and the B and C matrices",
+      "system_answer": "Mamba's selection mechanism depends on the input. [1]",
+      "correct": "partial",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M02",
+      "question": "Does RNMT+ show that an attention-free recurrent model beats the Transformer?",
+      "expected_answer": "No. RNMT+ is an RNN with attention and beats the Transformer on WMT 2014 tasks. The Transformer is attention-based too, so the claim fails on both counts.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M03",
+      "question": "Do Michel et al. and Voita et al. both conclude that most attention heads are redundant?",
+      "expected_answer": "Mostly yes, with nuance. Michel et al. find many heads can be removed with small loss. Voita et al. also find most heads prunable but stress that a small set of specialized heads does most of the work.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M04",
+      "question": "Do Clark et al. and Jain and Wallace agree that heads matching syntax show the model relies on them?",
+      "expected_answer": "No. Clark et al. report that heads correlate with linguistic structure but do not show reliance. Jain and Wallace argue that attention weights are not reliably tied to what the model uses.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M05",
+      "question": "Do Jain and Wallace and Wiegreffe and Pinter both show that attention is never an explanation?",
+      "expected_answer": "No. Jain and Wallace argue that attention is not reliable as an explanation in general. Wiegreffe and Pinter argue that the claim depends on the definition of explanation and that attention can be explanatory under some tests.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M06",
+      "question": "Do ALiBi, RoFormer, and Transformer-XL all add absolute position embeddings to the input tokens?",
+      "expected_answer": "No. ALiBi adds a distance penalty to attention scores. RoFormer rotates queries and keys. Transformer-XL uses relative position encodings inside attention.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "M07",
+      "question": "Are Longformer, Reformer, and Linformer all linear in sequence length?",
+      "expected_answer": "Not all. Longformer and Linformer are linear in sequence length. Reformer's LSH attention is O(n log n).",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    }
+  ],
+  "carried_claims": [
+    {
+      "key": "S10:c1",
+      "question": "What does Transformer-XL reuse from the previous segment?",
+      "claim": "Transformer-XL reuses the hidden states obtained in previous segments.",
+      "cited_passages": "[p2 1901.02860] deep self-attention network. In particular, instead of computing the hidden states from scratch for each new segment, we reuse the hidden states ob-tained in previous segments. The reused hidden states serve as memory for the current segment, which builds up a recurrent connection between the segments. As a result, modeling very long-term dependency becomes possible because in-formation can be propagated through the recur-rent connections. Meanwhile, passing informa-tion from the previous segment can also resolve the problem of context fragmentation. More im-portantly, we show the necessity of using relative positional encodings rather than absolute ones, in order to enable state reuse without causing tem-poral confusion. Hence, as an additional techni-cal contribution, we introduce a simple but more effective relative positional encoding formulation that generalizes to attention lengths longer than the one observed during training. Transformer-XL obtained strong results on five datasets, varying from word-level to character-level language modeling. Transformer-XL is also able to generate relatively coherent long text arti-cles with thousands of tokens (see Appendix E), trained on only 100M tokens. Our main technical contributions include intro-ducing the notion of recurrence in a purely self-attentive model and deriving a novel positional en-coding scheme. These two techniques form a com-plete set of solutions, as any one of them alone does not address the issue of fixed-length con-texts. Transformer-XL is the first self-attention model that achieves substantially better results than RNNs on both character-level and word-level language modeling.",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "S12:c1",
+      "question": "What operation does RoFormer apply to queries and keys?",
+      "claim": "RoFormer applies the operation \u03c6(qm)\u22ba\u03c6(kn) to queries and keys.",
+      "cited_passages": "[p6 2104.09864] RoFormer Attention(Q, K, V)m = The original self-attention chooses sim(qm, kn) = exp(q\u22ba \ufffdN n=1 sim(qm, kn)vn \ufffdN n=1 sim(qm, kn) . (17) \u221a mkn/ d). Note that the original self-attention should compute the inner product of query and key for every pair of tokens, which has a quadratic complexity O(N 2). Follow Katharopoulos et al. [2020], the linear attentions reformulate Equation (17) as Attention(Q, K, V )m = \ufffdN n=1 \u03c6(qm)\u22ba\u03c6(kn)vn \ufffdN n=1 \u03c6(qm)\u22ba\u03c6(kn) , (18) where \u03c6(\u00b7), \u03c6(\u00b7) are usually non-negative functions. The authors of Katharopoulos et al. [2020] have proposed \u03c6(x) = \u03c6(x) = elu(x)+1 and first computed the multiplication between keys and values using the associative property of matrix multiplication. A softmax function is used in Shen et al. [2021] to normalize queries and keys separately before the inner product, which is equivalent to \u03c6(qi) = softmax(qi) and \u03c6(kj) = exp(kj). For more details about linear attention, we encourage readers to refer to original papers. In this section, we focus on discussing incorporating RoPE with Equation (18). Since RoPE injects position information by rotation, which keeps the norm of hidden representations unchanged, we can combine RoPE with linear attention by multiplying the rotation matrix with the outputs of the non-negative functions. \ufffdN n=1 \ufffd Rd Attention(Q, K, V)m = \ufffd\u22ba\ufffd Rd \ufffd vn \ufffdN n=1 \u03c6(qm)\u22ba\u03c6(kn)",
+      "supported": "no",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "S15:c1",
+      "question": "Which attention pattern do Longformer's global tokens use?",
+      "claim": "Longformer's global tokens use a task-motivated global attention pattern.",
+      "cited_passages": "[p2 2004.05150] need for task-specific architectures. Recent work has addressed the computational in-efficiency of Transformers on long sequences (see Tab. 1). However, they primarily focus on autore-gressive language modeling (LM), while the appli-cation of long document transformers to document-level NLP tasks in the transfer learning setting (Dai and Le, 2015; Peters et al., 2018; Howard and Ruder, 2018; Devlin et al., 2019) has remained largely unexplored. We address this gap and show that Longformer\u2019s attention mechanism can act as a drop-in replacement for the self-attention mecha-nism in pretrained Transformers, and leads to gains across a suite of document NLP tasks. Longformer\u2019s attention mechanism is a combina-tion of a windowed local-context self-attention and an end task motivated global attention that encodes inductive bias about the task. Through ablations and controlled trials we show both attention types are essential \u2013 the local attention is primarily used to build contextual representations, while the global attention allows Longformer to build full sequence representations for prediction. We first evaluate Longformer on autoregressive character-level language modeling using a com-bination of windowed and a new dilated attention pattern, allowing the model to process sequences of up to 32K characters on modern GPUs. We achieve state-of-the-art results on text8 and enwik8 benchmark datasets, demonstrating the effective-ness of Longformer in long document modeling. Then, to evaluate Longformer\u2019s ability to re-place the full self-attention operation of existing pretrained models, we pretrain it with the masked language modeling (MLM) objective, continuing from the RoBERTa (Liu et al., 2019) released checkpoint.",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "S18:c1",
+      "question": "What does FAVOR+ use to approximate the softmax kernel in Performers?",
+      "claim": "FACTOR+ uses new methods for approximating softmax and Gaussian kernels.",
+      "cited_passages": "[p2 2009.14794] Published as a conference paper at ICLR 2021 layers (Child et al., 2019). Unfortunately, there is a lack of rigorous guarantees for the representation power produced by such methods, and sometimes the validity of sparsity patterns can only be verified empirically through trial and error by constructing special GPU operations (e.g. either writing C++ CUDA kernels (Child et al., 2019) or using TVMs (Beltagy et al., 2020)). Other techniques which aim to reduce Transformers\u2019 space complexity include reversible residual layers allowing one-time activation storage in training (Kitaev et al., 2020) and shared attention weights (Xiao et al., 2019). These constraints may impede application to long-sequence problems, where approximations of the attention mechanism are not sufficient. Approximations based on truncated back-propagation (Dai et al., 2019) are also unable to capture long-distance correlations since the gradients are only propagated inside a localized window. Other methods propose biased estimation of regular attention but only in the non-causal setting and with large mean squared error (Wang et al., 2020). In response, we introduce the first Transformer architectures, Performers, capable of provably accurate and practical estimation of regular (softmax) full-rank attention, but of only linear space and time complexity and not relying on any priors such as sparsity or low-rankness. Performers use the Fast Attention Via positive Orthogonal Random features (FAVOR+) mechanism, leveraging new methods for approximating softmax and Gaussian kernels, which we propose. We believe these methods are of independent interest, contributing to the theory of scalable kernel methods.",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "S20:c1",
+      "question": "What does Mamba's selection mechanism make dependent on the input?",
+      "claim": "Mamba's selection mechanism depends on the input.",
+      "cited_passages": "[p25 2312.00752] Their mechanism can be viewed as a particular hard-coded instance of a selection mechanism, where Ais manually set to 0, instead of our learnable mechanism that depends on the input. It would be interesting to apply selective SSMs generically to this setting and probe if the model has learned to automatically reset its state on episode boundaries. \u2022 Mega (Ma et al. 2023) introduced a simplification of S4 to be real-instead of complex-valued, giving it an interpretation of being an exponential moving average (EMA). They additionally make an interesting connection of the discretization step of SSMs to an EMA damping term. Contrary to findings in the original S4 papers, this was the first model to show that real-valued SSMs are empirically effective in certain settings or when combined with different architectural components. \u2022 Liquid S4 (Hasani et al. 2023) is also motivated by augmenting S4 with an input-dependent state transition. From this perspective it shares similarity to selection mechanisms, although in a limited form which is still computed convolutionally and close to LTI. \u2022 SGConv (Y. Li et al. 2023), Hyena (Poli et al. 2023), LongConv (Fu et al. 2023), MultiresConv (J. Shi, K. A. Wang, and Fox 2023), and Toeplitz Neural Network (Qin, Han, W. Sun, B. He, et al. 2023) all focus on the convolutional representation of S4 and create global or long convolution kernels with different parameterizations. However, these methods cannot do fast autoregressive inference directly. Notably, all of these methods, and all other structured SSMs that we are aware of, have been non-selective and usually strictly LTI (linear time invariant).",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    }
+  ]
+}

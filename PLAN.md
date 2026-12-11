@@ -259,6 +259,23 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 >    `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v2.csv --config eval\configs\v1-hybrid-rerank.env --name diag-hybrid-rerank-on-v2set`
 > 2. Carry over labels for answers word-for-word identical to already-labelled v1/v2 answers; blind-label the rest (`eval/blind_pair.py`).
 > 3. Compare with `eval/compare_runs.py` against both v1 and v2, apply the reading rules above, record in this file and in F17.
+>
+> **Result of the 11 Dec diagnostic run (`eval/results/diag-hybrid-rerank-on-v2set-20261211-092031`, 128.5 min): retrieval is the main cause of v2's failure** — by the rule written beforehand (7 or more wrong), at its lower edge.
+> - Blind labels: 17 new answers on sheet `blind-labels-20261211-113007`; 13 word-for-word identical answers carried over from the v1/v2 sheet.
+>
+> | | v1 | v1 + hybrid + reranker | v2 |
+> |---|---|---|---|
+> | Correct (of 30) | 13 | 9 | 10 |
+> | Partly correct | 3 | 3 | 5 |
+> | **Wrong answers given** | 1 | **7** | 10 |
+> | Answerable wrongly refused | 13 | 11 | 5 |
+> | Unanswerable answered (of 7) | 0 | **0** | 2 |
+> | Evidence passages retrieved (of 42) | 15 | 17 | 23 |
+> | Unsupported claims, checking off → on | 4/19 → 2/15 | 4/26 → 2/20 | 10/34 → 5/26 |
+>
+> - **All 7 wrong answers (S05, S07, S09, S12, S14, S15, S19) are among v2's 10.** Hybrid + reranker alone reproduces most of the damage; v2's other 3 (S03, S08, M07) and its 2 answered unanswerable questions (U04, U05) come from prompt v3 and/or fusion (M07 is multi-paper, where fusion acts).
+> - Per question against v1: 3 better, 20 same, 7 worse. Against v2: 6 better, 21 same, 3 worse.
+> - It cannot separate hybrid from the reranker. It is a diagnostic on a used set and establishes no improvement. **v1 stays the default.** A next step would test the reranker and hybrid apart, or an answer check that judges meaning, each pre-registered on a fresh question set.
 
 | 21 | Buffer | — |
 

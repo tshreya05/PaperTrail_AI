@@ -50,6 +50,7 @@ export const api = {
   health: () => request<Health>("GET", "/health"),
   workspaces: () => request<Workspace[]>("GET", "/workspaces"),
   createWorkspace: (name: string) => request<Workspace>("POST", "/workspaces", { name }),
+  deleteWorkspace: (id: string) => request<void>("DELETE", `/workspaces/${id}`),
   documents: (ws: string) => request<Doc[]>("GET", `/workspaces/${ws}/documents`),
   uploadDocument: (ws: string, file: File) => {
     const form = new FormData();

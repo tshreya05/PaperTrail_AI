@@ -209,6 +209,26 @@ def delete_document(conn: sqlite3.Connection, document_id: str) -> bool:
     return conn.execute("DELETE FROM documents WHERE id = ?", (document_id,)).rowcount > 0
 
 
+def delete_workspace(conn: sqlite3.Connection, workspace_id: str) -> list[dict] | None:
+    """Delete a workspace with its documents, chunks and runs, within the caller's transaction
+    (db.session commits only if nothing fails, so a failure leaves everything in place).
+    Returns the deleted documents (id, sha256) for the caller to clean up outside SQLite,
+    or None if the workspace does not exist."""
+    if get_workspace(conn, workspace_id) is None:
+        return None
+    docs = [dict(r) for r in conn.execute("SELECT id, sha256 FROM documents WHERE workspace_id = ?", (workspace_id,))]
+    conn.execute("DELETE FROM runs WHERE workspace_id = ?", (workspace_id,))
+    conn.execute("DELETE FROM chunks WHERE document_id IN (SELECT id FROM documents WHERE workspace_id = ?)", (workspace_id,))
+    conn.execute("DELETE FROM documents WHERE workspace_id = ?", (workspace_id,))
+    conn.execute("DELETE FROM workspaces WHERE id = ?", (workspace_id,))
+    return docs
+
+
+def sha256_in_use(conn: sqlite3.Connection, sha256: str) -> bool:
+    """True if any document (in any workspace) still uses the stored file with this hash."""
+    return conn.execute("SELECT 1 FROM documents WHERE sha256 = ? LIMIT 1", (sha256,)).fetchone() is not None
+
+
 # --- Runs -------------------------------------------------------------------
 
 

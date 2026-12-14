@@ -149,6 +149,57 @@ function NewWorkspaceDialog() {
   );
 }
 
+/** Confirm deleting the current workspace, naming it and how many papers it holds. */
+function DeleteWorkspaceDialog() {
+  const app = useApp();
+  const ws = app.workspace;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const close = () => app.setDeleteWorkspaceOpen(false);
+  if (!ws) return null;
+  const n = app.docs.length;
+  const papers = `${n} ${n === 1 ? "paper" : "papers"}`;
+  async function confirm() {
+    if (!ws || busy) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await app.deleteWorkspace(ws.id);
+      close();
+    } catch (e) {
+      setErr((e as Error).message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title="Delete workspace" onClose={close}>
+      <div className="space-y-4 text-sm">
+        <p>
+          Delete <span className="font-semibold">“{ws.name}”</span>? It holds <span className="font-semibold">{papers}</span>.
+        </p>
+        <p className="text-muted">
+          This removes its papers, their passages and stored PDFs, and its saved questions. It cannot be undone.
+        </p>
+        {app.busy && <p className="text-amber-800">Wait for the running request to finish before deleting.</p>}
+        {err && <p role="alert" className="text-red-700">{err}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={close} className="rounded-xl px-4 py-2 text-sm text-muted hover:bg-canvas">
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => void confirm()}
+            disabled={busy || !!app.busy}
+            className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          >
+            {busy ? "Deleting…" : "Delete workspace"}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function AboutPanel() {
   const app = useApp();
   return (
@@ -195,6 +246,7 @@ export function Modals() {
   return (
     <>
       {app.newWorkspaceOpen && <NewWorkspaceDialog />}
+      {app.deleteWorkspaceOpen && <DeleteWorkspaceDialog />}
       {app.uploadOpen && <UploadDialog />}
       {app.aboutOpen && <AboutPanel />}
       {app.limitationsOpen && <LimitationsPanel />}

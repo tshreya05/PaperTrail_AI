@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     # Storage
     data_dir: Path = Path("data")
     db_path: Path = Path("data/papertrail.db")
+    max_upload_mb: int = 50  # larger PDF uploads are rejected with HTTP 413 (env PAPERTRAIL_MAX_UPLOAD_MB)
 
     # LLM (local, via Ollama)
     ollama_host: str = "http://localhost:11434"

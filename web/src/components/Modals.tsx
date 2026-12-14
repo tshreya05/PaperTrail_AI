@@ -27,7 +27,7 @@ function UploadDialog() {
       const set = (patch: Partial<UploadItem>) => setItems((l) => l.map((x) => (x.id === id ? { ...x, ...patch } : x)));
       setItems((l) => [...l, { id, name: file.name, state: "uploading" }]);
       if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-        set({ state: "error", message: "Only PDF files can be uploaded." });
+        set({ state: "error", message: "Only PDF files are supported." }); // same wording as the API's 415
         continue;
       }
       try {
@@ -85,7 +85,7 @@ function UploadDialog() {
             {it.state === "error" && <XCircle size={18} className="text-contradicts" />}
             <div className="min-w-0">
               <div className="truncate font-medium">{it.name}</div>
-              <div className={`text-xs ${it.state === "error" ? "text-red-700" : "text-muted"}`}>
+              <div role={it.state === "error" ? "alert" : undefined} className={`text-xs ${it.state === "error" ? "text-red-700" : "text-muted"}`}>
                 {it.state === "uploading" && "Reading and indexing… this can take a minute"}
                 {it.state === "done" && "Added"}
                 {(it.state === "error" || it.state === "duplicate") && it.message}

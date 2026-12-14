@@ -16,7 +16,6 @@ from papertrail.ingest.chunk import TokenCounter, chunk_paragraphs, tokenizer_co
 from papertrail.ingest.parse import parse_pdf_bytes
 from papertrail.retrieval.search import index_chunks
 
-MAX_BYTES = 50 * 1024 * 1024
 MIN_CHUNKS = 1
 
 
@@ -37,8 +36,9 @@ def get_counter() -> TokenCounter:
 def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data: bytes) -> IngestResult:
     if not data:
         raise IngestError("The file is empty.")
-    if len(data) > MAX_BYTES:
-        raise IngestError(f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB.")
+    max_mb = get_settings().max_upload_mb  # the API rejects larger uploads earlier, with 413
+    if len(data) > max_mb * 1024 * 1024:
+        raise IngestError(f"The file is larger than {max_mb} MB.")
     if not data.startswith(b"%PDF"):
         raise IngestError("The file is not a PDF.")
 

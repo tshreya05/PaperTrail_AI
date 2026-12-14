@@ -113,10 +113,38 @@ def get_workspace(workspace_id: str) -> dict:
 # --- Documents --------------------------------------------------------------
 
 
+PDF_MAGIC = b"%PDF-"
+UPLOAD_CHUNK = 1024 * 1024
+NOT_PDF_MESSAGE = "Only PDF files are supported."
+
+
+def _read_upload(file: UploadFile) -> bytes:
+    """Read an upload in 1 MiB chunks, stopping as soon as it exceeds the size limit, so an
+    oversized file is never held in memory whole. Starlette has already spooled the multipart
+    body to a temporary file; this reads from that."""
+    limit_mb = get_settings().max_upload_mb
+    limit = limit_mb * 1024 * 1024
+    first = file.file.read(UPLOAD_CHUNK)
+    if first and not first.startswith(PDF_MAGIC):
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, NOT_PDF_MESSAGE)
+    chunks, size = [first], len(first)
+    while size <= limit and (chunk := file.file.read(UPLOAD_CHUNK)):
+        chunks.append(chunk)
+        size += len(chunk)
+    if size > limit:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE,
+            f"This file is larger than the {limit_mb} MB upload limit.",
+        )
+    return b"".join(chunks)  # empty files go on to ingest_pdf, which explains "The file is empty."
+
+
 @app.post("/workspaces/{workspace_id}/documents", status_code=201)
 def upload_document(workspace_id: str, file: UploadFile, response: Response) -> dict:
-    """Upload a PDF. Returns 201 for a new document, 200 if the same file is already in the workspace."""
-    data = file.file.read()
+    """Upload a PDF. Returns 201 for a new document, 200 if the same file is already in the workspace.
+    413 if larger than settings.max_upload_mb, 415 if the bytes are not a PDF (checked from the
+    content, not the filename or content type). A rejected file stores nothing."""
+    data = _read_upload(file)
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         try:

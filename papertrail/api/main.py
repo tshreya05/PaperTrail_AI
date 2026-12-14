@@ -1,13 +1,16 @@
 """FastAPI app: health, workspaces, documents, search, ask, and evidence map."""
 
 import json
+import queue
 import re
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pymupdf
 from fastapi import FastAPI, HTTPException, Query, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -196,6 +199,51 @@ def ask(workspace_id: str, body: AskIn) -> dict:
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
     return answer.to_dict(policy)
+
+
+def _sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+
+@app.post("/workspaces/{workspace_id}/ask-stream")
+def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
+    """Same as /ask, as Server-Sent Events: a "stage" event as each step starts
+    ({"stage": "searching" | "writing" | "checking" | "done" | "refused"}), then one
+    "result" event whose data is exactly /ask's response. If the model fails, an "error"
+    event ({"status": 503, "detail": ...}) replaces the result. Bad input and a missing
+    workspace are rejected before the stream starts, with the same status codes as /ask."""
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(422, "Question is empty")
+    policy = body.policy or get_settings().unverified_policy
+    if policy not in ("flag", "remove"):
+        raise HTTPException(422, 'policy must be "flag" or "remove"')
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+
+    events: queue.Queue = queue.Queue()
+
+    def run() -> None:
+        try:
+            with db.session() as conn:  # SQLite connections stay in the thread that made them
+                answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify,
+                                         progress=lambda stage: events.put(_sse("stage", {"stage": stage})))
+            events.put(_sse("result", answer.to_dict(policy)))
+        except llm.LLMError as e:
+            events.put(_sse("error", {"status": 503, "detail": str(e)}))
+        except Exception as e:  # never leave the client waiting on a dead stream
+            events.put(_sse("error", {"status": 500, "detail": f"Answering failed: {e}"}))
+        finally:
+            events.put(None)
+
+    threading.Thread(target=run, daemon=True).start()
+
+    def stream():
+        while (item := events.get()) is not None:
+            yield item
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 # --- Evidence map -----------------------------------------------------------

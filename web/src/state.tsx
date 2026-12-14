@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, ApiError } from "./api";
+import { api, ApiError, askStream, StreamServerError, type AskStage } from "./api";
 import type { AskResponse, Doc, EvidenceMap, Health, PaperStance, RunSummary, Workspace } from "./types";
 
 export type Page = "workspace" | "papers" | "map" | "eval" | "settings";
 export type Tab = "answer" | "claims" | "map" | "sources";
-export type Busy = { kind: "ask" | "map"; question: string; startedAt: number } | null;
+export type Busy = { kind: "ask" | "map"; question: string; startedAt: number; stage?: AskStage } | null;
 
 /** One question and its answer in the reading view's conversation. */
 export interface Turn {
@@ -199,7 +199,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setReading(true);
       setBusy({ kind: "ask", question: q, startedAt: Date.now() });
       try {
-        const a = await api.ask(wsId, q.trim());
+        let a: AskResponse;
+        try {
+          a = await askStream(wsId, q.trim(), (stage) => setBusy((b) => (b ? { ...b, stage } : b)));
+        } catch (e) {
+          if (e instanceof StreamServerError) throw e; // the server answered with an error: /ask would too
+          setBusy((b) => (b ? { ...b, stage: undefined } : b)); // streaming failed: fall back, without stages
+          a = await api.ask(wsId, q.trim());
+        }
         setAnswer(a);
         setTab("answer");
         setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer: a } : x)));

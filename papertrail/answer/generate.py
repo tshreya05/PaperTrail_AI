@@ -15,6 +15,7 @@ source that does. Prompt v1 is kept unchanged so earlier runs can be reproduced.
 
 import sqlite3
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 
 from pydantic import BaseModel
@@ -250,11 +251,22 @@ def verify_answer(answer: Answer) -> None:
 
 
 def ask(
-    conn: sqlite3.Connection, workspace_id: str, question: str, *, k: int | None = None, verify: bool | None = None
+    conn: sqlite3.Connection,
+    workspace_id: str,
+    question: str,
+    *,
+    k: int | None = None,
+    verify: bool | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> Answer:
+    """`progress`, if given, is called with each stage as it starts: "searching", "writing",
+    "checking" (only when claims are verified), then "done", or "refused" when retrieval
+    finds nothing relevant enough. It does not change the answer."""
+    report = progress or (lambda stage: None)
     s = get_settings()
     verify = s.verify_claims if verify is None else verify
     started = time.perf_counter()
+    report("searching")
     chunks = retrieve(conn, question, workspace_id, k or s.top_k)
     top = max(c["score"] for c in chunks) if chunks else None  # best cosine (hybrid order is not by cosine)
 
@@ -264,9 +276,11 @@ def ask(
         labels = [f"S{i}" for i in range(1, len(chunks) + 1)]
         user = f"Sources:\n\n{format_sources(chunks)}\n\nQuestion: {question}"
         v = s.answer_prompt_version
+        report("writing")
         out = llm.complete_json(SYSTEM[v], user, AnswerOut, schema=answer_schema(labels, v))
         answer = build_answer(question, chunks, out)
         if verify and not answer.refused:
+            report("checking")
             verify_answer(answer)
 
     answer.retrieved = [{"chunk_id": c["id"], "page": c["page"], "score": c["score"]} for c in chunks]
@@ -291,4 +305,5 @@ def ask(
         claims=answer.claims or None,
         latency_ms=answer.latency_ms,
     )
+    report("refused" if answer.refusal_reason == REFUSAL_NO_MATCH else "done")
     return answer

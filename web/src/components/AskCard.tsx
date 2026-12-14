@@ -2,6 +2,7 @@ import { ArrowRight, Download, MessageSquare, Scale, Sparkles, BarChart3, Shield
 import { useMemo, type ReactNode } from "react";
 import { citationLabel, download, exportMarkdown, paperNumbers } from "../lib";
 import { useApp, type Tab } from "../state";
+import type { AskStage } from "../api";
 import type { AskResponse } from "../types";
 import { Dropdown, SmallSelect, Spinner } from "../ui";
 import { AnswerTab, RefusalCard } from "./AnswerTab";
@@ -14,6 +15,45 @@ const LABEL_STYLE = {
   unsupported: { icon: "⚠️", text: "Unsupported", cls: "text-amber-700" },
   contradicted: { icon: "❌", text: "Contradicted", cls: "text-red-700" },
 } as const;
+
+const ASK_STEPS: { stage: AskStage; label: string }[] = [
+  { stage: "searching", label: "Searching papers" },
+  { stage: "writing", label: "Writing answer" },
+  { stage: "checking", label: "Checking claims" },
+];
+const STAGE_LABEL: Record<AskStage, string> = {
+  searching: "Searching papers",
+  writing: "Writing answer",
+  checking: "Checking claims",
+  done: "Done",
+  refused: "Refused",
+};
+
+/** Stages streamed by /ask-stream; shown only when the stream reported one (the /ask fallback has none). */
+function AskStages({ stage }: { stage: AskStage }) {
+  const current = ASK_STEPS.findIndex((s) => s.stage === stage);
+  const finished = stage === "done" || stage === "refused";
+  return (
+    <>
+      <div className="text-ink" data-testid="ask-stage">
+        Now: <span className="font-semibold">{STAGE_LABEL[stage]}</span>
+      </div>
+      <ol className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted" aria-label="Answer progress">
+        {ASK_STEPS.map((s, i) => {
+          const state = finished || i < current ? "done" : i === current ? "current" : "todo";
+          if (stage === "refused" && i > 0) return null; // retrieval refused: the later steps never ran
+          return (
+            <li key={s.stage} aria-current={state === "current" ? "step" : undefined} className={state === "current" ? "font-semibold text-primary-dark" : ""}>
+              {state === "done" ? "✓ " : ""}
+              {s.label}
+              {i < ASK_STEPS.length - 1 && stage !== "refused" && <span aria-hidden> →</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
 
 export function Progress() {
   const { busy, elapsed } = useApp();
@@ -29,7 +69,7 @@ export function Progress() {
         <div className="font-semibold text-primary-dark">
           {busy.kind === "ask" ? "Working on your answer" : "Building the evidence map"} · {formatElapsed(elapsed)}
         </div>
-        <div className="text-muted">{steps}</div>
+        {busy.kind === "ask" && busy.stage ? <AskStages stage={busy.stage} /> : <div className="text-muted">{steps}</div>}
         <div className="mt-0.5 text-xs text-muted">
           {busy.kind === "ask" ? "A verified answer takes about 2–5 minutes" : "About 2 minutes per paper"} on a local model. You can keep reading the previous result.
         </div>

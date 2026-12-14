@@ -8,8 +8,9 @@ from papertrail.retrieval.search import PaperEvidence
 from tests.test_evidence import chunk, fake_stance  # noqa: F401  (fixture)
 
 LRA = "the slowest model is the Reformer model (Kitaev et al., 2020) that is about 80% the speed of vanilla Transformer"
-TRANSFORMER = ("We also experimented with using learned positional embeddings [9] instead, "
-               "and found that the two versions produced nearly identical results")
+# Q067: the Transformer paper's own ablation (row E) that cites "[9]".
+TRANSFORMER = ("In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], "
+               "and observe nearly identical results to the base model")
 KITAEV_SHOWS = "Kitaev et al. (2020) show that LSH attention reduces the cost of attention to O(L log L)"
 
 

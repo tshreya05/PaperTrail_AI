@@ -79,6 +79,9 @@ export interface AskResponse {
   top_score: number | null;
   latency_ms: number;
   run_id: string | null;
+  /** Present only on an answer given with force=true below the relevance threshold. */
+  low_confidence?: boolean;
+  low_confidence_reason?: string | null;
 }
 
 export type Stance = "supporting" | "contradicting" | "not_addressing";

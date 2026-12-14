@@ -49,6 +49,7 @@ class AskIn(BaseModel):
     k: int | None = None
     verify: bool | None = None  # default: settings.verify_claims
     policy: str | None = None  # "flag" or "remove"; default: settings.unverified_policy
+    force: bool = False  # answer even when the best passage is below the relevance threshold
 
 
 class EvidenceMapIn(BaseModel):
@@ -192,7 +193,7 @@ def ask(workspace_id: str, body: AskIn) -> dict:
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         try:
-            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify)
+            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify, force=body.force)
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
     return answer.to_dict(policy)

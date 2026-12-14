@@ -322,6 +322,23 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > 1. `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v3.csv --config eval\configs\v1.env --name v1-on-v3set`
 > 2. `.venv\Scripts\python eval\run_eval.py --sheet eval\questions_v3.csv --config eval\configs\v1-hybrid.env --name hybrid-on-v3set`
 > 3. `python eval/blind_pair.py export <v1 run> <hybrid run>`; label the shuffled sheet; `split`; score both with `metrics.py`; `compare_runs.py`; apply the rule above.
+>
+> **RESULT (14 Dec) — criterion not met: v1 (vector) stays the default.** Runs `v1-on-v3set-20261214-102316` and `hybrid-on-v3set-20261214-123420`, both at commit `acf5c3b` (the hybrid run's "+uncommitted-changes" flag is the v1 run's then-untracked results folder). One shuffled blind sheet, `blind-labels-20261214-141941`; comparison `compare-v1-on-v3set-20261214-102316-vs-hybrid-on-v3set-20261214-123420`.
+>
+> | 28 answerable, 7 unanswerable | v1 (vector) | hybrid |
+> |---|---|---|
+> | **Correct** | **15** | **15** |
+> | Partly correct | 1 | 3 |
+> | **Wrong answers given** | 3 | 2 |
+> | Wrongly refused | 9 | 8 |
+> | **Unanswerable answered** | 1 (T32) | 0 |
+> | Evidence passages retrieved (of 37) | 13 | 15 |
+> | Unsupported claims, checking off → on | 9/26 → 4/20 | 10/32 → 5/24 |
+> | Median time per question | 212 s | 194 s |
+>
+> - (a) more correct answers: **fails** (15 = 15). (b) wrong given ≤ v1 + 1: passes (2 ≤ 4). (c) no more unanswerable answered: passes (0 ≤ 1). All three were required.
+> - Per question: hybrid better on 6 (T01 T04 T05 T19 T21 T28), worse on 5 (T02 T12 T13 T17 T18), same on 17.
+> - Reading: on fresh questions, hybrid without the reranker is **not worse** than vector on any primary measure — one fewer wrong answer, one fewer unanswerable answered, two more partly correct — but it does not give more correct answers, which was the condition for switching. The differences are within noise for 35 questions. This also suggests the earlier damage on `questions_v2` came mostly from the reranker and the v3 prompt/fusion rather than from hybrid search itself.
 
 | 21 | Buffer | — |
 

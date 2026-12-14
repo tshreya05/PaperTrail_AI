@@ -15,4 +15,24 @@ Model `qwen2.5:7b` · 35 questions · labels sha256 `e77018406528`
 | Stance wrong direction | - |
 | False disagreement | - |
 
+**Hand labels (blind)**
+
+| Metric | Value |
+|---|---|
+| unsupported rate verification off | 10/32 (31%) |
+| unsupported rate verification on | 5/24 (21%) |
+| supported claims wrongly removed | 3/22 (14%) |
+| verifier precision flagging unsupported | 5/8 (62%) |
+| verifier recall flagging unsupported | 5/10 (50%) |
+| answers correct | 15/28 (54%) |
+| answers partially correct | 3/28 (11%) |
+| answers wrong | 10/28 (36%) |
+| answers given correct | 15/20 (75%) |
+| answers given partially correct | 3/20 (15%) |
+| answers given wrong | 2/20 (10%) |
+| all evidence retrieved correct | 9/12 (75%) |
+| all evidence retrieved refused | 2/12 (17%) |
+| not all evidence retrieved correct | 6/16 (38%) |
+| not all evidence retrieved refused | 6/16 (38%) |
+
 Total run time: 103.6 min

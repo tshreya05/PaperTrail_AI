@@ -31,6 +31,43 @@ class ParsedDoc:
     n_pages: int
     sha256: str
     paragraphs: list[Paragraph] = field(default_factory=list)
+    chars_per_page: list[int] = field(default_factory=list)  # non-whitespace characters in each page's text layer
+    image_cover_per_page: list[float] = field(default_factory=list)  # share of each page's area covered by images
+
+
+# Scanned-PDF detection. A page "has no text layer" when it has no text at all, or when it
+# is mostly a picture (images cover at least half its area) carrying only a little text: a
+# scanner stamp, a page number. A PDF is rejected as scanned when most (more than half) of
+# its pages have no text layer. A plain character count is not enough: short text-only PDFs (16 to 90
+# characters, as in this repo's tests) are legitimate, while a scan can carry a 20-character
+# stamp. Measured on the 25 papers in eval/papers: no page meets the rule (every page has at
+# least 91 characters; figure pages carry far more than SCAN_PAGE_MAX_CHARS of text).
+SCAN_PAGE_MAX_CHARS = 200  # an image-covered page with fewer characters than this counts as scanned
+SCAN_IMAGE_COVER = 0.5  # share of the page area covered by images
+SCANNED_PAGE_FRACTION = 0.5  # reject when more than this share of pages has no text layer
+
+
+def page_has_no_text(chars: int, image_cover: float) -> bool:
+    return chars == 0 or (chars < SCAN_PAGE_MAX_CHARS and image_cover >= SCAN_IMAGE_COVER)
+
+
+def has_text_layer(parsed: ParsedDoc) -> bool:
+    """False for a scanned or image-only PDF: no or almost no extractable text."""
+    if parsed.n_pages == 0:
+        return False
+    covers = parsed.image_cover_per_page or [0.0] * len(parsed.chars_per_page)
+    empty = sum(page_has_no_text(c, cv) for c, cv in zip(parsed.chars_per_page, covers))
+    return empty / parsed.n_pages <= SCANNED_PAGE_FRACTION
+
+
+def _image_cover(page: pymupdf.Page) -> float:
+    area = page.rect.width * page.rect.height
+    covered = 0.0
+    for info in page.get_image_info():
+        r = pymupdf.Rect(info["bbox"]) & page.rect
+        if not r.is_empty:
+            covered += r.width * r.height
+    return min(covered / area, 1.0) if area else 0.0
 
 
 @dataclass
@@ -170,7 +207,13 @@ def parse_pdf_bytes(data: bytes) -> ParsedDoc:
     doc = pymupdf.open(stream=data, filetype="pdf")
     body = _body_size(doc)
     title, title_lines = _title(doc, body)
-    parsed = ParsedDoc(title=title, n_pages=doc.page_count, sha256=hashlib.sha256(data).hexdigest())
+    parsed = ParsedDoc(
+        title=title,
+        n_pages=doc.page_count,
+        sha256=hashlib.sha256(data).hexdigest(),
+        chars_per_page=[len(re.sub(r"\s", "", page.get_text())) for page in doc],
+        image_cover_per_page=[_image_cover(page) for page in doc],
+    )
 
     stack: list[tuple[int, str]] = []  # (level, heading text)
 

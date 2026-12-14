@@ -53,7 +53,7 @@ def test_rejects_non_pdf_and_scanned_pdf(api, tmp_path):
     assert r.status_code == 422 and "not a PDF" in r.json()["detail"]
 
     r = upload(api, ws, make_blank_pdf(tmp_path / "scan.pdf"))
-    assert r.status_code == 422 and "No text" in r.json()["detail"]
+    assert r.status_code == 422 and "no text layer" in r.json()["detail"]
     assert api.get(f"/workspaces/{ws}/documents").json() == []
 
 

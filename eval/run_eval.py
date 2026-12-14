@@ -24,6 +24,7 @@ import platform
 import subprocess
 import sys
 import time
+from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -112,14 +113,9 @@ def run_question(conn, ws: str, row: dict, docmap: dict[str, str]) -> dict:
         pids = [item.partition("=")[0].strip() for item in vq.split_list(row["expected_stances"])]
         doc_ids = [docmap[p] for p in pids if p in docmap]
         m = build_evidence_map(conn, ws, base["question"], k=4, document_ids=doc_ids)
-        stances = []
-        for p in m.papers:
-            stances.append({
-                "paper": arxiv_of.get(p.document_id, p.document_id),
-                "stance": p.stance, "model_stance": p.model_stance, "source": p.source,
-                "quote": p.quote, "quote_found": p.quote_found, "reason": p.reason, "top_score": p.top_score,
-                "passage": p.passage,
-            })
+        # Every PaperStance field (model_stance, evidence_type, source, quote, quote_found, ...), so a
+        # reviewer can see why a rule fired without the LLM cache; "paper" is the arXiv id for scoring.
+        stances = [{"paper": arxiv_of.get(p.document_id, p.document_id), **asdict(p)} for p in m.papers]
         return {**base, "mode": "evidence_map", "stances": stances, "run_id": m.run_id,
                 "latency_ms": int((time.perf_counter() - started) * 1000)}
 

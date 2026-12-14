@@ -271,19 +271,26 @@ def page_highlights(document_id: str, n: int, body: HighlightsIn) -> dict:
     return {"page": n, "spans": locate_on_page(pdf_path, n, [(t.kind, t.text) for t in body.texts])}
 
 
+# Fields returned per claim / per paper by /runs. A run stored before a field existed gives None.
+CLAIM_TRACE_FIELDS = ("id", "text", "label", "source", "reason", "model_label", "model_reason")
+STANCE_TRACE_FIELDS = ("document_id", "title", "stance", "model_stance", "evidence_type", "source",
+                       "quote", "quote_found", "reason")
+
+
 @app.get("/workspaces/{workspace_id}/runs")
 def list_runs(workspace_id: str, limit: int = Query(50, ge=1, le=500)) -> list[dict]:
     """Recent runs, newest first, with claim counts (for the activity card)."""
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         rows = conn.execute(
-            "SELECT id, question, mode, created_at, latency_ms, claims_json FROM runs "
+            "SELECT id, question, mode, created_at, latency_ms, claims_json, evidence_json FROM runs "
             "WHERE workspace_id = ? ORDER BY created_at DESC LIMIT ?",
             (workspace_id, limit),
         ).fetchall()
     out = []
     for r in rows:
         claims = json.loads(r["claims_json"]) if r["claims_json"] else []
+        stances = json.loads(r["evidence_json"]) if r["evidence_json"] else []
         out.append(
             {
                 "id": r["id"],
@@ -295,6 +302,9 @@ def list_runs(workspace_id: str, limit: int = Query(50, ge=1, le=500)) -> list[d
                 "claims_supported": sum(c.get("label") == "supported" for c in claims),
                 "claims_unsupported": sum(c.get("label") == "unsupported" for c in claims),
                 "claims_contradicted": sum(c.get("label") == "contradicted" for c in claims),
+                # Raw decision fields, so a rule that overrode the model is traceable.
+                "claim_verdicts": [{k: c.get(k) for k in CLAIM_TRACE_FIELDS} for c in claims],
+                "stances": [{k: p.get(k) for k in STANCE_TRACE_FIELDS} for p in stances],
             }
         )
     return out

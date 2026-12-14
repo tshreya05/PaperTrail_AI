@@ -1,0 +1,120 @@
+{
+  "run": "v1-on-v3set-20261214-102316",
+  "reportable": true,
+  "post_eval": false,
+  "labels_sha256": "e77018406528ef650f99fc7673bbf417198d3cfa4d480e8a201b8952ea1131b7",
+  "model": "qwen2.5:7b",
+  "questions_scored": 35,
+  "refusal": {
+    "unanswerable_refused": {
+      "n": 6,
+      "of": 7,
+      "rate": 0.857
+    },
+    "answerable_wrongly_refused": {
+      "n": 9,
+      "of": 28,
+      "rate": 0.321
+    }
+  },
+  "retrieval": {
+    "evidence_phrases_retrieved": {
+      "n": 13,
+      "of": 37,
+      "rate": 0.351
+    },
+    "questions_all_evidence_retrieved": {
+      "n": 9,
+      "of": 28,
+      "rate": 0.321
+    },
+    "questions_any_evidence_retrieved": {
+      "n": 13,
+      "of": 28,
+      "rate": 0.464
+    }
+  },
+  "citations": {
+    "answers_citing_evidence": {
+      "n": 9,
+      "of": 19,
+      "rate": 0.474
+    },
+    "answers_citing_all_evidence": {
+      "n": 8,
+      "of": 19,
+      "rate": 0.421
+    },
+    "citations_containing_evidence": {
+      "n": 9,
+      "of": 23,
+      "rate": 0.391
+    },
+    "note": "Proxy: a citation without the evidence phrase can still support its claim. Hand labels are the real measure."
+  },
+  "verifier": {
+    "claims": 26,
+    "labels": {
+      "supported": 20,
+      "unsupported": 4,
+      "contradicted": 2
+    },
+    "answers_fully_supported": {
+      "n": 14,
+      "of": 20,
+      "rate": 0.7
+    },
+    "answers_refused_when_verification_on": {
+      "n": 3,
+      "of": 20,
+      "rate": 0.15
+    },
+    "note": "Verifier's own labels: descriptive only. They must not be used as the measure of correctness."
+  },
+  "stances": {
+    "pairs_exact": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "wrong_direction": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "false_disagreement": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "missed_disagreement": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "questions_all_stances_correct": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "per_question": []
+  },
+  "latency": {
+    "single": {
+      "median_s": 246,
+      "max_s": 354,
+      "n": 19
+    },
+    "multi": {
+      "median_s": 188,
+      "max_s": 400,
+      "n": 9
+    },
+    "unanswerable": {
+      "median_s": 168,
+      "max_s": 212,
+      "n": 7
+    },
+    "total_minutes": 127.5
+  }
+}

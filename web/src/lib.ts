@@ -74,24 +74,6 @@ export function formatElapsed(s: number): string {
   return m > 0 ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 }
 
-export function exportMarkdown(a: AskResponse, papers: Map<string, number>): string {
-  const lines = [`# ${a.question}`, "", "## Answer", ""];
-  const body = parseAnswer(a.final_answer)
-    .map((s) => {
-      if (s.kind === "text") return s.text;
-      if (s.kind === "tag") return `[${s.label}]`;
-      const c = a.citations.find((x) => x.n === s.n);
-      return c ? `[${citationLabel(c, papers)}]` : `[${s.n}]`;
-    })
-    .join("");
-  lines.push(body, "", "## Sources", "");
-  for (const c of a.citations) {
-    lines.push(`- **${citationLabel(c, papers)}** — ${c.document_title}${c.section ? ` (${c.section})` : ""}`);
-    lines.push(`  > ${c.text.replace(/\s+/g, " ").trim()}`);
-  }
-  return lines.join("\n") + "\n";
-}
-
 export function download(filename: string, text: string, type = "text/markdown") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");

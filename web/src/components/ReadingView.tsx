@@ -7,6 +7,7 @@ import type { AskResponse, EvidenceMap, HighlightSpan } from "../types";
 import { Spinner, StancePill } from "../ui";
 import { AnswerBanner, AnswerText, RefusalCard, Takeaways } from "./AnswerTab";
 import { Progress } from "./AskCard";
+import { ExportButton } from "./ExportButton";
 
 const ZOOMS = [75, 100, 125, 150, 200, 250];
 const RENDER_ZOOM = 2.5; // PDF render scale: sharp text up to ~200% on screen
@@ -500,10 +501,22 @@ function MapBlock({ turnId, map }: { turnId: number; map: EvidenceMap }) {
 function AnswerBlock({ turnId, answer }: { turnId: number; answer: AskResponse }) {
   const { focus, setFocus } = useApp();
   const papers = useMemo(() => paperNumbers(answer.citations), [answer]);
-  if (answer.refused) return <RefusalCard answer={answer} />;
+  const exportRow = (
+    <div className="mb-2 flex justify-end">
+      <ExportButton answer={answer} />
+    </div>
+  );
+  if (answer.refused)
+    return (
+      <div>
+        {exportRow}
+        <RefusalCard answer={answer} />
+      </div>
+    );
   const active = focus?.turnId === turnId ? answer.citations[focus.cite] : undefined;
   return (
     <div>
+      {exportRow}
       <AnswerBanner answer={answer} />
       <AnswerText
         answer={answer}

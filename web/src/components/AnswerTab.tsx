@@ -24,12 +24,45 @@ export function refusalKind(a: AskResponse): { title: string; body: string } {
   };
 }
 
-export function RefusalCard({ answer }: { answer: AskResponse }) {
+/** A refusal, followed by the closest passages retrieval found. `onOpenPassage`, when given, opens a
+ *  passage's page in the paper pane. */
+export function RefusalCard({ answer, onOpenPassage }: { answer: AskResponse; onOpenPassage?: (i: number) => void }) {
   const k = refusalKind(answer);
+  const closest = answer.closest_passages ?? [];
   return (
-    <div role="status" className="rounded-xl border border-line bg-canvas p-5">
-      <div className="text-sm font-semibold">{k.title}</div>
-      <p className="mt-1 text-sm text-muted">{k.body}</p>
+    <div>
+      <div role="status" className="rounded-xl border border-line bg-canvas p-5">
+        <div className="text-sm font-semibold">{k.title}</div>
+        <p className="mt-1 text-sm text-muted">{k.body}</p>
+      </div>
+      {closest.length > 0 && (
+        <section aria-label="Closest passages found" className="mt-3">
+          <h3 className="mb-2 text-xs font-semibold text-ink/80">Closest passages found (these did not answer the question)</h3>
+          <ul className="space-y-2">
+            {closest.map((p, i) => (
+              <li key={p.chunk_id} className="rounded-xl border border-line bg-white p-3 text-[13px]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 truncate font-semibold">
+                    {p.document_title} <span className="font-normal text-muted">· p. {p.page}</span>
+                    {p.section && <span className="font-normal text-muted"> · {p.section.split(" > ").slice(-1)[0]}</span>}
+                  </span>
+                  {onOpenPassage && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPassage(i)}
+                      aria-label={`Open ${p.document_title}, page ${p.page}`}
+                      className="shrink-0 text-xs font-semibold text-primary hover:underline"
+                    >
+                      Open page {p.page} →
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 line-clamp-4 text-ink/80">{p.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

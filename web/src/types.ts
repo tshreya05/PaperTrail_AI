@@ -79,6 +79,18 @@ export interface AskResponse {
   top_score: number | null;
   latency_ms: number;
   run_id: string | null;
+  /** Refused answers only: the best retrieved passages, highest score first (they did not answer). */
+  closest_passages?: ClosestPassage[];
+}
+
+export interface ClosestPassage {
+  chunk_id: string;
+  document_id: string;
+  document_title: string;
+  page: number;
+  section: string;
+  text: string;
+  score: number;
 }
 
 export type Stance = "supporting" | "contradicting" | "not_addressing";

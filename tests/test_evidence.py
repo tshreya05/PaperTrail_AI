@@ -104,10 +104,11 @@ def test_v2_other_work_cannot_decide(fake_stance):
                                           "evidence_type": "other_work", "reason": "r", "answer": "yes"}}
     s = label_paper("Is self-attention necessary?", paper)
     assert (s.stance, s.source, s.model_stance) == ("not_addressing", "rule:other_work", "supporting")
-    # Model claims own finding, but the quote carries a citation: the code rule catches it.
+    # No evidence_type from the model and the quote carries a citation: the code rule catches it.
     fake_stance["replies"]["Paper W"] = {"quote": "The Transformer model (Vaswani et al., 2017), which is based solely on self-attention",
-                                         "passage": "P1", "evidence_type": "own_finding", "reason": "r", "answer": "yes"}
+                                         "passage": "P1", "evidence_type": "none", "reason": "r", "answer": "yes"}
     assert label_paper("q", paper).source == "rule:other_work"
+    # (A citation alone no longer overrides own_finding: see tests/test_stance_citation_rule.py.)
     # The paper's own result decides normally.
     fake_stance["replies"]["Paper W"] = {"quote": "Our RNMT+ model outperforms the Transformer on WMT14 En-Fr", "passage": "P2",
                                          "evidence_type": "own_finding", "reason": "r", "answer": "no"}

@@ -488,6 +488,8 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - These are used sets (F was chosen on them), so the gain must be confirmed by step 2 on `questions_v5`.
 >
 > **Step 2 prepared (15 Dec):** `eval/configs/v1-m3-fusion.env` differs from `v1-m3.env` only in `MULTI_PAPER_FUSION=true` (checked by loading both). `eval/questions_v5.csv` is the template (three skipped example rows), to be written by the author and frozen before any step 2 run. The Colab notebook now runs `colab-m3-on-v5set` and `colab-m3fusion-on-v5set` on that sheet.
+>
+> **`questions_v5` frozen (15 Dec), before any step 2 run:** 33 questions — 14 single, 12 multi-paper, 7 unanswerable — sha256 `d20bde29f4ce…`. Changes before freezing, none to a question or expected answer: (1) 28 evidence phrases written as paraphrases were replaced with the papers' own words for the same point, found in the indexed text; (2) S09 ("What does HiPPO stand for?") dropped with the author's agreement: none of the 25 papers spells HiPPO out, so it could only be answered from outside knowledge. Checked against v1–v4: no repeated question (M06 and M10 overlap a v4 question on one paper's half only).
 
 | 21 | Buffer | — |
 

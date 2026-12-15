@@ -395,6 +395,25 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **Criterion (all three, same as hybrid's on 12 Dec):** (a) more correct answers than v1 (15); (b) wrong answers given ≤ v1 + 1 (≤ 4); (c) unanswerable questions answered ≤ v1 (1).
 > - **Reading:** passing makes bge-m3 a *candidate* only, because v3's misses motivated this change; it becomes the default only after a short check on a fresh set (v4), pre-registered separately, and an honest note that indexing is ~15× slower. Failing keeps bge-small, reported as a result.
 > - **Prepared (15 Dec, before the run):** `eval/workdir-m3` indexed with bge-m3 — 25 papers, 1,393 chunks, 35 min. Threshold by the fixed method: **0.42** (lowest answerable 0.472 − 0.05; `eval/results/calibration-20261215-133759`). It refuses 0/20 answerable and 7/10 off-topic on the calibration file (bge-small's 0.61 refused 10/10), so bge-m3's scores separate off-topic questions less sharply and the model's own refusal carries more of the load; criterion (c) checks this.
+> - **Deviation (15 Dec, noticed after question 1, before any answer was read):** `run_eval.py` always calls `ask(..., verify=True)`, so `VERIFY_CLAIMS=false` had no effect and claim checking ran as in v1's run. Kept on rather than restarted: the run is then like for like with v1 in every setting but the embedding model and threshold, and claim-checking numbers may be compared too. Cost: about 2 h instead of the planned 1 h.
+>
+> **RESULT (15 Dec) — criterion met: bge-m3 is a candidate (not yet the default).** Run `m3-on-v3set-20261215-134124` (129 min). Labels: 8 answers carried word for word from the 14 Dec runs, 20 new answers and 27 claims on the shuffled sheet `blind-labels-20261215-155325`. Comparison `compare-v1-on-v3set-20261214-102316-vs-m3-on-v3set-20261215-134124`.
+>
+> | 28 answerable, 7 unanswerable | v1 (bge-small) | bge-m3 |
+> |---|---|---|
+> | **Correct** | **15** | **17** |
+> | Partly correct | 1 | 2 |
+> | **Wrong answers given** | 3 | 3 |
+> | Wrongly refused | 9 | 6 |
+> | **Unanswerable answered** | 1 (T32) | 0 |
+> | Evidence phrases retrieved (of 37) | 13 | 20 |
+> | Correct when all evidence was retrieved | 8/9 | 13/13 |
+> | Unsupported claims, checking off → on | 9/26 → 4/20 | 2/30 → 1/26 |
+> | Median time per question | 212 s | 222 s |
+>
+> - (a) more correct: passes (17 > 15). (b) wrong ≤ v1 + 1: passes (3 ≤ 4). (c) unanswerable answered ≤ v1: passes (0 ≤ 1). (The comparison tool prints its default (b) of v1 + 2; the pre-registered v1 + 1 also passes.)
+> - Per question: better on 6 (T01 T03 T05 T21 T28 T30), worse on 3 (T10 now refused, T17 says LSSL instead of HiPPO, T22 partial), same on 19.
+> - Reading: retrieval improved as the search-only test predicted (evidence 13 → 20 of 37), refusals fell (9 → 6) without more wrong answers, and the lower threshold (0.42) did not let an unanswerable question through. Unsupported claims fell sharply (35% → 7% before checking), consistent with better passages. The gain in correct answers (+2) is within noise for 28 questions, and v3 is not a clean test here, since its misses motivated the change. Per this pre-registration, bge-m3 becomes the default only after a separately pre-registered check on a fresh set (v4); until then v1 stays the default.
 
 | 21 | Buffer | — |
 

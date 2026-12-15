@@ -1,0 +1,293 @@
+{
+  "runs": {
+    "A": "eval\\results\\m3-on-v3set-20261215-134124"
+  },
+  "answers": {
+    "a0db24a": {
+      "run": "A",
+      "id": "T01"
+    },
+    "a4297d8": {
+      "run": "A",
+      "id": "T03"
+    },
+    "a74a5db": {
+      "run": "A",
+      "id": "T04"
+    },
+    "a586613": {
+      "run": "A",
+      "id": "T06"
+    },
+    "aca23af": {
+      "run": "A",
+      "id": "T07"
+    },
+    "af81232": {
+      "run": "A",
+      "id": "T10"
+    },
+    "aa56712": {
+      "run": "A",
+      "id": "T11"
+    },
+    "a153b68": {
+      "run": "A",
+      "id": "T12"
+    },
+    "a5a58f1": {
+      "run": "A",
+      "id": "T13"
+    },
+    "a64d38d": {
+      "run": "A",
+      "id": "T14"
+    },
+    "a0c7b10": {
+      "run": "A",
+      "id": "T16"
+    },
+    "a58a0ca": {
+      "run": "A",
+      "id": "T17"
+    },
+    "af4461a": {
+      "run": "A",
+      "id": "T18"
+    },
+    "ab53f3b": {
+      "run": "A",
+      "id": "T19"
+    },
+    "ab1f423": {
+      "run": "A",
+      "id": "T21"
+    },
+    "ac2ba32": {
+      "run": "A",
+      "id": "T22"
+    },
+    "a1dfe15": {
+      "run": "A",
+      "id": "T25"
+    },
+    "a2c9a1c": {
+      "run": "A",
+      "id": "T28"
+    },
+    "ab01a03": {
+      "run": "A",
+      "id": "T29"
+    },
+    "a64cdb3": {
+      "run": "A",
+      "id": "T30"
+    }
+  },
+  "claims": {
+    "c0b9520": {
+      "run": "A",
+      "key": "T01:c1"
+    },
+    "c4516ee": {
+      "run": "A",
+      "key": "T03:c1"
+    },
+    "c988780": {
+      "run": "A",
+      "key": "T04:c1"
+    },
+    "c0665e1": {
+      "run": "A",
+      "key": "T06:c1"
+    },
+    "c3af7ba": {
+      "run": "A",
+      "key": "T07:c1"
+    },
+    "c3d3d9e": {
+      "run": "A",
+      "key": "T11:c1"
+    },
+    "c5c1fcd": {
+      "run": "A",
+      "key": "T11:c2"
+    },
+    "cfa1c57": {
+      "run": "A",
+      "key": "T12:c1"
+    },
+    "c3fa592": {
+      "run": "A",
+      "key": "T13:c1"
+    },
+    "cbc1150": {
+      "run": "A",
+      "key": "T14:c1"
+    },
+    "cc0b3a0": {
+      "run": "A",
+      "key": "T16:c1"
+    },
+    "c15933e": {
+      "run": "A",
+      "key": "T17:c1"
+    },
+    "cfae411": {
+      "run": "A",
+      "key": "T18:c1"
+    },
+    "c5e06ef": {
+      "run": "A",
+      "key": "T19:c1"
+    },
+    "c73f6e7": {
+      "run": "A",
+      "key": "T19:c2"
+    },
+    "c5730a3": {
+      "run": "A",
+      "key": "T20:c1"
+    },
+    "c1c7909": {
+      "run": "A",
+      "key": "T21:c1"
+    },
+    "ccd1485": {
+      "run": "A",
+      "key": "T21:c2"
+    },
+    "c52c6c3": {
+      "run": "A",
+      "key": "T22:c1"
+    },
+    "c5b80f3": {
+      "run": "A",
+      "key": "T22:c2"
+    },
+    "ce155a1": {
+      "run": "A",
+      "key": "T25:c2"
+    },
+    "cf13f40": {
+      "run": "A",
+      "key": "T28:c1"
+    },
+    "cd8e760": {
+      "run": "A",
+      "key": "T28:c2"
+    },
+    "cbb3bab": {
+      "run": "A",
+      "key": "T29:c1"
+    },
+    "cd84cac": {
+      "run": "A",
+      "key": "T29:c2"
+    },
+    "c4780d8": {
+      "run": "A",
+      "key": "T30:c1"
+    },
+    "c2e4564": {
+      "run": "A",
+      "key": "T30:c2"
+    }
+  },
+  "carried_from": [
+    "eval\\results\\v1-on-v3set-20261214-102316",
+    "eval\\results\\hybrid-on-v3set-20261214-123420"
+  ],
+  "carried_answers": [
+    {
+      "id": "T02",
+      "question": "What is the inner dimension d_ff of the feed-forward layers in the base Transformer?",
+      "expected_answer": "2048",
+      "system_answer": "The inner dimension d_ff of the feed-forward layers in the base Transformer is 2048. [1]",
+      "correct": "yes",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T05",
+      "question": "What constant sets the wavelengths in the Transformer's sinusoidal positional encoding?",
+      "expected_answer": "10000",
+      "system_answer": "The wavelengths form a geometric progression from 2\u03c0 to 10000 \u00b7 2\u03c0. [1]",
+      "correct": "yes",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T08",
+      "question": "Name the three alignment score functions compared by Luong et al.",
+      "expected_answer": "Dot, general and concat",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T09",
+      "question": "Which activation function does BERT use in its feed-forward layers?",
+      "expected_answer": "GELU",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T20",
+      "question": "What bits per byte does the 95M-parameter fixed Sparse Transformer reach on Enwik8?",
+      "expected_answer": "0.99",
+      "system_answer": "The 95M-parameter fixed Sparse Transformer reaches 0.99 bits per byte on Enwik8. [1]",
+      "correct": "yes",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T23",
+      "question": "Do BERT and Transformer-XL both use encoder-only stacks?",
+      "expected_answer": "No for Transformer-XL. BERT is an encoder-only model. Transformer-XL is a decoder-style language model that predicts the next token.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T26",
+      "question": "Do Vaswani et al. and Devlin et al. both use GELU in their feed-forward sublayers?",
+      "expected_answer": "No for Vaswani et al. They use ReLU. BERT uses GELU.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    },
+    {
+      "id": "T27",
+      "question": "Is Bahdanau's alignment model similar to Luong's concat score?",
+      "expected_answer": "Yes. Both combine decoder and encoder states through a feedforward function.",
+      "system_answer": "(refused: the system said the papers do not answer this)",
+      "correct": "no",
+      "notes": "carried: identical to a labelled answer"
+    }
+  ],
+  "carried_claims": [
+    {
+      "key": "T02:c1",
+      "question": "What is the inner dimension d_ff of the feed-forward layers in the base Transformer?",
+      "claim": "The inner dimension d_ff of the feed-forward layers in the base Transformer is 2048.",
+      "cited_passages": "[p5 1706.03762] In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically. This consists of two linear transformations with a ReLU activation in between. FFN(x) = max(0, xW1 + b1)W2 + b2 (2) While the linear transformations are the same across different positions, they use different parameters from layer to layer. Another way of describing this is as two convolutions with kernel size 1. The dimensionality of input and output is dmodel = 512, and the inner-layer has dimensionality dff = 2048.",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "T05:c1",
+      "question": "What constant sets the wavelengths in the Transformer's sinusoidal positional encoding?",
+      "claim": "The wavelengths form a geometric progression from 2\u03c0 to 10000 \u00b7 2\u03c0.",
+      "cited_passages": "[p6 1706.03762] Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence. To this end, we add \"positional encodings\" to the input embeddings at the bottoms of the encoder and decoder stacks. The positional encodings have the same dimension dmodel as the embeddings, so that the two can be summed. There are many choices of positional encodings, learned and fixed [9]. In this work, we use sine and cosine functions of different frequencies: PE(pos,2i) = sin(pos/100002i/dmodel) PE(pos,2i+1) = cos(pos/100002i/dmodel) where pos is the position and i is the dimension. That is, each dimension of the positional encoding corresponds to a sinusoid. The wavelengths form a geometric progression from 2\u03c0 to 10000 \u00b7 2\u03c0. We chose this function because we hypothesized it would allow the model to easily learn to attend by relative positions, since for any fixed offset k, PEpos+k can be represented as a linear function of PEpos. We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    },
+    {
+      "key": "T25:c1",
+      "question": "Are S4 and Mamba both state-space sequence models?",
+      "claim": "S4 is a structured state space sequence model.",
+      "cited_passages": "[p2 2312.00752] Structured state space sequence models (S4) are a recent class of sequence models for deep learning that are broadly related to RNNs, and CNNs, and classical state space models. They are inspired by a particular continuous system (1) that maps a",
+      "supported": "yes",
+      "notes": "carried: identical to a labelled claim"
+    }
+  ]
+}

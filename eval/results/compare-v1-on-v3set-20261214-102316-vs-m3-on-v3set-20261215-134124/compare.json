@@ -1,0 +1,388 @@
+{
+  "runs": {
+    "v1": "v1-on-v3set-20261214-102316",
+    "v2": "m3-on-v3set-20261215-134124"
+  },
+  "sheet": "eval\\questions_v3.csv",
+  "labels_sha256": "e77018406528ef650f99fc7673bbf417198d3cfa4d480e8a201b8952ea1131b7",
+  "primary": {
+    "v1_correct": "15/28",
+    "v2_correct": "17/28"
+  },
+  "criterion": {
+    "a_more_correct": true,
+    "b_wrong_given_at_most_plus_2": true,
+    "c_no_more_unanswerable_answered": true,
+    "met": true
+  },
+  "counts": {
+    "v1": {
+      "answerable": 28,
+      "labelled": 28,
+      "correct": 15,
+      "partial": 1,
+      "wrong": 12,
+      "wrong_not_refused": 3,
+      "false_refusals": 9,
+      "unanswerable": 7,
+      "unanswerable_answered": 1,
+      "median_seconds_per_question": 212
+    },
+    "v2": {
+      "answerable": 28,
+      "labelled": 28,
+      "correct": 17,
+      "partial": 2,
+      "wrong": 9,
+      "wrong_not_refused": 3,
+      "false_refusals": 6,
+      "unanswerable": 7,
+      "unanswerable_answered": 0,
+      "median_seconds_per_question": 222
+    }
+  },
+  "paired": {
+    "better": 6,
+    "same": 19,
+    "worse": 3,
+    "unlabelled": 0,
+    "rows": [
+      {
+        "id": "T01",
+        "type": "single",
+        "v1": "no",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "T02",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T03",
+        "type": "single",
+        "v1": "no",
+        "v2": "yes",
+        "v1_refused": true,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "T04",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T05",
+        "type": "single",
+        "v1": "no",
+        "v2": "yes",
+        "v1_refused": true,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "T06",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T07",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T08",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "T09",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "T10",
+        "type": "single",
+        "v1": "yes",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": true,
+        "change": "worse"
+      },
+      {
+        "id": "T11",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T12",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T13",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T14",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T16",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T17",
+        "type": "single",
+        "v1": "yes",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "worse"
+      },
+      {
+        "id": "T18",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T19",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T20",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T21",
+        "type": "multi",
+        "v1": "no",
+        "v2": "yes",
+        "v1_refused": true,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "T22",
+        "type": "multi",
+        "v1": "yes",
+        "v2": "partial",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "worse"
+      },
+      {
+        "id": "T23",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "T25",
+        "type": "multi",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T26",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "T27",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "T28",
+        "type": "multi",
+        "v1": "partial",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "T29",
+        "type": "multi",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "T30",
+        "type": "multi",
+        "v1": "no",
+        "v2": "partial",
+        "v1_refused": true,
+        "v2_refused": false,
+        "change": "better"
+      }
+    ]
+  },
+  "secondary": {
+    "v1": {
+      "evidence_phrases_retrieved": {
+        "n": 13,
+        "of": 37,
+        "rate": 0.351
+      },
+      "questions_all_evidence_retrieved": {
+        "n": 9,
+        "of": 28,
+        "rate": 0.321
+      },
+      "unsupported_rate_verification_off": {
+        "n": 9,
+        "of": 26,
+        "rate": 0.346
+      },
+      "unsupported_rate_verification_on": {
+        "n": 4,
+        "of": 20,
+        "rate": 0.2
+      },
+      "latency": {
+        "single": {
+          "median_s": 246,
+          "max_s": 354,
+          "n": 19
+        },
+        "multi": {
+          "median_s": 188,
+          "max_s": 400,
+          "n": 9
+        },
+        "unanswerable": {
+          "median_s": 168,
+          "max_s": 212,
+          "n": 7
+        },
+        "total_minutes": 127.5
+      }
+    },
+    "v2": {
+      "evidence_phrases_retrieved": {
+        "n": 20,
+        "of": 37,
+        "rate": 0.541
+      },
+      "questions_all_evidence_retrieved": {
+        "n": 13,
+        "of": 28,
+        "rate": 0.464
+      },
+      "unsupported_rate_verification_off": {
+        "n": 2,
+        "of": 30,
+        "rate": 0.067
+      },
+      "unsupported_rate_verification_on": {
+        "n": 1,
+        "of": 26,
+        "rate": 0.038
+      },
+      "latency": {
+        "single": {
+          "median_s": 227,
+          "max_s": 382,
+          "n": 19
+        },
+        "multi": {
+          "median_s": 240,
+          "max_s": 286,
+          "n": 9
+        },
+        "unanswerable": {
+          "median_s": 152,
+          "max_s": 225,
+          "n": 7
+        },
+        "total_minutes": 128.8
+      }
+    }
+  },
+  "note": "With about 30 answerable questions, a difference of 1-2 correct answers is within noise; read the per-question table, not only the totals.",
+  "complete": true
+}

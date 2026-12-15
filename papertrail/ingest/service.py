@@ -13,10 +13,13 @@ import pymupdf
 from papertrail import db
 from papertrail.config import get_settings
 from papertrail.ingest.chunk import TokenCounter, chunk_paragraphs, tokenizer_counter
-from papertrail.ingest.parse import parse_pdf_bytes
+from papertrail.ingest.parse import has_text_layer, parse_pdf_bytes
 from papertrail.retrieval.search import index_chunks
 
 MIN_CHUNKS = 1
+SCANNED_PDF_MESSAGE = (
+    "This PDF has no text layer (it looks scanned). PaperTrail needs text-based PDFs; OCR is not supported."
+)
 
 
 class IngestError(ValueError):
@@ -51,6 +54,9 @@ def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data:
         parsed = parse_pdf_bytes(data)
     except (pymupdf.FileDataError, RuntimeError) as e:
         raise IngestError(f"The PDF could not be read: {e}") from e
+
+    if not has_text_layer(parsed):
+        raise IngestError(SCANNED_PDF_MESSAGE)  # before anything is written or embedded
 
     s = get_settings()
     chunks = chunk_paragraphs(

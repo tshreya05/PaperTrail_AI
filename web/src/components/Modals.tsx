@@ -12,6 +12,9 @@ interface UploadItem {
   message?: string;
 }
 
+/** The API's 422 for a PDF without a text layer (papertrail/ingest/service.py, SCANNED_PDF_MESSAGE). */
+const isScannedRejection = (message?: string) => !!message && message.includes("has no text layer");
+
 function UploadDialog() {
   const app = useApp();
   const [items, setItems] = useState<UploadItem[]>([]);
@@ -85,11 +88,18 @@ function UploadDialog() {
             {it.state === "error" && <XCircle size={18} className="text-contradicts" />}
             <div className="min-w-0">
               <div className="truncate font-medium">{it.name}</div>
-              <div role={it.state === "error" ? "alert" : undefined} className={`text-xs ${it.state === "error" ? "text-red-700" : "text-muted"}`}>
-                {it.state === "uploading" && "Reading and indexing… this can take a minute"}
-                {it.state === "done" && "Added"}
-                {(it.state === "error" || it.state === "duplicate") && it.message}
-              </div>
+              {it.state === "error" && isScannedRejection(it.message) ? (
+                <div role="alert" className="mt-1 rounded-lg bg-unaddressed-bg px-3 py-2 text-xs text-amber-900">
+                  <div className="font-semibold">Scanned PDF, not uploaded</div>
+                  {it.message}
+                </div>
+              ) : (
+                <div role={it.state === "error" ? "alert" : undefined} className={`text-xs ${it.state === "error" ? "text-red-700" : "text-muted"}`}>
+                  {it.state === "uploading" && "Reading and indexing… this can take a minute"}
+                  {it.state === "done" && "Added"}
+                  {(it.state === "error" || it.state === "duplicate") && it.message}
+                </div>
+              )}
             </div>
           </li>
         ))}

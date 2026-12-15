@@ -148,12 +148,38 @@ def get_document_chunks(document_id: str) -> list[dict]:
         return db.get_chunks(conn, document_id)
 
 
+def _cleanup_deleted_documents(docs: list[dict]) -> None:
+    """After documents' rows are committed as deleted: remove their vectors, and their stored PDF
+    (data_dir/files/<sha256>.pdf) unless another document still uses the same file. Runs after
+    the SQLite commit, so a failure here leaves at worst an orphan vector or file, never a
+    half-deleted workspace or document (search ignores vectors whose chunk rows are gone)."""
+    files = get_settings().data_dir / "files"
+    for d in docs:
+        remove_document(d["id"])
+    with db.session() as conn:
+        unused = {d["sha256"] for d in docs if not db.sha256_in_use(conn, d["sha256"])}
+    for sha in unused:
+        (files / f"{sha}.pdf").unlink(missing_ok=True)
+
+
 @app.delete("/documents/{document_id}", status_code=204)
 def delete_document(document_id: str) -> None:
     with db.session() as conn:
-        if not db.delete_document(conn, document_id):
+        doc = db.get_document(conn, document_id)
+        if doc is None or not db.delete_document(conn, document_id):
             raise HTTPException(404, "Document not found")
-    remove_document(document_id)
+    _cleanup_deleted_documents([doc])
+
+
+@app.delete("/workspaces/{workspace_id}", status_code=204)
+def delete_workspace(workspace_id: str) -> None:
+    """Delete a workspace: its documents, chunks and saved runs (one SQLite transaction), then
+    their vectors and any stored PDF no other document uses. 404 if it does not exist."""
+    with db.session() as conn:
+        docs = db.delete_workspace(conn, workspace_id)
+        if docs is None:
+            raise HTTPException(404, "Workspace not found")
+    _cleanup_deleted_documents(docs)
 
 
 # --- Retrieval --------------------------------------------------------------

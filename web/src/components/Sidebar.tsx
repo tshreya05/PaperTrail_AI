@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Home, Info, Network, Plus, Scale, Settings } from "lucide-react";
+import { BookOpen, FileText, Home, Info, Network, Plus, Scale, Settings, Trash2 } from "lucide-react";
 import { useApp, type Page } from "../state";
 import { Dropdown, PdfIcon } from "../ui";
 
@@ -84,6 +84,9 @@ export function Sidebar() {
               onSelect: () => app.selectWorkspace(w.id),
             })),
             { key: "__new", label: <span className="flex items-center gap-2 text-primary"><Plus size={14} /> New workspace</span>, onSelect: () => app.setNewWorkspaceOpen(true) },
+            ...(app.workspace
+              ? [{ key: "__delete", label: <span className="flex items-center gap-2 text-red-700"><Trash2 size={14} /> Delete this workspace…</span>, onSelect: () => app.setDeleteWorkspaceOpen(true) }]
+              : []),
           ]}
         />
       </div>

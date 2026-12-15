@@ -69,6 +69,9 @@ interface AppState {
   setAboutOpen: (b: boolean) => void;
   newWorkspaceOpen: boolean;
   setNewWorkspaceOpen: (b: boolean) => void;
+  deleteWorkspace: (id: string) => Promise<void>;
+  deleteWorkspaceOpen: boolean;
+  setDeleteWorkspaceOpen: (b: boolean) => void;
   limitationsOpen: boolean;
   setLimitationsOpen: (b: boolean) => void;
   focusQuestion: () => void;
@@ -104,6 +107,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [limitationsOpen, setLimitationsOpen] = useState(false);
   const [newWorkspaceOpen, setNewWorkspaceOpen] = useState(false);
+  const [deleteWorkspaceOpen, setDeleteWorkspaceOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [focus, setFocus] = useState<Focus | null>(null);
@@ -188,6 +192,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       selectWorkspace(ws.id);
     },
     [selectWorkspace],
+  );
+
+  /** Delete a workspace on the server, then drop it here and switch to another one (or none). */
+  const deleteWorkspace = useCallback(
+    async (id: string) => {
+      await api.deleteWorkspace(id);
+      const rest = workspaces.filter((w) => w.id !== id);
+      setWorkspaces(rest);
+      if (localStorage.getItem(WS_KEY) === id) localStorage.removeItem(WS_KEY);
+      if (wsId === id) {
+        if (rest[0]) selectWorkspace(rest[0].id);
+        else setWsId(null);
+      }
+    },
+    [workspaces, wsId, selectWorkspace],
   );
 
   const runAsk = useCallback(
@@ -286,6 +305,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAboutOpen,
     newWorkspaceOpen,
     setNewWorkspaceOpen,
+    deleteWorkspace,
+    deleteWorkspaceOpen,
+    setDeleteWorkspaceOpen,
     limitationsOpen,
     setLimitationsOpen,
     focusQuestion: () => questionInput.current?.focus(),

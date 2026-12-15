@@ -12,6 +12,13 @@ from papertrail.config import get_settings
 QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
 
+def query_prefix_for(model_name: str) -> str:
+    """The English bge v1.5 models (bge-small-en, bge-base-en, ...) expect the instruction in front
+    of queries; bge-m3 and other models expect the bare query."""
+    name = model_name.lower()
+    return QUERY_INSTRUCTION if "bge-" in name and "-en" in name else ""
+
+
 class Embedder(Protocol):
     dim: int
 
@@ -26,7 +33,7 @@ class BgeEmbedder:
 
         self.model = SentenceTransformer(model_name, device="cpu")
         self.dim = self.model.get_embedding_dimension()
-        self.query_prefix = QUERY_INSTRUCTION if "bge" in model_name.lower() else ""
+        self.query_prefix = query_prefix_for(model_name)
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
         vecs = self.model.encode(texts, batch_size=16, normalize_embeddings=True, show_progress_bar=False)

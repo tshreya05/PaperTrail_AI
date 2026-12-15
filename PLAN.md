@@ -388,6 +388,14 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Cost: indexing is ~15× slower on this CPU (about 1.5 min per paper instead of ~5 s); searching stays well under a second.
 > - Before a model run, three things change with it: the refusal threshold (0.61 was calibrated on bge-small's scores) must be recalibrated; the query instruction prefix, which the code adds for any "bge" model, must be dropped for bge-m3; and chunk sizes are counted with the embedding model's tokenizer, so chunks will differ slightly from these.
 
+> **Pre-registration (15 Dec, before indexing or any model call) — does bge-m3 give more correct answers on `questions_v3`?**
+> - **Run:** `eval/configs/v1-m3.env` = v1 with only two changes: `EMBEDDING_MODEL=BAAI/bge-m3`, and `VERIFY_CLAIMS=false` to fit in about an hour. Answer correctness was labelled on the drafted answer, which claim checking does not change, so the comparison with v1's labelled run `v1-on-v3set-20261214-102316` stays like for like; claim-checking numbers are not compared. Code change before the run: no query instruction for bge-m3 (`embed.query_prefix_for`; bge-small unchanged). Separate index `eval/workdir-m3`; the v1 index is untouched.
+> - **Threshold, fixed before the run:** recalibrated for bge-m3 by the original method and question file (`calibrate_threshold.py`, `eval/calibration/attention_questions.jsonl`, lowest answerable score − 0.05). No v3 question is used to set it.
+> - **Labelling:** answers identical to v1's carry their labels (`blind_pair carry`); the rest are labelled blind, shuffled.
+> - **Criterion (all three, same as hybrid's on 12 Dec):** (a) more correct answers than v1 (15); (b) wrong answers given ≤ v1 + 1 (≤ 4); (c) unanswerable questions answered ≤ v1 (1).
+> - **Reading:** passing makes bge-m3 a *candidate* only, because v3's misses motivated this change; it becomes the default only after a short check on a fresh set (v4), pre-registered separately, and an honest note that indexing is ~15× slower. Failing keeps bge-small, reported as a result.
+> - **Prepared (15 Dec, before the run):** `eval/workdir-m3` indexed with bge-m3 — 25 papers, 1,393 chunks, 35 min. Threshold by the fixed method: **0.42** (lowest answerable 0.472 − 0.05; `eval/results/calibration-20261215-133759`). It refuses 0/20 answerable and 7/10 off-topic on the calibration file (bge-small's 0.61 refused 10/10), so bge-m3's scores separate off-topic questions less sharply and the model's own refusal carries more of the load; criterion (c) checks this.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

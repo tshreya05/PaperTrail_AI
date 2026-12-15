@@ -12,3 +12,4 @@ eval/results/*/work/
 web/node_modules/
 web/dist/
 web/test-results/
+eval/workdir-m3/

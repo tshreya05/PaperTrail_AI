@@ -443,6 +443,28 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Per the v4 pre-registration, the app switches to bge-m3 only after two pieces of app work — the threshold set per embedding model (0.42 for bge-m3, 0.61 for bge-small) and re-indexing workspaces built with another model — and the README states that indexing is ~15× slower on CPU. Until that work lands, the app's shipped default stays bge-small.
 > - **Done (15 Dec): the app now defaults to bge-m3.** The refusal threshold follows the embedding model (`MIN_RELEVANCE_BY_MODEL` in `papertrail/config.py`; a model without a calibrated value needs an explicit one). The database records which model built the index; on start, an index from another model is re-embedded from the stored chunks into a new collection, which becomes active only when every paper is done (questions wait with a progress message meanwhile). Checked on a copy of a real 4-paper library: re-indexed in about 4 minutes on CPU; afterwards an answerable question was answered with a correct citation and an off-topic one refused.
 
+> **Diagnostic (15 Dec, written before measuring) — where do bge-m3's 13 misses on `questions_v4` come from?** Same method and groups as the v3 diagnostic above, applied to run `colab-m3-on-v4set-20261215-111937` (15 correct of 28, so 13 misses: 4 wrong, 9 refused, 0 partial). No model calls: re-run its vector retrieval on the laptop with `v1-m3.env` (bge-m3, threshold 0.42) and the bge-m3 index `eval/workdir-m3`, check it reproduces the run's saved passages, and look up each evidence phrase in the top 8 and down to rank 30.
+> - **A — not retrieved** (A1 ranks 9–30, A2 not in the top 30) · **B — threshold** (all evidence in the top 8 but best cosine < 0.42) · **C — model** (all evidence in the top 8, above the threshold).
+>
+> **Reading rule:** the group with **≥ 7 of 13** sets the next pre-registered experiment — A1: per-paper retrieval for multi-paper questions or more passages; A2: chunking or retrieval changes (e.g. the untested reranker on bge-m3); B: a lower threshold; C: prompt (paper names beside passages) or a larger model. Otherwise the largest group goes first and the result is reported as mixed. Unmatchable phrases are reported separately, as before.
+> - Two descriptive counts, which do not change the groups: refusals split by cause (threshold vs the model declining), and wrong answers whose cited passages come from a paper other than the question's evidence paper(s) ("paper mix-up").
+> - Caveat stated in advance: the run embedded on a Colab GPU and this re-run uses the laptop CPU, so a few passages may come back in a different order. Questions whose top 8 differ are listed; their group is taken from the re-run. Diagnostic only: it changes no default.
+>
+> **RESULT (15 Dec) — group A1 (evidence at ranks 9–30), 7 of 13: the rule points to per-paper retrieval / more passages.** Script `eval/experiments/miss_sources.py` (now with arguments; re-running it with its defaults reproduced the v3 diagnostic exactly), output `eval/results/diagnostic-miss-sources-m3-v4-20261215`. Retrieval on the laptop CPU reproduced the GPU run's passages exactly (28/28, compared by paper and text). No phrase was unmatchable.
+>
+> | bge-m3's 13 misses on v4 | Count | Questions |
+> |---|---|---|
+> | A1 — evidence at ranks 9–30 | **7** | S05 (10) · S18 (22) · S19 (27) · M03 · M04 · M05 · M08 |
+> | A2 — evidence not in the top 30 | 4 | S08 · M02 · M07 · M10 |
+> | B — threshold | 0 | — |
+> | C — model | 2 | S07 · S17 |
+>
+> - **Multi-paper questions are all retrieval misses:** all 7 multi misses are in A. In 6 of them one paper's evidence is in the top 8 and the other paper's is not; that is the pattern per-paper retrieval is meant to fix.
+> - **Not the threshold:** all 9 refusals were the model declining (none by the 0.42 threshold), and none is in group B.
+> - **Paper mix-ups, as defined, 0:** no wrong answer cited a paper outside the question's evidence papers. The mix-ups seen in labelling (e.g. 4000 warmup steps) came from a passage of the right paper that quotes another paper's setting, which this count cannot see.
+> - Simply passing more passages helps less: questions with all evidence within the top k rise from 15 (k = 8) to 16 (12), 19 (20) and 22 (30).
+> - Next, per the rule: a pre-registered per-paper retrieval experiment for multi-paper questions, tested on Colab.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

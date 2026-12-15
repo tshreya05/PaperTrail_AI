@@ -1,0 +1,738 @@
+{
+  "diagnostic": true,
+  "note": "Where the misses of colab-m3-on-v4set-20261215-111937 come from; reading rule in PLAN.md (15 Dec).",
+  "config": "v1-m3.env",
+  "workdir": "workdir-m3",
+  "sheet": "questions_v4.csv",
+  "refusal_causes": {
+    "model": 9
+  },
+  "paper_mixups": [],
+  "run": "colab-m3-on-v4set-20261215-111937",
+  "sheet_sha256": "88ee8673272cfad3789231c3dbb3a31a0d33e3358a31312df1afceb2b4e24a59",
+  "reproduced": 28,
+  "mismatched": [],
+  "groups": {
+    "A1": [
+      "S05",
+      "S18",
+      "S19",
+      "M03",
+      "M04",
+      "M05",
+      "M08"
+    ],
+    "A2": [
+      "S08",
+      "M02",
+      "M07",
+      "M10"
+    ],
+    "B": [],
+    "C": [
+      "S07",
+      "S17"
+    ],
+    "unmatchable": []
+  },
+  "all_evidence_within_k": {
+    "8": 15,
+    "12": 16,
+    "16": 17,
+    "20": 19,
+    "30": 22
+  },
+  "rows": [
+    {
+      "id": "S01",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1706.03762"
+      ],
+      "evidence_papers": [
+        "1706.03762"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.65,
+      "phrases": [
+        {
+          "phrase": "The encoder is composed of a stack of N = 6 identical layers.",
+          "paper": "1706.03762",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1901.10430"
+      ],
+      "evidence_papers": [
+        "1901.10430"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.648,
+      "phrases": [
+        {
+          "phrase": "The kernel is a function of the current time-step.",
+          "paper": "1901.10430",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1810.04805"
+      ],
+      "evidence_papers": [
+        "1810.04805"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.625,
+      "phrases": [
+        {
+          "phrase": "BERTBASE (L=12, H=768, A=12, Total Parameters=110M)",
+          "paper": "1810.04805",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2001.04451"
+      ],
+      "evidence_papers": [
+        "2001.04451"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.699,
+      "phrases": [
+        {
+          "phrase": "Splitting activations inside feed-forward layers and processing them in chunks r",
+          "paper": "2001.04451",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "A1",
+      "cited_papers": [
+        "2004.05150"
+      ],
+      "evidence_papers": [
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.617,
+      "phrases": [
+        {
+          "phrase": "We use sliding window attention with window size of 512.",
+          "paper": "2004.05150",
+          "rank": 10,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2004.05150"
+      ],
+      "evidence_papers": [
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.62,
+      "phrases": [
+        {
+          "phrase": "To support longer documents, we add extra position embeddings to support up to p",
+          "paper": "2004.05150",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "C",
+      "cited_papers": [
+        "1904.10509"
+      ],
+      "evidence_papers": [
+        "1904.10509"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.578,
+      "phrases": [
+        {
+          "phrase": "We use the Adam optimizer with a linear warmup of 5000 iterations.",
+          "paper": "1904.10509",
+          "rank": 6,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "type": "single",
+      "outcome": "refused",
+      "group": "A2",
+      "cited_papers": [],
+      "evidence_papers": [
+        "1904.10509"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.645,
+      "phrases": [
+        {
+          "phrase": "We annealed the learning rate according to a cosine decay.",
+          "paper": "1904.10509",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1901.02860"
+      ],
+      "evidence_papers": [
+        "1901.02860"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.68,
+      "phrases": [
+        {
+          "phrase": "our 12-layer architecture achieves the same result as the 64-layer network from ",
+          "paper": "1901.02860",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2006.04768"
+      ],
+      "evidence_papers": [
+        "2006.04768"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.674,
+      "phrases": [
+        {
+          "phrase": "One can choose a different projected dimension k for different heads and layers.",
+          "paper": "2006.04768",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2111.00396"
+      ],
+      "evidence_papers": [
+        "2111.00396"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.541,
+      "phrases": [
+        {
+          "phrase": "all experiments in this section were performed on the sequential CIFAR-10 task",
+          "paper": "2111.00396",
+          "rank": 4,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2111.00396"
+      ],
+      "evidence_papers": [
+        "2111.00396"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.594,
+      "phrases": [
+        {
+          "phrase": "Models were constrained to at most 100K trainable parameters",
+          "paper": "2111.00396",
+          "rank": 8,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1804.09849"
+      ],
+      "evidence_papers": [
+        "1804.09849"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.765,
+      "phrases": [
+        {
+          "phrase": "the Transformer Base and Big models were trained using 16 GPUs",
+          "paper": "1804.09849",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1706.03762"
+      ],
+      "evidence_papers": [
+        "1706.03762"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.603,
+      "phrases": [
+        {
+          "phrase": "split tokens into a 32000 word-piece vocabulary",
+          "paper": "1706.03762",
+          "rank": 8,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1706.03762"
+      ],
+      "evidence_papers": [
+        "1706.03762"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.717,
+      "phrases": [
+        {
+          "phrase": "the WMT 2014 English-French dataset consisting of 36M sentences",
+          "paper": "1706.03762",
+          "rank": 2,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "type": "single",
+      "outcome": "refused",
+      "group": "C",
+      "cited_papers": [],
+      "evidence_papers": [
+        "2009.14794"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.631,
+      "phrases": [
+        {
+          "phrase": "without relying on any priors such as sparsity or low-rankness",
+          "paper": "2009.14794",
+          "rank": 3,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "A1",
+      "cited_papers": [
+        "2312.00752"
+      ],
+      "evidence_papers": [
+        "2312.00752"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.696,
+      "phrases": [
+        {
+          "phrase": "while scaling linearly in sequence length",
+          "paper": "2312.00752",
+          "rank": 22,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "type": "single",
+      "outcome": "refused",
+      "group": "A1",
+      "cited_papers": [],
+      "evidence_papers": [
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.578,
+      "phrases": [
+        {
+          "phrase": "We train two model sizes, a base model and a large model.",
+          "paper": "2004.05150",
+          "rank": 27,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2006.04768"
+      ],
+      "evidence_papers": [
+        "2006.04768"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.669,
+      "phrases": [
+        {
+          "phrase": "reduces the overall self-attention complexity from O(n2) to O(n) in both time an",
+          "paper": "2006.04768",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "type": "multi",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "2004.05150",
+        "2009.14794"
+      ],
+      "evidence_papers": [
+        "2009.14794",
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.629,
+      "phrases": [
+        {
+          "phrase": "using only linear (as opposed to quadratic) space and time complexity",
+          "paper": "2009.14794",
+          "rank": 2,
+          "matchable": true
+        },
+        {
+          "phrase": "our proposed attention pattern scales linearly with the input sequence",
+          "paper": "2004.05150",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "cited_papers": [],
+      "evidence_papers": [
+        "1706.03762",
+        "1810.04805"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.645,
+      "phrases": [
+        {
+          "phrase": "split tokens into a 32000 word-piece vocabulary",
+          "paper": "1706.03762",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "We use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary",
+          "paper": "1810.04805",
+          "rank": 4,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A1",
+      "cited_papers": [],
+      "evidence_papers": [
+        "1706.03762",
+        "1804.09849"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.7,
+      "phrases": [
+        {
+          "phrase": "We trained our models on one machine with 8 NVIDIA P100 GPUs",
+          "paper": "1706.03762",
+          "rank": 19,
+          "matchable": true
+        },
+        {
+          "phrase": "the Transformer Base and Big models were trained using 16 GPUs",
+          "paper": "1804.09849",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A1",
+      "cited_papers": [],
+      "evidence_papers": [
+        "2312.00752",
+        "2009.14794"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.603,
+      "phrases": [
+        {
+          "phrase": "while scaling linearly in sequence length",
+          "paper": "2312.00752",
+          "rank": 16,
+          "matchable": true
+        },
+        {
+          "phrase": "using only linear (as opposed to quadratic) space and time complexity",
+          "paper": "2009.14794",
+          "rank": 23,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "type": "multi",
+      "outcome": "wrong",
+      "group": "A1",
+      "cited_papers": [
+        "2001.04451"
+      ],
+      "evidence_papers": [
+        "2001.04451",
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.627,
+      "phrases": [
+        {
+          "phrase": "Approximate attention computation based on locality-sensitive hashing",
+          "paper": "2001.04451",
+          "rank": 6,
+          "matchable": true
+        },
+        {
+          "phrase": "we sparsify the full self-attention matrix according to an attention pattern",
+          "paper": "2004.05150",
+          "rank": 18,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "type": "multi",
+      "outcome": "correct",
+      "group": "-",
+      "cited_papers": [
+        "1901.02860",
+        "2004.05150"
+      ],
+      "evidence_papers": [
+        "1901.02860",
+        "2004.05150"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": null,
+      "top_cosine": 0.676,
+      "phrases": [
+        {
+          "phrase": "modeling very long-term dependency becomes possible because information can be p",
+          "paper": "1901.02860",
+          "rank": 8,
+          "matchable": true
+        },
+        {
+          "phrase": "to support longer documents, we add extra position embeddings to support up to p",
+          "paper": "2004.05150",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "cited_papers": [],
+      "evidence_papers": [
+        "1810.04805",
+        "1901.02860"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.613,
+      "phrases": [
+        {
+          "phrase": "summing the corresponding token, segment, and position embeddings",
+          "paper": "1810.04805",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "we show the necessity of using relative positional encodings rather than absolut",
+          "paper": "1901.02860",
+          "rank": 10,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A1",
+      "cited_papers": [],
+      "evidence_papers": [
+        "2111.00396",
+        "2312.00752"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.66,
+      "phrases": [
+        {
+          "phrase": "linear time-invariant (LTI) SSMs",
+          "paper": "2111.00396",
+          "rank": 2,
+          "matchable": true
+        },
+        {
+          "phrase": "letting the SSM parameters be functions of the input",
+          "paper": "2312.00752",
+          "rank": 14,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "cited_papers": [],
+      "evidence_papers": [
+        "2004.05150",
+        "1904.10509"
+      ],
+      "paper_mixup": false,
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.669,
+      "phrases": [
+        {
+          "phrase": "we sparsify the full self-attention matrix according to an attention pattern",
+          "paper": "2004.05150",
+          "rank": 5,
+          "matchable": true
+        },
+        {
+          "phrase": "fixed sparse attention patterns",
+          "paper": "1904.10509",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    }
+  ]
+}

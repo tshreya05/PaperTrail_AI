@@ -14,6 +14,9 @@ function StatusIndicator() {
   if (healthDown) {
     dot = "bg-contradicts";
     text = "API offline";
+  } else if (health?.index?.state === "reindexing") {
+    dot = "bg-unaddressed";
+    text = health.index.total ? `Re-indexing papers ${health.index.done}/${health.index.total}` : "Re-indexing papers";
   } else if (busy) {
     dot = "bg-unaddressed";
     text = "Busy";

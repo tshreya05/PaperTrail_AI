@@ -120,16 +120,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Health: polled so the status dot reflects reality.
   useEffect(() => {
     let live = true;
+    let t: ReturnType<typeof setTimeout>;
+    // Every 30 s; every 5 s while papers are being re-indexed, so the progress moves.
     const tick = () =>
       api
         .health()
-        .then((h) => live && (setHealth(h), setHealthDown(false)))
-        .catch(() => live && setHealthDown(true));
+        .then((h) => {
+          if (!live) return;
+          setHealth(h);
+          setHealthDown(false);
+          t = setTimeout(tick, h.index?.state === "reindexing" ? 5000 : 30000);
+        })
+        .catch(() => {
+          if (!live) return;
+          setHealthDown(true);
+          t = setTimeout(tick, 30000);
+        });
     tick();
-    const t = setInterval(tick, 30000);
     return () => {
       live = false;
-      clearInterval(t);
+      clearTimeout(t);
     };
   }, []);
 

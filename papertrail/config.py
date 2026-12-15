@@ -3,7 +3,17 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Refusal threshold (min_relevance) calibrated for each embedding model, by the same method:
+# lowest answerable score on eval/calibration/attention_questions.jsonl minus 0.05.
+# Cosine scores are not comparable across models, so a model without an entry here needs an
+# explicit PAPERTRAIL_MIN_RELEVANCE (run eval/calibrate_threshold.py to get one).
+MIN_RELEVANCE_BY_MODEL = {
+    "BAAI/bge-small-en-v1.5": 0.61,  # eval/results/calibration-20261126-120453
+    "BAAI/bge-m3": 0.42,  # eval/results/calibration-20261215-133759
+}
 
 
 class Settings(BaseSettings):
@@ -34,7 +44,9 @@ class Settings(BaseSettings):
     stance_prompt_version: int = 2  # 1 = original; 2 = yes/no/unclear mapped in code, own-findings rule, abstract included
 
     # Embeddings (fixed for every evaluation run)
-    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # bge-m3 since 15 Dec (PLAN.md, v4 result): it found the evidence more often and gave more
+    # correct answers on two fresh question sets. bge-small-en-v1.5 indexes ~15x faster on CPU.
+    embedding_model: str = "BAAI/bge-m3"
     # "cpu" (default, the app's target) or "cuda" for a GPU, e.g. evaluation runs on Colab
     # (env PAPERTRAIL_EMBEDDING_DEVICE). GPU vectors differ slightly from CPU ones: compare runs
     # made on the same device only.
@@ -51,12 +63,11 @@ class Settings(BaseSettings):
 
     # Retrieval
     top_k: int = 8
-    # Below this top retrieval score the system refuses without calling the LLM.
-    # Calibrated 26 Nov (eval/results/calibration-20261126-120453): lowest answerable 0.662
-    # minus a 0.05 margin. Refuses 10/10 off-topic, 0/20 answerable. Near-topic questions
-    # (0.575-0.746) overlap answerable ones, so the LLM's own check handles those.
-    # Recalibrate on the full eval set in Week 3; one paper is a thin basis.
-    min_relevance: float = 0.61
+    # Below this top retrieval score the system refuses without calling the LLM. Left unset, it
+    # is taken from MIN_RELEVANCE_BY_MODEL for the embedding model (0.61 for bge-small, 0.42 for
+    # bge-m3); PAPERTRAIL_MIN_RELEVANCE overrides it. Near-topic questions overlap answerable
+    # ones in score, so the LLM's own check handles those.
+    min_relevance: float | None = None
     # "vector" (official run, 27 Nov) or "hybrid" (BM25 + vector, RRF, per-paper cap). The
     # hybrid parameters were fixed in advance (PLAN.md, Day 20 pre-registration).
     retrieval_mode: str = "vector"
@@ -79,6 +90,17 @@ class Settings(BaseSettings):
     # (v2 configuration, PLAN.md pre-registration of 10 Dec). Empty = off. Used with hybrid
     # retrieval and multi-paper fusion only.
     reranker_model: str = ""
+
+    @model_validator(mode="after")
+    def _threshold_for_model(self) -> "Settings":
+        if self.min_relevance is None:
+            if self.embedding_model not in MIN_RELEVANCE_BY_MODEL:
+                raise ValueError(
+                    f"No calibrated refusal threshold for embedding model {self.embedding_model!r}. "
+                    "Set PAPERTRAIL_MIN_RELEVANCE (eval/calibrate_threshold.py gives one)."
+                )
+            self.min_relevance = MIN_RELEVANCE_BY_MODEL[self.embedding_model]
+        return self
 
     def snapshot(self) -> dict:
         """JSON-safe copy of the settings, stored with each run."""

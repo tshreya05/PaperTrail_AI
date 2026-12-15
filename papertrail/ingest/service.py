@@ -71,6 +71,9 @@ def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data:
     files_dir.mkdir(parents=True, exist_ok=True)
     (files_dir / f"{sha}.pdf").write_bytes(data)
 
+    # A first paper in an empty index records which model builds it (papertrail.retrieval.reindex);
+    # an older index without a record is left for the API's start-up check to re-index.
+    first_in_index = conn.execute("SELECT 1 FROM chunks LIMIT 1").fetchone() is None
     document = db.insert_document(
         conn,
         workspace_id=workspace_id,
@@ -86,4 +89,6 @@ def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data:
     # If embedding fails, the exception aborts the SQLite transaction too, so the
     # database never holds a document that cannot be retrieved.
     index_chunks(workspace_id, db.get_chunks(conn, document["id"]))
+    if first_in_index and db.get_meta(conn, "embedding_model") is None:
+        db.set_meta(conn, "embedding_model", s.embedding_model)
     return IngestResult(document, duplicate=False)

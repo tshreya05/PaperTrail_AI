@@ -31,7 +31,7 @@ class Chunk:
 
 @lru_cache
 def tokenizer_counter(model_name: str) -> TokenCounter:
-    """Count tokens with the embedding model's own tokenizer (bge-small truncates at 512)."""
+    """Count tokens with the embedding model's own tokenizer (bge-small truncates at 512 tokens, bge-m3 at 8,192)."""
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(model_name)

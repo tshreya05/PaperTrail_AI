@@ -1,9 +1,13 @@
 """Vector store on Qdrant. Each point is one chunk; its payload carries the IDs needed
 to filter by workspace or by document (per-paper retrieval for the evidence map)."""
 
+import json
+import shutil
+import sqlite3
 import uuid
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 from qdrant_client import QdrantClient, models
 
@@ -25,14 +29,31 @@ class Hit:
     score: float
 
 
+def _remove_unlisted_collections(folder: Path) -> None:
+    """Delete collection folders that embedded Qdrant no longer lists. A dropped collection's
+    folder can survive on Windows (it was open at the time); this runs before the folder is
+    opened again, so nothing holds it. Skipped if Qdrant's own list cannot be read."""
+    try:
+        listed = set(json.loads((folder / "meta.json").read_text(encoding="utf-8"))["collections"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    for sub in (folder / "collection").glob("*"):
+        if sub.is_dir() and sub.name not in listed:
+            shutil.rmtree(sub, ignore_errors=True)
+
+
+def _open_client(location: str) -> QdrantClient:
+    if location.startswith(("http://", "https://")):
+        return QdrantClient(url=location)
+    if location == ":memory:":
+        return QdrantClient(location=":memory:")
+    _remove_unlisted_collections(Path(location))
+    return QdrantClient(path=location)  # embedded, persisted to a folder
+
+
 class VectorStore:
-    def __init__(self, location: str, collection: str, dim: int):
-        if location.startswith(("http://", "https://")):
-            self.client = QdrantClient(url=location)
-        elif location == ":memory:":
-            self.client = QdrantClient(location=":memory:")
-        else:
-            self.client = QdrantClient(path=location)  # embedded, persisted to a folder
+    def __init__(self, client: QdrantClient, collection: str, dim: int):
+        self.client = client
         self.collection = collection
         if not self.client.collection_exists(collection):
             self.client.create_collection(
@@ -94,26 +115,59 @@ class VectorStore:
         return self.client.count(self.collection, count_filter=flt, exact=True).count
 
 
+# One client per location: embedded Qdrant locks its folder to a single client, so every
+# collection in it (the active one, and a new one while re-indexing) shares that client.
+_clients: dict[str, QdrantClient] = {}
+
+
+def _client(location: str) -> QdrantClient:
+    if location not in _clients:
+        _clients[location] = _open_client(location)
+    return _clients[location]
+
+
 def close_store() -> None:
-    """Close the embedded Qdrant client cleanly (releases the folder lock)."""
-    if _store.cache_info().currsize:
-        for store in list(_open_stores):
-            store.client.close()
-        _open_stores.clear()
-        _store.cache_clear()
-
-
-_open_stores: list[VectorStore] = []
+    """Close the Qdrant clients cleanly (releases the embedded folder lock)."""
+    for client in _clients.values():
+        client.close()
+    _clients.clear()
+    _store.cache_clear()
 
 
 @lru_cache
 def _store(location: str, collection: str, dim: int) -> VectorStore:
-    store = VectorStore(location, collection, dim)
-    _open_stores.append(store)
-    return store
+    return VectorStore(_client(location), collection, dim)
+
+
+ACTIVE_COLLECTION_KEY = "qdrant_collection"
+
+
+def active_collection() -> str:
+    """The collection searched and written to. Re-indexing builds a new collection and records
+    it here (papertrail.retrieval.reindex); before any re-index it is the configured name."""
+    from papertrail import db
+
+    try:
+        with db.session() as conn:
+            name = db.get_meta(conn, ACTIVE_COLLECTION_KEY)
+    except sqlite3.OperationalError:  # database from before the meta table existed
+        name = None
+    return name or get_settings().qdrant_collection
 
 
 def get_store(dim: int) -> VectorStore:
-    """One store per process: embedded Qdrant locks its folder to a single client."""
-    s = get_settings()
-    return _store(s.qdrant_location, s.qdrant_collection, dim)
+    return _store(get_settings().qdrant_location, active_collection(), dim)
+
+
+def open_store(collection: str, dim: int) -> VectorStore:
+    """A store on a named collection (created if missing), in the configured location."""
+    return _store(get_settings().qdrant_location, collection, dim)
+
+
+def drop_collection(collection: str) -> None:
+    """Delete a collection. Embedded Qdrant on Windows may leave its folder on disk while the
+    folder is open; it is no longer listed, so it is unused. A new name is used for every
+    rebuild for this reason: re-creating a deleted name would pick up the old vector size."""
+    client = _client(get_settings().qdrant_location)
+    if client.collection_exists(collection):
+        client.delete_collection(collection)

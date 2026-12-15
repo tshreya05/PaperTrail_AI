@@ -24,7 +24,7 @@ General chatbots answer questions about papers fluently, but you can't tell whic
 flowchart LR
     PDF[PDF upload] --> Parse[Parse pages<br/>column-aware, headings]
     Parse --> Chunk[Chunks ≤400 tokens<br/>never cross a page or section]
-    Chunk --> Store[(SQLite + embedded Qdrant<br/>bge-small embeddings)]
+    Chunk --> Store[(SQLite + embedded Qdrant<br/>bge-m3 embeddings)]
     Q[Question] --> Retrieve[Retrieve top passages<br/>vector search]
     Store --> Retrieve
     Retrieve -->|best match too weak| Refuse[Refuse]
@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 1. **Ingest:** PDFs are parsed page by page (two-column aware) and split into chunks that never cross a page or section boundary.
-2. **Index:** chunks are embedded with `bge-small` and stored in an embedded Qdrant vector store, with metadata in SQLite.
+2. **Index:** chunks are embedded with `bge-m3` and stored in an embedded Qdrant vector store, with metadata in SQLite. If the embedding model is changed, stored papers are re-indexed automatically on the next start.
 3. **Retrieve:** the question is matched against the chunks; if even the best match is weak, the question is refused.
 4. **Answer:** the model writes each sentence by first copying a short exact quote from a passage, then citing it. Code checks the quote exists and repairs wrong citations.
 5. **Verify:** each claim is checked against its cited passage and flagged if unsupported.
@@ -50,7 +50,7 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | Language model | Qwen2.5-7B-Instruct via [Ollama](https://ollama.com) (local, CPU) |
-| Embeddings | BAAI/bge-small-en-v1.5 (sentence-transformers) |
+| Embeddings | BAAI/bge-m3 (sentence-transformers); BAAI/bge-small-en-v1.5 as a faster option |
 | Search | Qdrant (embedded) for vector search; optional BM25 keyword search |
 | Storage | SQLite |
 | Backend | Python 3.11+, FastAPI, Pydantic |
@@ -80,6 +80,8 @@ python -m venv .venv
 
 The start script checks that Ollama is running, builds the web UI the first time, starts the server and opens **http://localhost:8000**. Create a workspace, upload text-based PDFs and ask a question.
 
+The first start downloads the embedding model (bge-m3, about 2.2 GB). On a CPU, indexing takes roughly a minute per paper; asking a question takes a few minutes. For faster indexing set `PAPERTRAIL_EMBEDDING_MODEL=BAAI/bge-small-en-v1.5` (about 5 seconds per paper; it found the right passages less often in our evaluation).
+
 Settings go in a `.env` file as `PAPERTRAIL_<NAME>=value`; the full list with defaults is in [`papertrail/config.py`](papertrail/config.py).
 
 ## Project layout
@@ -94,4 +96,4 @@ tests/        pytest suite
 
 ## Acknowledgements
 
-Models: [Qwen2.5-7B-Instruct](https://ollama.com/library/qwen2.5) and [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5). The evaluation papers are public arXiv preprints by their authors; their PDFs are not redistributed here.
+Models: [Qwen2.5-7B-Instruct](https://ollama.com/library/qwen2.5), [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) and [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5). The evaluation papers are public arXiv preprints by their authors; their PDFs are not redistributed here.

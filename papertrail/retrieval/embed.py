@@ -1,7 +1,10 @@
-"""Embeddings with one fixed local model (bge-small-en-v1.5, 384 dimensions).
+"""Embeddings with one local model, set by `embedding_model` (default bge-m3, 1,024 dimensions;
+bge-small-en-v1.5, 384 dimensions, is the faster option). Changing it re-indexes stored papers
+(papertrail.retrieval.reindex) and picks that model's refusal threshold (config).
 
-bge models expect a short instruction in front of search queries, but not in front of
-the passages being searched. Vectors are L2-normalised, so cosine = dot product.
+The English bge v1.5 models expect a short instruction in front of search queries, but not in
+front of the passages being searched; bge-m3 expects none. Vectors are L2-normalised, so
+cosine = dot product.
 """
 
 from functools import lru_cache

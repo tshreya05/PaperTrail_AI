@@ -36,7 +36,8 @@ function Dashboard() {
 }
 
 function Shell() {
-  const { page, healthDown } = useApp();
+  const { page, healthDown, health } = useApp();
+  const index = health?.index;
   return (
     <div className="flex min-h-screen bg-glow">
       <Sidebar />
@@ -44,6 +45,17 @@ function Shell() {
         {healthDown && (
           <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">
             Cannot reach the PaperTrail API. Start it with scripts\start.ps1.
+          </div>
+        )}
+        {!healthDown && index?.state === "reindexing" && (
+          <div role="status" className="mb-4 rounded-lg bg-unaddressed-bg px-4 py-2 text-sm text-ink">
+            The search model changed, so your papers are being re-indexed ({index.total ? `${index.done}/${index.total} done` : "starting"}). Asking
+            questions and changing papers will work again when it finishes. This happens once.
+          </div>
+        )}
+        {!healthDown && index?.state === "error" && (
+          <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">
+            Re-indexing for the new search model failed: {index.error}. Restart the API to try again.
           </div>
         )}
         <TopBar />

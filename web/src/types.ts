@@ -18,6 +18,8 @@ export interface Health {
   status: string;
   llm_model: string;
   embedding_model: string;
+  /** Vector index state: "reindexing" after the search model changed (papers are re-embedded once). */
+  index?: { state: "ready" | "reindexing" | "error"; done: number; total: number; error: string | null };
 }
 
 export interface Citation {

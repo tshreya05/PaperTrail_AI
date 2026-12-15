@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pymupdf
-from fastapi import FastAPI, HTTPException, Query, Response, UploadFile, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,17 +20,29 @@ from papertrail.evidence.stance import build_evidence_map
 from papertrail.config import get_settings
 from papertrail.ingest.service import IngestError, ingest_pdf
 from papertrail.retrieval.search import remove_document, retrieve, retrieve_per_document
+from papertrail.retrieval import reindex
 from papertrail.retrieval.store import close_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_db()
+    reindex.start_if_needed()  # re-embeds stored papers in the background if the model changed
     yield
     close_store()
 
 
 app = FastAPI(title="PaperTrail AI", version="0.1.0", lifespan=lifespan)
+
+
+def index_ready() -> None:
+    """Endpoints that read or change the vector index wait while it is being rebuilt."""
+    msg = reindex.busy_message()
+    if msg:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, msg)
+
+
+READY = [Depends(index_ready)]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -90,7 +102,9 @@ def _require_document(conn, document_id: str) -> dict:
 @app.get("/health")
 def health() -> dict:
     s = get_settings()
-    return {"status": "ok", "llm_model": s.llm_model, "embedding_model": s.embedding_model}
+    st = reindex.status()
+    return {"status": "ok", "llm_model": s.llm_model, "embedding_model": s.embedding_model,
+            "index": {"state": st["state"], "done": st["done"], "total": st["total"], "error": st["error"]}}
 
 
 # --- Workspaces -------------------------------------------------------------
@@ -143,7 +157,7 @@ def _read_upload(file: UploadFile) -> bytes:
     return b"".join(chunks)  # empty files go on to ingest_pdf, which explains "The file is empty."
 
 
-@app.post("/workspaces/{workspace_id}/documents", status_code=201)
+@app.post("/workspaces/{workspace_id}/documents", status_code=201, dependencies=READY)
 def upload_document(workspace_id: str, file: UploadFile, response: Response) -> dict:
     """Upload a PDF. Returns 201 for a new document, 200 if the same file is already in the workspace.
     413 if larger than settings.max_upload_mb, 415 if the bytes are not a PDF (checked from the
@@ -194,7 +208,7 @@ def _cleanup_deleted_documents(docs: list[dict]) -> None:
         (files / f"{sha}.pdf").unlink(missing_ok=True)
 
 
-@app.delete("/documents/{document_id}", status_code=204)
+@app.delete("/documents/{document_id}", status_code=204, dependencies=READY)
 def delete_document(document_id: str) -> None:
     with db.session() as conn:
         doc = db.get_document(conn, document_id)
@@ -203,7 +217,7 @@ def delete_document(document_id: str) -> None:
     _cleanup_deleted_documents([doc])
 
 
-@app.delete("/workspaces/{workspace_id}", status_code=204)
+@app.delete("/workspaces/{workspace_id}", status_code=204, dependencies=READY)
 def delete_workspace(workspace_id: str) -> None:
     """Delete a workspace: its documents, chunks and saved runs (one SQLite transaction), then
     their vectors and any stored PDF no other document uses. 404 if it does not exist."""
@@ -217,7 +231,7 @@ def delete_workspace(workspace_id: str) -> None:
 # --- Retrieval --------------------------------------------------------------
 
 
-@app.post("/workspaces/{workspace_id}/search")
+@app.post("/workspaces/{workspace_id}/search", dependencies=READY)
 def search(workspace_id: str, body: SearchIn) -> list[dict]:
     """Top-k chunks for a question, best first. For checking retrieval; /ask builds on it."""
     with db.session() as conn:
@@ -225,7 +239,7 @@ def search(workspace_id: str, body: SearchIn) -> list[dict]:
         return retrieve(conn, body.question, workspace_id, body.k or get_settings().top_k, body.document_id)
 
 
-@app.post("/workspaces/{workspace_id}/search-per-paper")
+@app.post("/workspaces/{workspace_id}/search-per-paper", dependencies=READY)
 def search_per_paper(workspace_id: str, body: PerPaperSearchIn) -> list[dict]:
     """Top-k chunks from each paper separately (input to the evidence map)."""
     with db.session() as conn:
@@ -236,7 +250,7 @@ def search_per_paper(workspace_id: str, body: PerPaperSearchIn) -> list[dict]:
 # --- Answering --------------------------------------------------------------
 
 
-@app.post("/workspaces/{workspace_id}/ask")
+@app.post("/workspaces/{workspace_id}/ask", dependencies=READY)
 def ask(workspace_id: str, body: AskIn) -> dict:
     """Answer from the workspace's papers with page-level citations, or refuse.
 
@@ -260,7 +274,7 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
-@app.post("/workspaces/{workspace_id}/ask-stream")
+@app.post("/workspaces/{workspace_id}/ask-stream", dependencies=READY)
 def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
     """Same as /ask, as Server-Sent Events: a "stage" event as each step starts
     ({"stage": "searching" | "writing" | "checking" | "done" | "refused"}), then one
@@ -304,7 +318,7 @@ def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
 # --- Evidence map -----------------------------------------------------------
 
 
-@app.post("/workspaces/{workspace_id}/evidence-map")
+@app.post("/workspaces/{workspace_id}/evidence-map", dependencies=READY)
 def evidence_map(workspace_id: str, body: EvidenceMapIn) -> dict:
     """For one question, each paper's stance (supporting / contradicting / not addressing)
     with its deciding passage and a reason. One local LLM call per relevant paper, so it

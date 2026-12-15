@@ -36,8 +36,8 @@ DRIVE_DIR = "/content/drive/MyDrive/papertrail-colab-results"
 if not os.path.exists("/content/PaperTrail_AI"):
     !git clone -q {REPO} /content/PaperTrail_AI
 %cd /content/PaperTrail_AI
-if COMMIT:
-    !git checkout -q {COMMIT}
+!git fetch -q origin
+!git checkout -q {COMMIT or "origin/main"}
 !git log --oneline -1
 !pip install -q -e .
 """),

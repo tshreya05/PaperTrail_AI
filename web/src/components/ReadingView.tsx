@@ -81,6 +81,19 @@ function targetsFor(turn: Turn | undefined): (Target | null)[] {
   }
   const answer = turn?.answer;
   if (!answer) return [];
+  if (answer.refused) {
+    // A refusal has no citations; its closest passages can be opened instead.
+    return (answer.closest_passages ?? []).map((p, i) => ({
+      key: p.chunk_id,
+      documentId: p.document_id,
+      title: p.document_title,
+      label: `Closest ${i + 1}`,
+      page: p.page,
+      section: p.section || null,
+      text: p.text,
+      quotes: [],
+    }));
+  }
   const papers = paperNumbers(answer.citations);
   return answer.citations.map((c) => ({
     key: c.chunk_id,
@@ -500,7 +513,7 @@ function MapBlock({ turnId, map }: { turnId: number; map: EvidenceMap }) {
 function AnswerBlock({ turnId, answer }: { turnId: number; answer: AskResponse }) {
   const { focus, setFocus } = useApp();
   const papers = useMemo(() => paperNumbers(answer.citations), [answer]);
-  if (answer.refused) return <RefusalCard answer={answer} />;
+  if (answer.refused) return <RefusalCard answer={answer} onOpenPassage={(i) => setFocus({ turnId, cite: i })} />;
   const active = focus?.turnId === turnId ? answer.citations[focus.cite] : undefined;
   return (
     <div>

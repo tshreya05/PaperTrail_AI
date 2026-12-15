@@ -134,6 +134,8 @@ class Answer:
     run_id: str | None = None
     claims: list[dict] = field(default_factory=list)  # claim fields + label, reason, source
     verification: dict | None = None  # label counts; None when verification was off
+    # Refused answers only: the best retrieved passages, so the user can check for themselves.
+    closest_passages: list[dict] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -169,8 +171,11 @@ class Answer:
         return self.verified_text if policy == "remove" else self.flagged_text
 
     def to_dict(self, policy: str = "flag") -> dict:
+        d = asdict(self)
+        if not self.refused:
+            del d["closest_passages"]  # answered responses keep exactly their previous fields
         return {
-            **asdict(self),
+            **d,
             "answer": self.text,
             "answer_flagged": self.flagged_text,
             "answer_verified": self.verified_text,
@@ -181,6 +186,20 @@ class Answer:
 
 def _cite(text: str, nums: list[int]) -> str:
     return text + ("" if not nums else " " + "".join(f"[{n}]" for n in nums))
+
+
+CLOSEST_PASSAGES = 3
+
+
+def closest_passages(chunks: list[dict], n: int = CLOSEST_PASSAGES) -> list[dict]:
+    """The n best of the already-retrieved chunks, highest score first (hybrid retrieval is
+    not ordered by cosine score, so sort). No new search or model call."""
+    best = sorted(chunks, key=lambda c: c["score"], reverse=True)[:n]
+    return [
+        {"chunk_id": c["id"], "document_id": c["document_id"], "document_title": c["document_title"],
+         "page": c["page"], "section": c.get("section") or "", "text": c["text"], "score": c["score"]}
+        for c in best
+    ]
 
 
 def format_sources(chunks: list[dict]) -> str:
@@ -269,6 +288,8 @@ def ask(
         if verify and not answer.refused:
             verify_answer(answer)
 
+    if answer.refused:
+        answer.closest_passages = closest_passages(chunks)
     answer.retrieved = [{"chunk_id": c["id"], "page": c["page"], "score": c["score"]} for c in chunks]
     answer.top_score = top
     answer.latency_ms = int((time.perf_counter() - started) * 1000)

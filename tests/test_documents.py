@@ -50,7 +50,7 @@ def test_rejects_non_pdf_and_scanned_pdf(api, tmp_path):
     txt = tmp_path / "notes.txt"
     txt.write_text("not a pdf")
     r = upload(api, ws, txt)
-    assert r.status_code == 422 and "not a PDF" in r.json()["detail"]
+    assert r.status_code == 415 and r.json()["detail"] == "Only PDF files are supported."
 
     r = upload(api, ws, make_blank_pdf(tmp_path / "scan.pdf"))
     assert r.status_code == 422 and "No text" in r.json()["detail"]

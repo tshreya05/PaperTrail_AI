@@ -49,6 +49,9 @@ class Verdict:
     label: str
     reason: str
     source: str  # "llm", "rule:no_citation", "rule:number_missing", "rule:no_verdict"
+    # The model's own verdict, kept when a rule overrides it; None when the model gave none.
+    model_label: str | None = None
+    model_reason: str | None = None
 
 
 def verify_schema(claim_ids: list[str]) -> dict:
@@ -99,7 +102,7 @@ def verify_claims(claims: list[Claim], passages_by_chunk: dict[str, str]) -> lis
         out = llm.complete_json(SYSTEM, user, VerifyOut, schema=verify_schema([c.id for c in to_check]))
         for v in out.verdicts:
             if v.claim_id in {c.id for c in to_check} and v.claim_id not in verdicts and v.label in LABELS:
-                verdicts[v.claim_id] = Verdict(v.claim_id, v.label, v.reason.strip(), "llm")
+                verdicts[v.claim_id] = Verdict(v.claim_id, v.label, v.reason.strip(), "llm", v.label, v.reason.strip())
 
     for c in to_check:
         v = verdicts.get(c.id)
@@ -112,6 +115,7 @@ def verify_claims(claims: list[Claim], passages_by_chunk: dict[str, str]) -> lis
                     c.id, "unsupported",
                     f"Number(s) {', '.join(sorted(missing))} do not appear in the cited passage(s).",
                     "rule:number_missing",
+                    v.model_label, v.model_reason,  # the model said "supported"
                 )
     return [verdicts[c.id] for c in claims]
 

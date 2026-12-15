@@ -19,12 +19,12 @@ results for download. Both runs must come from the same device: never compare a 
 - Progress is copied to Google Drive every minute, so a disconnect loses at most a minute: re-run all cells and the runs resume.
 """),
     ("md", "## 1. Settings"),
-    ("code", """SHEET = "eval/questions_v4.csv"     # frozen sheet; its .lock must be committed
+    ("code", """SHEET = "eval/questions_v5.csv"     # frozen sheet; its .lock must be committed
 REPO = "https://github.com/tshreya05/PaperTrail_AI.git"
 COMMIT = ""                          # optional: a commit to check out ("" = latest main)
 RUNS = [                             # (name, settings file) — run in this order
-    ("colab-v1-on-v4set", "eval/configs/v1.env"),
-    ("colab-m3-on-v4set", "eval/configs/v1-m3.env"),
+    ("colab-m3-on-v5set", "eval/configs/v1-m3.env"),
+    ("colab-m3fusion-on-v5set", "eval/configs/v1-m3-fusion.env"),
 ]
 USE_DRIVE = True                     # keep progress on Google Drive (recommended)
 DRIVE_DIR = "/content/drive/MyDrive/papertrail-colab-results"

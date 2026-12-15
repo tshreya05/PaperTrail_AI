@@ -1,0 +1,2350 @@
+{
+  "diagnostic": true,
+  "note": "Step 1 of the per-paper search experiment with bge-m3; rule in PLAN.md (15 Dec).",
+  "sheets": {
+    "questions_v3.csv": "e77018406528ef650f99fc7673bbf417198d3cfa4d480e8a201b8952ea1131b7",
+    "questions_v4.csv": "88ee8673272cfad3789231c3dbb3a31a0d33e3358a31312df1afceb2b4e24a59"
+  },
+  "config": "v1-m3.env",
+  "workdir": "workdir-m3",
+  "summary": {
+    "A": {
+      "multi": {
+        "questions": 18,
+        "all_evidence": 0,
+        "phrases": 14,
+        "of": 36
+      },
+      "single": {
+        "questions": 38,
+        "all_evidence": 28,
+        "phrases": 28,
+        "of": 38
+      }
+    },
+    "N": {
+      "multi": {
+        "questions": 18,
+        "all_evidence": 2,
+        "phrases": 17,
+        "of": 36
+      },
+      "single": {
+        "questions": 38,
+        "all_evidence": 28,
+        "phrases": 28,
+        "of": 38
+      }
+    },
+    "F": {
+      "multi": {
+        "questions": 18,
+        "all_evidence": 5,
+        "phrases": 18,
+        "of": 36
+      },
+      "single": {
+        "questions": 38,
+        "all_evidence": 28,
+        "phrases": 28,
+        "of": 38
+      }
+    },
+    "A-12": {
+      "multi": {
+        "questions": 18,
+        "all_evidence": 0,
+        "phrases": 15,
+        "of": 36
+      },
+      "single": {
+        "questions": 38,
+        "all_evidence": 28,
+        "phrases": 28,
+        "of": 38
+      }
+    }
+  },
+  "detector": {
+    "multi": {
+      "fires": 16,
+      "exact": 14,
+      "n": 18
+    },
+    "single": {
+      "fires": 3,
+      "exact": 0,
+      "n": 38
+    }
+  },
+  "selected": "F",
+  "multi_gain": 5,
+  "single_phrases_lost": 0,
+  "goes_to_step_2": true,
+  "rows": {
+    "v3:T01": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        }
+      }
+    },
+    "v3:T02": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.643
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.643
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.643
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.643
+        }
+      }
+    },
+    "v3:T03": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        }
+      }
+    },
+    "v3:T04": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        }
+      }
+    },
+    "v3:T05": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.605
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.605
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.605
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.605
+        }
+      }
+    },
+    "v3:T06": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.66
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.66
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.66
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.66
+        }
+      }
+    },
+    "v3:T07": {
+      "type": "single",
+      "expected_papers": [
+        "1508.04025"
+      ],
+      "named": [
+        "1508.04025"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.564
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.564
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.564
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.564
+        }
+      }
+    },
+    "v3:T08": {
+      "type": "single",
+      "expected_papers": [
+        "1508.04025"
+      ],
+      "named": [
+        "1508.04025"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.526
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.526
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.526
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.526
+        }
+      }
+    },
+    "v3:T09": {
+      "type": "single",
+      "expected_papers": [
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.595
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.595
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.595
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.595
+        }
+      }
+    },
+    "v3:T10": {
+      "type": "single",
+      "expected_papers": [
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.579
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.579
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.579
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.579
+        }
+      }
+    },
+    "v3:T11": {
+      "type": "single",
+      "expected_papers": [
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.7
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.7
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.7
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.7
+        }
+      }
+    },
+    "v3:T12": {
+      "type": "single",
+      "expected_papers": [
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.59
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.59
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.59
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.59
+        }
+      }
+    },
+    "v3:T13": {
+      "type": "single",
+      "expected_papers": [
+        "1906.04341"
+      ],
+      "named": [
+        "1810.04805",
+        "1906.04341"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.662
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.662
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.662
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.662
+        }
+      }
+    },
+    "v3:T14": {
+      "type": "single",
+      "expected_papers": [
+        "1901.02860"
+      ],
+      "named": [
+        "1901.02860"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.683
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.683
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.683
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.683
+        }
+      }
+    },
+    "v3:T16": {
+      "type": "single",
+      "expected_papers": [
+        "2001.04451"
+      ],
+      "named": [
+        "2001.04451"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.649
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.649
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.649
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.649
+        }
+      }
+    },
+    "v3:T17": {
+      "type": "single",
+      "expected_papers": [
+        "2111.00396"
+      ],
+      "named": [
+        "2111.00396"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.565
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.565
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.565
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.565
+        }
+      }
+    },
+    "v3:T18": {
+      "type": "single",
+      "expected_papers": [
+        "2312.00752"
+      ],
+      "named": [
+        "2312.00752"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        }
+      }
+    },
+    "v3:T19": {
+      "type": "single",
+      "expected_papers": [
+        "1905.09418"
+      ],
+      "named": [
+        "1905.09418"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.652
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.652
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.652
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.652
+        }
+      }
+    },
+    "v3:T20": {
+      "type": "single",
+      "expected_papers": [
+        "1904.10509"
+      ],
+      "named": [
+        "1904.10509"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.69
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.69
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.69
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.69
+        }
+      }
+    },
+    "v3:T21": {
+      "type": "multi",
+      "expected_papers": [
+        "1508.04025",
+        "1706.03762"
+      ],
+      "named": [
+        "1508.04025",
+        "1706.03762"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.528
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.506
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.506
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.528
+        }
+      }
+    },
+    "v3:T22": {
+      "type": "multi",
+      "expected_papers": [
+        "1508.04025",
+        "1706.03762"
+      ],
+      "named": [
+        "1508.04025",
+        "1706.03762"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.577
+        },
+        "N": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 8,
+          "top": 0.542
+        },
+        "F": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 12,
+          "top": 0.542
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.577
+        }
+      }
+    },
+    "v3:T23": {
+      "type": "multi",
+      "expected_papers": [
+        "1810.04805",
+        "1901.02860"
+      ],
+      "named": [
+        "1810.04805",
+        "1901.02860"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.584
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.582
+        },
+        "F": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 12,
+          "top": 0.576
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.584
+        }
+      }
+    },
+    "v3:T25": {
+      "type": "multi",
+      "expected_papers": [
+        "2111.00396",
+        "2312.00752"
+      ],
+      "named": [
+        "2111.00396",
+        "2312.00752"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.629
+        },
+        "A-12": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.629
+        }
+      }
+    },
+    "v3:T26": {
+      "type": "multi",
+      "expected_papers": [
+        "1706.03762",
+        "1810.04805"
+      ],
+      "named": [
+        "1706.03762",
+        "1810.04805",
+        "2002.04745"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.519
+        },
+        "N": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 8,
+          "top": 0.519
+        },
+        "F": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 12,
+          "top": 0.519
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.519
+        }
+      }
+    },
+    "v3:T27": {
+      "type": "multi",
+      "expected_papers": [
+        "1409.0473",
+        "1508.04025"
+      ],
+      "named": [
+        "1508.04025"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.549
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.549
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.549
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.549
+        }
+      }
+    },
+    "v3:T28": {
+      "type": "multi",
+      "expected_papers": [
+        "2001.04451",
+        "2009.14794"
+      ],
+      "named": [
+        "2001.04451",
+        "2009.14794"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.606
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.606
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.606
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.606
+        }
+      }
+    },
+    "v3:T29": {
+      "type": "multi",
+      "expected_papers": [
+        "2004.05150",
+        "2006.04768"
+      ],
+      "named": [
+        "2004.05150",
+        "2006.04768"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "F": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.629
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.629
+        }
+      }
+    },
+    "v3:T30": {
+      "type": "multi",
+      "expected_papers": [
+        "1905.09418",
+        "1906.04341"
+      ],
+      "named": [
+        "1905.09418",
+        "1906.04341"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.57
+        },
+        "N": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.57
+        },
+        "F": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.57
+        },
+        "A-12": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.57
+        }
+      }
+    },
+    "v4:S01": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.65
+        }
+      }
+    },
+    "v4:S02": {
+      "type": "single",
+      "expected_papers": [
+        "1901.10430"
+      ],
+      "named": [
+        "1705.03122"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.648
+        }
+      }
+    },
+    "v4:S03": {
+      "type": "single",
+      "expected_papers": [
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.625
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.625
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.625
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.625
+        }
+      }
+    },
+    "v4:S04": {
+      "type": "single",
+      "expected_papers": [
+        "2001.04451"
+      ],
+      "named": [
+        "2001.04451"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.699
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.699
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.699
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.699
+        }
+      }
+    },
+    "v4:S05": {
+      "type": "single",
+      "expected_papers": [
+        "2004.05150"
+      ],
+      "named": [
+        "2004.05150"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.617
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.617
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.617
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.617
+        }
+      }
+    },
+    "v4:S06": {
+      "type": "single",
+      "expected_papers": [
+        "2004.05150"
+      ],
+      "named": [
+        "2004.05150"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.62
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.62
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.62
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.62
+        }
+      }
+    },
+    "v4:S07": {
+      "type": "single",
+      "expected_papers": [
+        "1904.10509"
+      ],
+      "named": [
+        "1904.10509",
+        "2002.04745"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.578
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.578
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.578
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.578
+        }
+      }
+    },
+    "v4:S08": {
+      "type": "single",
+      "expected_papers": [
+        "1904.10509"
+      ],
+      "named": [
+        "1904.10509"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        }
+      }
+    },
+    "v4:S09": {
+      "type": "single",
+      "expected_papers": [
+        "1901.02860"
+      ],
+      "named": [
+        "1901.02860",
+        "2312.00752"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.68
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.68
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.68
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 12,
+          "top": 0.68
+        }
+      }
+    },
+    "v4:S10": {
+      "type": "single",
+      "expected_papers": [
+        "2006.04768"
+      ],
+      "named": [
+        "2006.04768"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.674
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.674
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.674
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.674
+        }
+      }
+    },
+    "v4:S11": {
+      "type": "single",
+      "expected_papers": [
+        "2111.00396"
+      ],
+      "named": [
+        "2111.00396"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.541
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.541
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.541
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.541
+        }
+      }
+    },
+    "v4:S12": {
+      "type": "single",
+      "expected_papers": [
+        "2111.00396"
+      ],
+      "named": [
+        "2111.00396"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.594
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.594
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.594
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.594
+        }
+      }
+    },
+    "v4:S14": {
+      "type": "single",
+      "expected_papers": [
+        "1804.09849"
+      ],
+      "named": [
+        "1804.09849"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.765
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.765
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.765
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.765
+        }
+      }
+    },
+    "v4:S15": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [
+        "1705.03122"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.603
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.603
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.603
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.603
+        }
+      }
+    },
+    "v4:S16": {
+      "type": "single",
+      "expected_papers": [
+        "1706.03762"
+      ],
+      "named": [
+        "1705.03122"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.717
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.717
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.717
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.717
+        }
+      }
+    },
+    "v4:S17": {
+      "type": "single",
+      "expected_papers": [
+        "2009.14794"
+      ],
+      "named": [
+        "2009.14794"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.631
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.631
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.631
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.631
+        }
+      }
+    },
+    "v4:S18": {
+      "type": "single",
+      "expected_papers": [
+        "2312.00752"
+      ],
+      "named": [
+        "2312.00752"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.696
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.696
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.696
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.696
+        }
+      }
+    },
+    "v4:S19": {
+      "type": "single",
+      "expected_papers": [
+        "2004.05150"
+      ],
+      "named": [
+        "2004.05150"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.578
+        },
+        "N": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.578
+        },
+        "F": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.578
+        },
+        "A-12": {
+          "found": 0,
+          "of": 1,
+          "all": false,
+          "passages": 8,
+          "top": 0.578
+        }
+      }
+    },
+    "v4:S20": {
+      "type": "single",
+      "expected_papers": [
+        "2006.04768"
+      ],
+      "named": [
+        "2006.04768"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.669
+        },
+        "N": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.669
+        },
+        "F": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.669
+        },
+        "A-12": {
+          "found": 1,
+          "of": 1,
+          "all": true,
+          "passages": 8,
+          "top": 0.669
+        }
+      }
+    },
+    "v4:M01": {
+      "type": "multi",
+      "expected_papers": [
+        "2004.05150",
+        "2009.14794"
+      ],
+      "named": [
+        "2004.05150",
+        "2009.14794"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.629
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.627
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.629
+        }
+      }
+    },
+    "v4:M02": {
+      "type": "multi",
+      "expected_papers": [
+        "1706.03762",
+        "1810.04805"
+      ],
+      "named": [
+        "1810.04805"
+      ],
+      "fires": false,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.645
+        }
+      }
+    },
+    "v4:M03": {
+      "type": "multi",
+      "expected_papers": [
+        "1706.03762",
+        "1804.09849"
+      ],
+      "named": [
+        "1804.09849",
+        "2312.00752"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.7
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.7
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.7
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.7
+        }
+      }
+    },
+    "v4:M04": {
+      "type": "multi",
+      "expected_papers": [
+        "2009.14794",
+        "2312.00752"
+      ],
+      "named": [
+        "2009.14794",
+        "2312.00752"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.603
+        },
+        "F": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.603
+        },
+        "A-12": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.603
+        }
+      }
+    },
+    "v4:M05": {
+      "type": "multi",
+      "expected_papers": [
+        "2001.04451",
+        "2004.05150"
+      ],
+      "named": [
+        "2001.04451",
+        "2004.05150"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.627
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.627
+        },
+        "F": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 12,
+          "top": 0.627
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.627
+        }
+      }
+    },
+    "v4:M06": {
+      "type": "multi",
+      "expected_papers": [
+        "1901.02860",
+        "2004.05150"
+      ],
+      "named": [
+        "1901.02860",
+        "2004.05150"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.676
+        },
+        "N": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.676
+        },
+        "F": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.676
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.676
+        }
+      }
+    },
+    "v4:M07": {
+      "type": "multi",
+      "expected_papers": [
+        "1810.04805",
+        "1901.02860"
+      ],
+      "named": [
+        "1810.04805",
+        "1901.02860"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.613
+        },
+        "N": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.583
+        },
+        "F": {
+          "found": 2,
+          "of": 2,
+          "all": true,
+          "passages": 12,
+          "top": 0.583
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.613
+        }
+      }
+    },
+    "v4:M08": {
+      "type": "multi",
+      "expected_papers": [
+        "2111.00396",
+        "2312.00752"
+      ],
+      "named": [
+        "2111.00396",
+        "2312.00752"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.66
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.66
+        },
+        "F": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.66
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.66
+        }
+      }
+    },
+    "v4:M10": {
+      "type": "multi",
+      "expected_papers": [
+        "1904.10509",
+        "2004.05150"
+      ],
+      "named": [
+        "1904.10509",
+        "2004.05150"
+      ],
+      "fires": true,
+      "arms": {
+        "A": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.669
+        },
+        "N": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 8,
+          "top": 0.669
+        },
+        "F": {
+          "found": 0,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.669
+        },
+        "A-12": {
+          "found": 1,
+          "of": 2,
+          "all": false,
+          "passages": 12,
+          "top": 0.669
+        }
+      }
+    }
+  }
+}

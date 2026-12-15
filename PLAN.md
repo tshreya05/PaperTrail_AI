@@ -465,6 +465,30 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Simply passing more passages helps less: questions with all evidence within the top k rise from 15 (k = 8) to 16 (12), 19 (20) and 22 (30).
 > - Next, per the rule: a pre-registered per-paper retrieval experiment for multi-paper questions, tested on Colab.
 
+> **Pre-registration (15 Dec, written before any code or measurement) — per-paper search for multi-paper questions, with bge-m3.**
+> - **Why:** the diagnostic above: all 7 of bge-m3's multi-paper misses on v4 are retrieval misses, 6 with one paper's evidence in the top 8 and the other's not. Two designs for this already exist and were tested only with bge-small (9–10 Dec): **N** `named_paper_retrieval` (each named paper searched separately, 8 passages shared; failed its criterion, cost single-paper evidence) and **F** `multi_paper_fusion` (each named paper searched with the question and a model-written sub-query, vector + BM25, RRF, 12 passages; passed a 10-question held-out test, then only run bundled into v2). Both use the existing paper-name detector unchanged. No parameter is changed or tuned here.
+> - **Step 1 — choose, search only (no answers; diagnostic, on used sets).** `questions_v3` + `questions_v4`: 38 single-paper and 18 multi-paper answerable questions. Settings `v1-m3.env`, index `eval/workdir-m3`, laptop CPU (F's sub-queries come from the local model, cached). Arms: **A** vector (the default) · **N** · **F** · diagnostic **A-12** (vector with 12 passages whenever the detector names 2–4 papers, to separate F's gain from simply passing more passages). Measures: multi-paper questions with all evidence retrieved (primary), multi-paper evidence phrases, single-paper evidence phrases, how often the detector fires and names exactly the expected papers.
+>   - **Selection:** of N and F, the one with more multi-paper all-evidence questions (ties: more multi-paper phrases, then N as the simpler). It goes to step 2 only if it beats A by **≥ 2 multi-paper all-evidence questions (of 18)** and loses **≤ 1 single-paper evidence phrase**. Otherwise step 2 does not run, and the result is reported as a failure.
+> - **Step 2 — confirm with answers, on a fresh set (Colab T4, as for v4).** A new sheet `questions_v5`, written and frozen by the author before step 2's runs, over the same 25 papers, weighted towards the target: ~15 single, **~15 multi-paper**, ~7 unanswerable; same validation and freezing as v4. Two runs: `v1-m3.env` and `v1-m3` + the chosen arm (one setting changed). One shuffled blind sheet for both.
+>   - **Criterion (as for v4):** (a) more correct answers overall; (b) wrong answers given ≤ baseline + 1; (c) unanswerable answered ≤ baseline. All three needed. Multi-paper correct answers and single-paper correct answers are reported separately; a gain on multi with a loss on single is reported as such.
+>   - If met, the chosen setting becomes the app default (with a README note, and for F the extra model call per multi-paper question); if not, it stays off.
+>
+> **Step 1 RESULT (15 Dec) — F selected, and it goes to step 2.** Script `eval/experiments/multi_compare.py`, output `eval/results/multi-compare-m3-20261215` (laptop CPU; sheets checked against their locks).
+>
+> | v3 + v4 answerable, bge-m3 | A vector | N named | **F fusion** | A-12 (diagnostic) |
+> |---|---|---|---|---|
+> | **Multi-paper, all evidence (of 18)** | 0 | 2 | **5** | 0 |
+> | Multi-paper evidence phrases (of 36) | 14 | 17 | 18 | 15 |
+> | Single-paper evidence phrases (of 38) | 28 | 28 | 28 | 28 |
+>
+> - Rule: F beats N (5 > 2) and beats A by +5 multi-paper all-evidence questions (≥ 2 needed) with no single-paper phrase lost (≤ 1 allowed): **F goes to step 2.**
+> - **Not just more passages:** A-12 gives the same 12 passages as F on these questions and gets 0/18; the gain comes from searching each paper with its own query.
+> - **Not free:** F is better on 7 multi-paper questions (v3 T22 T23 T26; v4 M04 M05 M07, and T25 partly) and worse on 4 (v3 T29; v4 M06 M08 M10 each lose the one phrase A found). Single-paper questions are unaffected: the detector fired on only 3 of 38.
+> - Detector: fires on 16 of 18 multi-paper questions and names exactly the expected papers on 14; it misses "the original Transformer" style references (v3 T27, v4 M02, M03), as in December.
+> - These are used sets (F was chosen on them), so the gain must be confirmed by step 2 on `questions_v5`.
+>
+> **Step 2 prepared (15 Dec):** `eval/configs/v1-m3-fusion.env` differs from `v1-m3.env` only in `MULTI_PAPER_FUSION=true` (checked by loading both). `eval/questions_v5.csv` is the template (three skipped example rows), to be written by the author and frozen before any step 2 run. The Colab notebook now runs `colab-m3-on-v5set` and `colab-m3fusion-on-v5set` on that sheet.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

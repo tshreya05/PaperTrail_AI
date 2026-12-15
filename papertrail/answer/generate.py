@@ -15,6 +15,7 @@ source that does. Prompt v1 is kept unchanged so earlier runs can be reproduced.
 
 import sqlite3
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 
 from pydantic import BaseModel
@@ -281,13 +282,20 @@ def ask(
     k: int | None = None,
     verify: bool | None = None,
     force: bool = False,
+    progress: Callable[[str], None] | None = None,
 ) -> Answer:
     """force=True skips only the relevance threshold: the model is called even when the best
     passage scores below settings.min_relevance (it may still decline). Such an answer is marked
-    low_confidence. Nothing retrieved is still refused: there is nothing to answer from."""
+    low_confidence. Nothing retrieved is still refused: there is nothing to answer from.
+
+    `progress`, if given, is called with each stage as it starts: "searching", "writing",
+    "checking" (only when claims are verified), then "done", or "refused" when retrieval
+    finds nothing relevant enough. It does not change the answer."""
+    report = progress or (lambda stage: None)
     s = get_settings()
     verify = s.verify_claims if verify is None else verify
     started = time.perf_counter()
+    report("searching")
     chunks = retrieve(conn, question, workspace_id, k or s.top_k)
     top = max(c["score"] for c in chunks) if chunks else None  # best cosine (hybrid order is not by cosine)
     below = bool(chunks) and top < s.min_relevance
@@ -298,9 +306,11 @@ def ask(
         labels = [f"S{i}" for i in range(1, len(chunks) + 1)]
         user = f"Sources:\n\n{format_sources(chunks)}\n\nQuestion: {question}"
         v = s.answer_prompt_version
+        report("writing")
         out = llm.complete_json(SYSTEM[v], user, AnswerOut, schema=answer_schema(labels, v))
         answer = build_answer(question, chunks, out)
         if verify and not answer.refused:
+            report("checking")
             verify_answer(answer)
         if below and not answer.refused:  # only reachable with force=True
             answer.low_confidence = True
@@ -333,4 +343,5 @@ def ask(
         claims=answer.claims or None,
         latency_ms=answer.latency_ms,
     )
+    report("refused" if answer.refusal_reason == REFUSAL_NO_MATCH else "done")
     return answer

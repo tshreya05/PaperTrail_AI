@@ -361,6 +361,33 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Caveat, seen in the data: 4 correct answers (T13 T16 T17 T25) also have their evidence phrase outside the top 30, so the answer was sometimes in another passage. Phrase matching therefore overstates retrieval misses somewhat; the grouping is a direction, not an exact count.
 > - Per the reading rule, the next pre-registered experiment is **A2: chunking or a stronger embedding model**, with per-paper retrieval for multi-paper questions as the second candidate.
 
+> **Search-only comparison (15 Dec, written before measuring) — which index finds the evidence more often?** No model calls. Same 25 papers; plain cosine search over all chunks (checked first to reproduce v1's saved top 8 on `questions_v3`). Four options, all others unchanged:
+> - **S400** — today's index: bge-small, 400-token chunks, 50 overlap (baseline).
+> - **S400+H** — the same chunks, embedded with "paper title — section" in front of the text (the stored and shown text is unchanged).
+> - **S200** — bge-small, 200-token chunks, 40 overlap; scored at top 16 so the model would see the same amount of text as 8 × 400.
+> - **M400** — the same chunks as S400, embedded with `BAAI/bge-m3` (already on this computer; no instruction prefix, as that model expects).
+>
+> **Choosing set:** the answerable questions of `questions.csv` (56) and `questions_v2.csv` (30), 86 in all. `questions_v3` is reported too but **not used to choose**, since its misses motivated this test; the final claim needs a fresh set (v4).
+> **Measure:** questions with *all* their evidence phrases in the passages the model would see (top 8; top 16 for S200), same matcher as before. Secondary: evidence phrases found; also seconds to embed a question.
+> **Reading rule:** the option with the most such questions on the 86 is the candidate **only if it beats S400 by at least 4 questions** (smaller differences are treated as noise); a tie goes to the cheaper option (bge-small over bge-m3, fewer chunks over more). If none clears the margin, no index change is proposed. The candidate then needs a full pre-registered model run before any default changes.
+>
+> **Correction (15 Dec, after the first run, before reading its result as a decision).** The first run's S400 did not reproduce v1 (1/28): the app embeds each chunk with its last section heading in front (`search._passage_text`), and the script embedded the bare text. Fixed: S400, S400+H (now title + the app's text) and S200 use the app's text; the first run's bare-text indexes are kept as **S400-plain** and **M400-plain** (bge-m3 took 39 min to embed, so it was not redone with headings). M400-plain against S400-plain is a like-for-like model comparison; against S400 it is conservative, since headings help bge-small slightly.
+>
+> **RESULT (15 Dec) — bge-m3 clears the margin by a wide one.** `eval/experiments/index_compare.py`, output `eval/results/diagnostic-index-compare-20261215`. S400 now reproduces v1's saved top 8 on `questions_v3` (28/28).
+>
+> | Questions with all evidence in what the model sees | **Choosing (v1+v2 sets, 86)** | v1 set (56) | v2 set (30) | v3 set (28, not used) | Embed 25 papers | Embed a question |
+> |---|---|---|---|---|---|---|
+> | S400 — today | **27** (46/120 phrases) | 19 | 8 | 9 | ~2.5 min | 0.03 s |
+> | S400+H — title added | 27 (44) | 19 | 8 | 9 | ~2.7 min | 0.03 s |
+> | S200 — 200-token chunks, top 16 | 30 (49) | 22 | 8 | 11 | ~2.5 min | 0.02 s |
+> | S400-plain — no heading | 26 (45) | 18 | 8 | 7 | ~2 min | 0.02 s |
+> | **M400-plain — bge-m3, no heading** | **45** (70) | 32 | 13 | 11 | **~39 min** | 0.14 s |
+>
+> - Per the rule, **bge-m3 is the candidate**: +18 questions over today's index on the choosing set (margin 4), +19 like-for-like. Title headers add nothing; smaller chunks +3 (below the margin).
+> - The gain is smaller on `questions_v3` (11 vs 9), the set not used to choose; the v1 set reuses the papers' wording (F16) and gains most. A fresh set must confirm it.
+> - Cost: indexing is ~15× slower on this CPU (about 1.5 min per paper instead of ~5 s); searching stays well under a second.
+> - Before a model run, three things change with it: the refusal threshold (0.61 was calibrated on bge-small's scores) must be recalibrated; the query instruction prefix, which the code adds for any "bge" model, must be dropped for bge-m3; and chunk sizes are counted with the embedding model's tokenizer, so chunks will differ slightly from these.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

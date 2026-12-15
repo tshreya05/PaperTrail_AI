@@ -340,6 +340,27 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Per question: hybrid better on 6 (T01 T04 T05 T19 T21 T28), worse on 5 (T02 T12 T13 T17 T18), same on 17.
 > - Reading: on fresh questions, hybrid without the reranker is **not worse** than vector on any primary measure — one fewer wrong answer, one fewer unanswerable answered, two more partly correct — but it does not give more correct answers, which was the condition for switching. The differences are within noise for 35 questions. This also suggests the earlier damage on `questions_v2` came mostly from the reranker and the v3 prompt/fusion rather than from hybrid search itself.
 
+> **Diagnostic (15 Dec, written before measuring) — where do v1's 13 misses on `questions_v3` come from?** No model calls: re-run v1's vector retrieval (bge-small, same index `eval/workdir`) for the 28 answerable questions, check it reproduces the run's saved passages, and look up each evidence phrase (same matcher as the run, `quote_in`) in the top 8 and down to rank 30. Each v1 miss (12 labelled `no`, 1 `partial`) goes in exactly one group:
+> - **A — not retrieved:** some evidence phrase is not in the top 8 (split: A1 found at ranks 9–30, A2 not in the top 30).
+> - **B — threshold:** all evidence in the top 8, but best cosine < 0.61, so refused before the model ran.
+> - **C — model:** all evidence in the top 8 and above the threshold; the model refused, answered wrongly or partly.
+>
+> **Reading rule:** the group with **≥ 7 of 13** sets the next pre-registered experiment — A1: more passages (top-k) or per-paper retrieval; A2: chunking / a stronger embedding model; B: a lower threshold with the model's own refusal; C: prompt or a larger model. If no group reaches 7, the largest group goes first and the result is reported as mixed. Caveat stated in advance: evidence phrases are matched as text, so a paraphrased phrase can be counted as not retrieved; any A-question whose phrase is not found anywhere in its paper is reported separately as "phrase not matchable", not as a retrieval miss. This is diagnostic only: it changes no default and its numbers are not a result of v3.
+>
+> **RESULT (15 Dec) — group A2 (evidence not in the top 30), 9 of 13.** Script `eval/experiments/miss_sources.py`, output `eval/results/diagnostic-miss-sources-20261215`. Retrieval reproduced the saved run's passages exactly (28/28). Every evidence phrase was found in its paper's text, so none was set aside as unmatchable.
+>
+> | v1's 13 misses | Count | Questions |
+> |---|---|---|
+> | A1 — evidence at ranks 9–30 | 3 | T01 (rank 29), T04 (10), T08 (22) |
+> | **A2 — evidence not in the top 30** | **9** | T03 T09 T19 T21 T23 T26 T27 T28 T30 |
+> | B — threshold | 0 | — |
+> | C — model | 1 | T05 (evidence at rank 2, model refused) |
+>
+> - Retrieval accounts for 12 of 13 misses; the threshold for none. Seven of the nine multi-paper questions miss at least one paper's evidence.
+> - More passages would help little: questions with all evidence within the top k are 9 (k = 8), 11 (12), 11 (16), 12 (20), 14 (30).
+> - Caveat, seen in the data: 4 correct answers (T13 T16 T17 T25) also have their evidence phrase outside the top 30, so the answer was sometimes in another passage. Phrase matching therefore overstates retrieval misses somewhat; the grouping is a direction, not an exact count.
+> - Per the reading rule, the next pre-registered experiment is **A2: chunking or a stronger embedding model**, with per-paper retrieval for multi-paper questions as the second candidate.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

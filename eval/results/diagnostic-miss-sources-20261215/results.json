@@ -1,0 +1,542 @@
+{
+  "diagnostic": true,
+  "note": "Where v1's misses on questions_v3 come from; reading rule in PLAN.md (15 Dec).",
+  "run": "v1-on-v3set-20261214-102316",
+  "sheet_sha256": "e77018406528ef650f99fc7673bbf417198d3cfa4d480e8a201b8952ea1131b7",
+  "reproduced": 28,
+  "mismatched": [],
+  "groups": {
+    "A1": [
+      "T01",
+      "T04",
+      "T08"
+    ],
+    "A2": [
+      "T03",
+      "T09",
+      "T19",
+      "T21",
+      "T23",
+      "T26",
+      "T27",
+      "T28",
+      "T30"
+    ],
+    "B": [],
+    "C": [
+      "T05"
+    ],
+    "unmatchable": []
+  },
+  "all_evidence_within_k": {
+    "8": 9,
+    "12": 11,
+    "16": 11,
+    "20": 12,
+    "30": 14
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "A1",
+      "refusal_reason": null,
+      "top_cosine": 0.752,
+      "phrases": [
+        {
+          "phrase": "The base models were trained for a total of 12 hours.",
+          "paper": "1706.03762",
+          "rank": 29,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.765,
+      "phrases": [
+        {
+          "phrase": "the inner-layer has dimensionality dff = 2048",
+          "paper": "1706.03762",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "type": "single",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.754,
+      "phrases": [
+        {
+          "phrase": "We used beam search with a beam size of 4 and length penalty",
+          "paper": "1706.03762",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "A1",
+      "refusal_reason": null,
+      "top_cosine": 0.757,
+      "phrases": [
+        {
+          "phrase": "Each batch contains approximately 25000 source tokens and 25000 target tokens.",
+          "paper": "1706.03762",
+          "rank": 10,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "type": "single",
+      "outcome": "refused",
+      "group": "C",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.718,
+      "phrases": [
+        {
+          "phrase": "The wavelengths form a geometric progression from 2\u03c0 to 10000 \u00b7 2\u03c0.",
+          "paper": "1706.03762",
+          "rank": 2,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.774,
+      "phrases": [
+        {
+          "phrase": "Additive attention outperforms dot-product attention without scaling for larger ",
+          "paper": "1706.03762",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.653,
+      "phrases": [
+        {
+          "phrase": "we propose an input-feeding approach in which attentional vectors",
+          "paper": "1508.04025",
+          "rank": 1,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "type": "single",
+      "outcome": "refused",
+      "group": "A1",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.712,
+      "phrases": [
+        {
+          "phrase": "we consider three different alternatives",
+          "paper": "1508.04025",
+          "rank": 22,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "type": "single",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.778,
+      "phrases": [
+        {
+          "phrase": "We use a gelu acti-vation (Hendrycks and Gimpel, 2016) rather than the standard ",
+          "paper": "1810.04805",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.747,
+      "phrases": [
+        {
+          "phrase": "L2 weight decay of 0.01",
+          "paper": "1810.04805",
+          "rank": 6,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.866,
+      "phrases": [
+        {
+          "phrase": "We only introduce a start vec-tor S \u2208RH and an end vector E \u2208RH during fine-tuni",
+          "paper": "1810.04805",
+          "rank": 2,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.797,
+      "phrases": [
+        {
+          "phrase": "For the pre-training corpus we use the BooksCorpus (800M words) (Zhu et al., 201",
+          "paper": "1810.04805",
+          "rank": 3,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.796,
+      "phrases": [
+        {
+          "phrase": "A surprisingly large amount of BERT\u2019s attention focuses on the deliminator to-ke",
+          "paper": "1906.04341",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.795,
+      "phrases": [
+        {
+          "phrase": "we show the necessity of using relative positional encodings rather than absolut",
+          "paper": "1901.02860",
+          "rank": 19,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.738,
+      "phrases": [
+        {
+          "phrase": "we use reversible residual layers instead of the standard residuals, which allow",
+          "paper": "2001.04451",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.769,
+      "phrases": [
+        {
+          "phrase": "the LSSL leveraged the HiPPO theory of continuous-time memorization",
+          "paper": "2111.00396",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.76,
+      "phrases": [
+        {
+          "phrase": "we design a hardware-aware parallel algorithm in recurrent mode",
+          "paper": "2312.00752",
+          "rank": 2,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "type": "single",
+      "outcome": "wrong",
+      "group": "A2",
+      "refusal_reason": null,
+      "top_cosine": 0.782,
+      "phrases": [
+        {
+          "phrase": "we introduce a method for pruning heads based on Louizos et al.",
+          "paper": "1905.09418",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "type": "single",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.792,
+      "phrases": [
+        {
+          "phrase": "Sparse Transformer 95M (fixed) 0.99",
+          "paper": "1904.10509",
+          "rank": 2,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.644,
+      "phrases": [
+        {
+          "phrase": "We call our particular attention \"Scaled Dot-Product Attention\"",
+          "paper": "1706.03762",
+          "rank": 1,
+          "matchable": true
+        },
+        {
+          "phrase": "different alignment func-tions (location, dot, general, concat)",
+          "paper": "1508.04025",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "type": "multi",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.659,
+      "phrases": [
+        {
+          "phrase": "the WMT translation tasks between English and German in both directions",
+          "paper": "1508.04025",
+          "rank": 1,
+          "matchable": true
+        },
+        {
+          "phrase": "We trained on the standard WMT 2014 English-German dataset",
+          "paper": "1706.03762",
+          "rank": 11,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.769,
+      "phrases": [
+        {
+          "phrase": "BERT: Bidirectional Encoder Representations from Transformers",
+          "paper": "1810.04805",
+          "rank": 11,
+          "matchable": true
+        },
+        {
+          "phrase": "Transformer-XL obtained strong results on five datasets, varying from word-level",
+          "paper": "1901.02860",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "type": "multi",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.76,
+      "phrases": [
+        {
+          "phrase": "We propose the Structured State Space sequence model (S4)",
+          "paper": "2111.00396",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "We propose a new class of selective state space models",
+          "paper": "2312.00752",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.635,
+      "phrases": [
+        {
+          "phrase": "FFN(x) = max(0, xW1 + b1)W2 + b2",
+          "paper": "1706.03762",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "We use a gelu acti-vation (Hendrycks and Gimpel, 2016) rather than the standard ",
+          "paper": "1810.04805",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "The retrieved passages don't contain an answer to this question.",
+      "top_cosine": 0.644,
+      "phrases": [
+        {
+          "phrase": "We parametrize the alignment model a as a feedforward neural network",
+          "paper": "1409.0473",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "only experimented with one alignment function, the concat product",
+          "paper": "1508.04025",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "type": "multi",
+      "outcome": "partial",
+      "group": "A2",
+      "refusal_reason": null,
+      "top_cosine": 0.625,
+      "phrases": [
+        {
+          "phrase": "To approximate softmax attention-kernels, Performers use a novel Fast Attention ",
+          "paper": "2009.14794",
+          "rank": 6,
+          "matchable": true
+        },
+        {
+          "phrase": "by only allowing attention within a single hash bucket",
+          "paper": "2001.04451",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T29",
+      "type": "multi",
+      "outcome": "correct",
+      "group": "-",
+      "refusal_reason": null,
+      "top_cosine": 0.747,
+      "phrases": [
+        {
+          "phrase": "combines a local windowed attention with a task moti-vated global attention",
+          "paper": "2004.05150",
+          "rank": 1,
+          "matchable": true
+        },
+        {
+          "phrase": "The main idea of our proposed linear self-attention (Figure 2) is to add two lin",
+          "paper": "2006.04768",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    },
+    {
+      "id": "T30",
+      "type": "multi",
+      "outcome": "refused",
+      "group": "A2",
+      "refusal_reason": "I couldn't find anything relevant to this question in the papers in this workspace.",
+      "top_cosine": 0.606,
+      "phrases": [
+        {
+          "phrase": "particular heads correspond remarkably well to particular relations",
+          "paper": "1906.04341",
+          "rank": null,
+          "matchable": true
+        },
+        {
+          "phrase": "Important heads have one or more specialized and interpretable functions in the ",
+          "paper": "1905.09418",
+          "rank": null,
+          "matchable": true
+        }
+      ]
+    }
+  ]
+}

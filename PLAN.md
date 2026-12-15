@@ -415,6 +415,14 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - Per question: better on 6 (T01 T03 T05 T21 T28 T30), worse on 3 (T10 now refused, T17 says LSSL instead of HiPPO, T22 partial), same on 19.
 > - Reading: retrieval improved as the search-only test predicted (evidence 13 → 20 of 37), refusals fell (9 → 6) without more wrong answers, and the lower threshold (0.42) did not let an unanswerable question through. Unsupported claims fell sharply (35% → 7% before checking), consistent with better passages. The gain in correct answers (+2) is within noise for 28 questions, and v3 is not a clean test here, since its misses motivated the change. Per this pre-registration, bge-m3 becomes the default only after a separately pre-registered check on a fresh set (v4); until then v1 stays the default.
 
+> **Pre-registration (15 Dec, before any v4 question is written) — v1 vs bge-m3 on a fresh set, both on a Colab GPU.**
+> - **Questions (`eval/questions_v4.csv`, template with three skipped `EX` rows):** about 20 new questions written by the author — roughly 12 single-paper, 5 multi-paper (one evidence phrase per paper) and 4 unanswerable — on the same 25 papers. None may repeat or rephrase a v1–v3 question; phrase them in your own words rather than the paper's (F16); evidence phrases are copied exactly from the PDF. Validated and frozen (`validate_questions.py --sheet eval/questions_v4.csv --freeze`) and the lock committed and pushed **before** either run.
+> - **Runs:** `eval/colab/run_on_gpu.ipynb` on a Colab T4 GPU, both configurations in one session from the same commit: `v1.env` then `v1-m3.env`, unchanged (claim checking on, as `run_eval` forces). Search model on the GPU for both (`PAPERTRAIL_EMBEDDING_DEVICE=cuda`); answer model qwen2.5:7b in Ollama on the same GPU. The notebook checks the 25 PDFs against `eval/papers.sha256` (the laptop's copies) and stops if any differ.
+> - **Never mixed with CPU runs:** a GPU can give slightly different outputs, so v4 numbers are compared only with each other. The README's speed figures stay the laptop's. bge-m3's threshold stays 0.42 (calibrated on CPU vectors; GPU vectors differ only in rounding).
+> - **Labelling:** one shuffled blind sheet for both runs (`blind_pair.py export`), on the laptop.
+> - **Criterion (all three, as before):** (a) bge-m3 more correct than v1; (b) wrong answers given ≤ v1 + 1; (c) unanswerable answered ≤ v1.
+> - **Reading:** pass → bge-m3 becomes the evaluated default, but the app switches only after two pieces of app work (the threshold set per embedding model, and re-indexing workspaces built with another model), and the README states the slower indexing. Fail → v1 (bge-small) stays the default; v3's gain is reported as not confirmed.
+
 | 21 | Buffer | — |
 
 **Checkpoint 3:** Do the numbers hold up, and are the failures understood? Decide: evidence map stays full scope, or narrowed to what is measured reliably.

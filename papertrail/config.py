@@ -35,6 +35,10 @@ class Settings(BaseSettings):
 
     # Embeddings (fixed for every evaluation run)
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # "cpu" (default, the app's target) or "cuda" for a GPU, e.g. evaluation runs on Colab
+    # (env PAPERTRAIL_EMBEDDING_DEVICE). GPU vectors differ slightly from CPU ones: compare runs
+    # made on the same device only.
+    embedding_device: str = "cpu"
 
     # Vector store (Qdrant). A folder path runs Qdrant embedded in this process: no Docker,
     # no server, no API key. An http(s) URL uses a Qdrant server; ":memory:" is for tests.

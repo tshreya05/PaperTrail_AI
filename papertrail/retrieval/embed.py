@@ -28,10 +28,10 @@ class Embedder(Protocol):
 
 
 class BgeEmbedder:
-    def __init__(self, model_name: str):
+    def __init__(self, model_name: str, device: str = "cpu"):
         from sentence_transformers import SentenceTransformer
 
-        self.model = SentenceTransformer(model_name, device="cpu")
+        self.model = SentenceTransformer(model_name, device=device)
         self.dim = self.model.get_embedding_dimension()
         self.query_prefix = query_prefix_for(model_name)
 
@@ -45,9 +45,10 @@ class BgeEmbedder:
 
 
 @lru_cache
-def _embedder(model_name: str) -> Embedder:
-    return BgeEmbedder(model_name)
+def _embedder(model_name: str, device: str = "cpu") -> Embedder:
+    return BgeEmbedder(model_name, device)
 
 
 def get_embedder() -> Embedder:
-    return _embedder(get_settings().embedding_model)
+    s = get_settings()
+    return _embedder(s.embedding_model, s.embedding_device)

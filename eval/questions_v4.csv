@@ -1,0 +1,4 @@
+﻿id,type,question,papers,expected_answer,evidence,evidence_paper,expected_stances,notes
+EX01,single,"(example, skipped) What optimizer does the Transformer use?",1706.03762,Adam,We used the Adam optimizer,1706.03762,,"one paper; evidence = exact words copied from the PDF"
+EX02,multi,"(example, skipped) Do BERT and the Transformer both use multi-head attention?",1810.04805|1706.03762,"Yes. Both use multi-head attention.",phrase copied from BERT|phrase copied from the Transformer,1810.04805|1706.03762,,"two papers: one evidence phrase per paper, same order, separated by |"
+EX03,unanswerable,"(example, skipped) What GPU did the Mamba authors use for inference on phones?",,,,,,"not in any of the 25 papers: leave papers and evidence empty"

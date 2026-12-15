@@ -1,6 +1,7 @@
 import { ArrowRight, Download, MessageSquare, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen, ChevronDown } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
-import { citationLabel, download, exportMarkdown, paperNumbers } from "../lib";
+import { citationLabel, paperNumbers } from "../lib";
+import { exportAnswer } from "./ExportButton";
 import { useApp, type Tab } from "../state";
 import type { AskStage } from "../api";
 import type { AskResponse } from "../types";
@@ -190,7 +191,6 @@ export function AskCard() {
   const { answer, busy, question, setQuestion, tab, setTab, workspace } = app;
   const disabled = !workspace || !!busy;
   const q = question.trim();
-  const papers = useMemo(() => (answer ? paperNumbers(answer.citations) : new Map<string, number>()), [answer]);
 
   return (
     <section className="card !p-5 flex flex-col gap-3" aria-label="Ask a Question">
@@ -297,7 +297,7 @@ export function AskCard() {
                 key: "md",
                 label: "Markdown (.md)",
                 onSelect: () => {
-                  if (answer && !answer.refused) download("papertrail-answer.md", exportMarkdown(answer, papers));
+                  if (answer) exportAnswer(answer);
                 },
               },
             ]}

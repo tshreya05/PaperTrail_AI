@@ -422,6 +422,7 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **Labelling:** one shuffled blind sheet for both runs (`blind_pair.py export`), on the laptop.
 > - **Criterion (all three, as before):** (a) bge-m3 more correct than v1; (b) wrong answers given ≤ v1 + 1; (c) unanswerable answered ≤ v1.
 > - **Reading:** pass → bge-m3 becomes the evaluated default, but the app switches only after two pieces of app work (the threshold set per embedding model, and re-indexing workspaces built with another model), and the README states the slower indexing. Fail → v1 (bge-small) stays the default; v3's gain is reported as not confirmed.
+> - **Frozen (15 Dec, before either run): 35 questions — 19 single, 9 multi, 7 unanswerable** (sha256 `88ee8673272c…`). Changes before freezing, none to a question or expected answer: three evidence phrases written from memory replaced with the exact PDF text (M02 BERT, M07 BERT, M08 S4); **S13** dropped (repeats v1 Q008, Mamba's throughput) and **M09** dropped (repeats v1 Q048, BERT-base vs Transformer layers). Kept, noted: M07 and M08 half-repeat earlier facts (Transformer-XL's relative encoding; Mamba's input-dependent parameters); several questions reuse the papers' wording (F16), which favours neither configuration but may raise both scores.
 
 | 21 | Buffer | — |
 

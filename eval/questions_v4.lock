@@ -1,0 +1,10 @@
+{
+  "sha256": "88ee8673272cfad3789231c3dbb3a31a0d33e3358a31312df1afceb2b4e24a59",
+  "frozen_at": "2026-12-15T10:59:25.397330+00:00",
+  "questions": 35,
+  "by_type": {
+    "single": 19,
+    "multi": 9,
+    "unanswerable": 7
+  }
+}

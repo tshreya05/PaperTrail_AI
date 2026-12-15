@@ -180,10 +180,10 @@ def fingerprint() -> str:
 def check_lock() -> dict:
     """For the evaluation harness: return the lock, or exit if labels changed after freezing."""
     if not LOCK.exists():
-        sys.exit("eval/questions.lock not found: validate and freeze the labels first.")
+        sys.exit(f"{LOCK.name} not found: validate and freeze {SHEET.name} first.")
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
     if lock["sha256"] != fingerprint():
-        sys.exit("eval/questions.csv changed after it was frozen. Labels must not change after freezing.")
+        sys.exit(f"{SHEET.name} changed after it was frozen. Labels must not change after freezing.")
     return lock
 
 

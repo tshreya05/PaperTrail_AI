@@ -424,6 +424,23 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > - **Reading:** pass → bge-m3 becomes the evaluated default, but the app switches only after two pieces of app work (the threshold set per embedding model, and re-indexing workspaces built with another model), and the README states the slower indexing. Fail → v1 (bge-small) stays the default; v3's gain is reported as not confirmed.
 > - **Frozen (15 Dec, before either run): 35 questions — 19 single, 9 multi, 7 unanswerable** (sha256 `88ee8673272c…`). Changes before freezing, none to a question or expected answer: three evidence phrases written from memory replaced with the exact PDF text (M02 BERT, M07 BERT, M08 S4); **S13** dropped (repeats v1 Q008, Mamba's throughput) and **M09** dropped (repeats v1 Q048, BERT-base vs Transformer layers). Kept, noted: M07 and M08 half-repeat earlier facts (Transformer-XL's relative encoding; Mamba's input-dependent parameters); several questions reuse the papers' wording (F16), which favours neither configuration but may raise both scores.
 > - **Harness fix (15 Dec, before either run produced an answer):** on Colab the frozen-sheet check failed because git checks the sheet out with Linux line endings, which changed the file's bytes but not its content. The sheet fingerprint now ignores line endings (hashed with Windows line endings, as all four locks were made); v1–v4 locks still match on the laptop, and their git copies now match too.
+>
+> **RESULT (15 Dec) — criterion met on the fresh set: bge-m3 becomes the evaluated default.** Runs `colab-v1-on-v4set-20261215-111131` and `colab-m3-on-v4set-20261215-111937`, both on a Colab Tesla T4 from commit `9244884`, about 8 min each (6 s per question). One shuffled blind sheet for both, `blind-labels-20261215-165852`; comparison `compare-colab-v1-on-v4set-20261215-111131-vs-colab-m3-on-v4set-20261215-111937`.
+>
+> | 28 answerable, 7 unanswerable (GPU) | v1 (bge-small) | bge-m3 |
+> |---|---|---|
+> | **Correct** | **11** | **15** |
+> | Partly correct | 3 | 0 |
+> | **Wrong answers given** | 4 | 4 |
+> | Wrongly refused | 10 | 9 |
+> | **Unanswerable answered** | 1 (U03) | 1 (U04) |
+> | Evidence phrases retrieved (of 37) | 17 | 22 |
+> | Unsupported claims, checking off → on | 5/26 → 4/24 | 3/27 → 1/23 |
+>
+> - (a) more correct: passes (15 > 11). (b) wrong ≤ v1 + 1: passes (4 ≤ 5). (c) unanswerable answered ≤ v1: passes (1 ≤ 1).
+> - Per question: better on 4 (M01 M06 S02 S15), worse on 1 (M02), same on 23.
+> - Reading: the direction matches `questions_v3` (+2 there, +4 here), now on questions that played no part in choosing bge-m3. Retrieval again improved (evidence 17 → 22 of 37) and unsupported claims fell. Each set is small, so the size of the gain is uncertain; its direction is consistent across both. The weakest area is unchanged: multi-paper questions (bge-m3 answered 2 of 9 correctly and refused 6).
+> - Per the v4 pre-registration, the app switches to bge-m3 only after two pieces of app work — the threshold set per embedding model (0.42 for bge-m3, 0.61 for bge-small) and re-indexing workspaces built with another model — and the README states that indexing is ~15× slower on CPU. Until that work lands, the app's shipped default stays bge-small.
 
 | 21 | Buffer | — |
 

@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     llm_cache: bool = True  # cache identical LLM requests in SQLite
     answer_prompt_version: int = 2  # 1 = original; 2 = quote-then-cite, third person; 3 = v2 + answer every part, include numbers
     verify_claims: bool = True  # split answers into claims and label each against its sources
+    # How claims are checked (env PAPERTRAIL_VERIFY_MODE). "batch": all claims of one answer in a
+    # single LLM call (official runs). "per_claim": one call per claim, showing the model only that
+    # claim's own cited passages; expected to be more accurate, costs one LLM call per claim on CPU.
+    # Experimental and not yet measured.
+    verify_mode: str = "batch"
     unverified_policy: str = "flag"  # flag: keep and tag unverified claims; remove: show supported claims only
     stance_prompt_version: int = 2  # 1 = original; 2 = yes/no/unclear mapped in code, own-findings rule, abstract included
 

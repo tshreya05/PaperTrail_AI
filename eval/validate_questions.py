@@ -174,7 +174,10 @@ def validate(rows: list[dict]) -> tuple[list[str], list[str]]:
 
 
 def fingerprint() -> str:
-    return hashlib.sha256(SHEET.read_bytes()).hexdigest()
+    """SHA-256 of the sheet with Windows line endings, whatever the file has: git checks the
+    sheet out with Linux line endings elsewhere (e.g. Colab), and the locks were made on Windows."""
+    data = SHEET.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def check_lock() -> dict:

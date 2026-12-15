@@ -136,6 +136,9 @@ class Answer:
     verification: dict | None = None  # label counts; None when verification was off
     # Refused answers only: the best retrieved passages, so the user can check for themselves.
     closest_passages: list[dict] = field(default_factory=list)
+    # Set only when force=True answered past the relevance threshold.
+    low_confidence: bool = False
+    low_confidence_reason: str | None = None
 
     @property
     def text(self) -> str:
@@ -174,6 +177,8 @@ class Answer:
         d = asdict(self)
         if not self.refused:
             del d["closest_passages"]  # answered responses keep exactly their previous fields
+        if not self.low_confidence:  # responses without a forced answer keep exactly their old fields
+            del d["low_confidence"], d["low_confidence_reason"]
         return {
             **d,
             "answer": self.text,
@@ -269,15 +274,25 @@ def verify_answer(answer: Answer) -> None:
 
 
 def ask(
-    conn: sqlite3.Connection, workspace_id: str, question: str, *, k: int | None = None, verify: bool | None = None
+    conn: sqlite3.Connection,
+    workspace_id: str,
+    question: str,
+    *,
+    k: int | None = None,
+    verify: bool | None = None,
+    force: bool = False,
 ) -> Answer:
+    """force=True skips only the relevance threshold: the model is called even when the best
+    passage scores below settings.min_relevance (it may still decline). Such an answer is marked
+    low_confidence. Nothing retrieved is still refused: there is nothing to answer from."""
     s = get_settings()
     verify = s.verify_claims if verify is None else verify
     started = time.perf_counter()
     chunks = retrieve(conn, question, workspace_id, k or s.top_k)
     top = max(c["score"] for c in chunks) if chunks else None  # best cosine (hybrid order is not by cosine)
+    below = bool(chunks) and top < s.min_relevance
 
-    if not chunks or top < s.min_relevance:
+    if not chunks or (below and not force):
         answer = Answer(question, refused=True, refusal_reason=REFUSAL_NO_MATCH)
     else:
         labels = [f"S{i}" for i in range(1, len(chunks) + 1)]
@@ -287,6 +302,9 @@ def ask(
         answer = build_answer(question, chunks, out)
         if verify and not answer.refused:
             verify_answer(answer)
+        if below and not answer.refused:  # only reachable with force=True
+            answer.low_confidence = True
+            answer.low_confidence_reason = f"best passage scored {top:.3f}, below the threshold {s.min_relevance:g}"
 
     if answer.refused:
         answer.closest_passages = closest_passages(chunks)
@@ -308,6 +326,9 @@ def ask(
             "verified": answer.verified_text,
             "sentences": [asdict(x) for x in answer.sentences],
             "citations": [{"n": c.n, "chunk_id": c.chunk_id, "page": c.page} for c in answer.citations],
+            # Only when force=True bypassed the threshold, so default runs are logged as before.
+            **({"forced": True, "low_confidence": answer.low_confidence,
+                "low_confidence_reason": answer.low_confidence_reason} if force and below else {}),
         },
         claims=answer.claims or None,
         latency_ms=answer.latency_ms,

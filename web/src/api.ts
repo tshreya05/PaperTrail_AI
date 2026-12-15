@@ -58,8 +58,13 @@ export const api = {
     return request<Doc & { duplicate: boolean }>("POST", `/workspaces/${ws}/documents`, undefined, 10 * 60 * 1000, form);
   },
   deleteDocument: (id: string) => request<void>("DELETE", `/documents/${id}`),
-  ask: (ws: string, question: string) =>
-    request<AskResponse>("POST", `/workspaces/${ws}/ask`, { question, verify: true, policy: "flag" }, SLOW_MS),
+  ask: (ws: string, question: string, force = false) =>
+    request<AskResponse>(
+      "POST",
+      `/workspaces/${ws}/ask`,
+      { question, verify: true, policy: "flag", ...(force ? { force: true } : {}) },
+      SLOW_MS,
+    ),
   evidenceMap: (ws: string, question: string, documentIds?: string[]) =>
     request<EvidenceMap>(
       "POST",

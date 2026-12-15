@@ -2,6 +2,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, TriangleAlert } fro
 import { useEffect, useMemo, useState } from "react";
 import { pageImageUrl } from "../api";
 import { citationLabel, paperNumbers, parseAnswer, unverified } from "../lib";
+import { useApp } from "../state";
 import type { AskResponse } from "../types";
 
 export function refusalKind(a: AskResponse): { title: string; body: string } {
@@ -24,9 +25,15 @@ export function refusalKind(a: AskResponse): { title: string; body: string } {
   };
 }
 
-/** A refusal, followed by the closest passages retrieval found. `onOpenPassage`, when given, opens a
- *  passage's page in the paper pane. */
+/** A refusal from the relevance threshold, with passages to answer from (top_score is null when nothing
+ *  was retrieved, and forcing could not help). Model refusals and verification refusals do not qualify. */
+export const canAnswerAnyway = (a: AskResponse) =>
+  a.refused && (a.refusal_reason ?? "").startsWith("I couldn't find") && a.top_score !== null;
+
+/** A refusal, with an "Answer anyway" button when the threshold refused, followed by the closest
+ *  passages retrieval found. `onOpenPassage`, when given, opens a passage's page in the paper pane. */
 export function RefusalCard({ answer, onOpenPassage }: { answer: AskResponse; onOpenPassage?: (i: number) => void }) {
+  const app = useApp();
   const k = refusalKind(answer);
   const closest = answer.closest_passages ?? [];
   return (
@@ -34,6 +41,21 @@ export function RefusalCard({ answer, onOpenPassage }: { answer: AskResponse; on
       <div role="status" className="rounded-xl border border-line bg-canvas p-5">
         <div className="text-sm font-semibold">{k.title}</div>
         <p className="mt-1 text-sm text-muted">{k.body}</p>
+        {canAnswerAnyway(answer) && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={!!app.busy}
+              onClick={() => void app.runAsk(answer.question, { force: true })}
+              className="rounded-lg border border-primary/40 bg-white px-3 py-1.5 text-xs font-semibold text-primary hover:bg-violet-50 disabled:opacity-50"
+            >
+              Answer anyway
+            </button>
+            <span className="text-xs text-muted">
+              Asks the model with the closest passages. The answer will be marked low confidence.
+            </span>
+          </div>
+        )}
       </div>
       {closest.length > 0 && (
         <section aria-label="Closest passages found" className="mt-3">
@@ -67,8 +89,26 @@ export function RefusalCard({ answer, onOpenPassage }: { answer: AskResponse; on
   );
 }
 
-/** Green "grounded in N sources" banner, or amber when some claims could not be verified. */
+/** Green "grounded in N sources" banner, or amber when some claims could not be verified; a forced
+ *  answer gets a low-confidence banner above that. */
 export function AnswerBanner({ answer }: { answer: AskResponse }) {
+  return (
+    <>
+      {answer.low_confidence && (
+        <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          <TriangleAlert size={16} className="mt-0.5 shrink-0" />
+          <span>
+            <span className="font-semibold">Low confidence: answered anyway.</span> No passage was relevant enough to
+            answer normally ({answer.low_confidence_reason}). Check the cited passages before relying on this.
+          </span>
+        </div>
+      )}
+      <GroundingBanner answer={answer} />
+    </>
+  );
+}
+
+function GroundingBanner({ answer }: { answer: AskResponse }) {
   const warn = unverified(answer);
   const n = answer.citations.length;
   return warn ? (

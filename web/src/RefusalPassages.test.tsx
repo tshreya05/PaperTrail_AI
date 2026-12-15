@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
+import { AppProvider } from "./state";
 import { RefusalCard } from "./components/AnswerTab";
 import fx from "./test/fixtures.json";
 import type { AskResponse } from "./types";
@@ -43,7 +44,8 @@ beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 it("lists the closest passages under a refusal, with paper, page and section", () => {
-  render(<RefusalCard answer={refused()} />);
+  mockFetch(refused());
+  render(<AppProvider><RefusalCard answer={refused()} /></AppProvider>);  // the card's "Answer anyway" button uses the app state
   expect(screen.getByText("No relevant passage found in this workspace")).toBeInTheDocument();
   const list = screen.getByRole("region", { name: "Closest passages found" });
   expect(within(list).getByText("Closest passages found (these did not answer the question)")).toBeInTheDocument();
@@ -57,7 +59,8 @@ it("lists the closest passages under a refusal, with paper, page and section", (
 });
 
 it("shows nothing extra when no passage was retrieved", () => {
-  render(<RefusalCard answer={refused({ closest_passages: [] })} />);
+  mockFetch(refused());
+  render(<AppProvider><RefusalCard answer={refused({ closest_passages: [] })} /></AppProvider>);  // the card's "Answer anyway" button uses the app state
   expect(screen.queryByRole("region", { name: "Closest passages found" })).not.toBeInTheDocument();
 });
 

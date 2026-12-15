@@ -81,6 +81,9 @@ export interface AskResponse {
   run_id: string | null;
   /** Refused answers only: the best retrieved passages, highest score first (they did not answer). */
   closest_passages?: ClosestPassage[];
+  /** Present only on an answer given with force=true below the relevance threshold. */
+  low_confidence?: boolean;
+  low_confidence_reason?: string | null;
 }
 
 export interface ClosestPassage {

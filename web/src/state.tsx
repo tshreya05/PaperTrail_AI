@@ -52,7 +52,8 @@ interface AppState {
   answer: AskResponse | null;
   evidence: EvidenceMap | null;
   mapFilter: "contradicting" | null;
-  runAsk: (q: string) => Promise<void>;
+  /** force: answer even when the best passage is below the relevance threshold (low confidence). */
+  runAsk: (q: string, opts?: { force?: boolean }) => Promise<void>;
   /** Reading view: split screen with the cited paper on one side and the conversation on the other. */
   reading: boolean;
   closeReading: () => void;
@@ -210,7 +211,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const runAsk = useCallback(
-    async (q: string) => {
+    async (q: string, opts: { force?: boolean } = {}) => {
       if (!wsId || busy || !q.trim()) return;
       const id = ++turnSeq.current;
       setError(null);
@@ -218,7 +219,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setReading(true);
       setBusy({ kind: "ask", question: q, startedAt: Date.now() });
       try {
-        const a = await api.ask(wsId, q.trim());
+        const a = await api.ask(wsId, q.trim(), opts.force);
         setAnswer(a);
         setTab("answer");
         setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer: a } : x)));

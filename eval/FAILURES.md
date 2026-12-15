@@ -170,6 +170,8 @@ Run settings: `qwen2.5:7b` (Ollama, CPU), `bge-small-en-v1.5`, top_k 8, chunk 40
 ## F7 — confirmed in the official run
 
 - The citation rule fired twice and was wrong both times: Q063 (LRA's own speed measurement, "(Kitaev et al., 2020)") and Q067 (the Transformer paper's own finding, which cites "[9]"). Still unfixed in this run by design.
+- **F7 fix (branch fix-f7-citation-rule, not yet measured):** with stance prompt v2, a citation alone no longer discards a quote the model labels `own_finding`. The quote is still discarded when the model says `other_work`, or when the quote credits the finding to the cited work (the citation is the subject of a reporting verb: "Kitaev et al. (2020) show that ...", or "according to ..."). When the model gives no usable label, a citation anywhere still discards, as before. Prompt v1 and the prompt texts are unchanged. Unit-tested on the two quotes above (LRA, and the Transformer's "[9]" finding); no evaluation run has measured the effect yet, including whether it lets through quotes that really describe other work.
+  Replayed on the official run (cached model outputs, no new calls): Q063 and Q067 now keep the model's stance (contradicting, supporting), both matching the expected labels; no other decision changes.
 
 ## F16 — Evaluation questions reuse the papers' wording (found 27 Nov)
 

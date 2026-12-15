@@ -18,10 +18,20 @@ Prompt v2 (default; fixes for eval/FAILURES.md F6):
   maps yes -> supporting, no -> contradicting. Asking a small model whether evidence
   "supports" a negatively framed question ("Is X necessary?") flipped its polarity;
 - the model also says whether its quote is the paper's own finding or a description of
-  other work. Other work, or a quote containing a citation such as "(Vaswani et al.,
-  2017)" or "[12]", cannot decide a stance (rule:other_work);
+  other work, and code decides when the quote cannot decide a stance (rule:other_work,
+  see `is_other_work`):
+    * evidence_type "other_work": always discarded;
+    * evidence_type "own_finding": kept, unless the quote attributes the finding to the
+      cited work, i.e. the citation is the subject of a reporting verb ("Kitaev et al.
+      (2020) show that ...", "according to (Vaswani et al., 2017)"). A citation alone
+      does not discard it: benchmark and comparison papers name the systems they measure
+      with citations ("the Reformer model (Kitaev et al., 2020) is about 80% the speed of
+      vanilla Transformer"), and those measurements are the paper's own (F7);
+    * any other evidence_type (none, empty): a citation anywhere in the quote still
+      discards it, as before;
 - the paper's abstract is always among its passages, so headline results are in view.
-Prompt v1 is kept unchanged so earlier runs can be reproduced.
+Prompt v1 is kept unchanged so earlier runs can be reproduced; it never used the
+other-work rule. The F7 change above applies to v2 only.
 """
 
 import re
@@ -108,6 +118,46 @@ def cites_other_work(quote: str) -> bool:
     return bool(CITATION.search(quote))
 
 
+# A citation as the subject of a reporting verb: the quote attributes the finding to the cited work.
+_AUTHOR = r"[A-Z][\w'-]+(?:\s+et\s+al\.?|\s+(?:and|&)\s+[A-Z][\w'-]+)?"
+_YEAR = r"(?:19|20)\d{2}[a-z]?"
+_NUMBER = r"\[\d+(?:\s*[,–-]\s*\d+)*\]"
+_CITATION_MARK = rf"(?:\({_AUTHOR},?\s*{_YEAR}\)|{_AUTHOR}\s*\(\s*{_YEAR}\s*\)|{_AUTHOR}\s*{_NUMBER}|{_NUMBER})"
+_REPORTING_VERB = (
+    r"(?i:(?:(?:also|first|previously|recently|already)\s+)?"
+    r"(?:show(?:s|ed|n)?|found|finds?|report(?:s|ed)?|propos(?:e|es|ed)|introduc(?:e|es|ed)"
+    r"|demonstrat(?:e|es|ed)|observ(?:e|es|ed)|argu(?:e|es|ed)|claim(?:s|ed)?|suggest(?:s|ed)?"
+    r"|note[sd]?|conclud(?:e|es|ed)|prov(?:e|es|ed|en)|present(?:s|ed)?|describ(?:e|es|ed)"
+    r"|stat(?:e|es|ed))\b)"
+)
+_ATTRIBUTION_LEAD_IN = (
+    r"(?i:according\s+to|as\s+(?:shown|reported|found|demonstrated|described|noted|proposed|observed)\s+(?:by|in))"
+)
+_ATTRIBUTION = re.compile(
+    rf"{_CITATION_MARK}\s*,?\s*{_REPORTING_VERB}"
+    rf"|{_ATTRIBUTION_LEAD_IN}\s+(?:{_AUTHOR}|[(\[])"
+)
+
+
+def attributes_finding_to_cited_work(quote: str) -> bool:
+    """True when the quote credits a finding to the cited work: the citation is the subject
+    of a reporting verb ("Kitaev et al. (2020) show that ...", "[9] reports ...") or follows
+    "according to" / "as shown by". A citation that merely names a system the paper
+    measured ("the Reformer model (Kitaev et al., 2020) is about 80% the speed ...") is not
+    an attribution."""
+    return bool(_ATTRIBUTION.search(quote))
+
+
+def is_other_work(quote: str, evidence_type: str | None) -> bool:
+    """Prompt v2 rule: can this quote not decide the paper's stance because it reports
+    other work? The model's own_finding label is not overridden by a citation alone."""
+    if evidence_type == "other_work":
+        return True
+    if evidence_type == "own_finding":
+        return attributes_finding_to_cited_work(quote)
+    return cites_other_work(quote) or attributes_finding_to_cited_work(quote)
+
+
 @dataclass
 class PaperStance:
     document_id: str
@@ -178,7 +228,7 @@ def label_paper(question: str, paper: PaperEvidence) -> PaperStance:
     if stance != "not_addressing" and not quote_found:
         return PaperStance(**base, **common, stance="not_addressing", source="rule:quote_not_found",
                            reason=f"Downgraded: the model said {stance}, but its quoted evidence was not found in the paper. ({out.reason.strip()})")
-    if version >= 2 and stance != "not_addressing" and (evidence_type == "other_work" or cites_other_work(quote)):
+    if version >= 2 and stance != "not_addressing" and is_other_work(quote, evidence_type):
         return PaperStance(**base, **common, stance="not_addressing", source="rule:other_work",
                            reason=f"Downgraded: the model said {stance}, but its evidence describes other papers' work, not this paper's findings. ({out.reason.strip()})")
     return PaperStance(**base, **common, stance=stance, reason=out.reason.strip(), source="llm")

@@ -14,10 +14,11 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from papertrail import db, llm
+from papertrail import activity, db, llm
 from papertrail.answer.generate import ask as answer_question
 from papertrail.evidence.stance import build_evidence_map
 from papertrail.config import get_settings
+from papertrail.ingest import background as details_worker
 from papertrail.ingest.service import IngestError, ingest_pdf
 from papertrail import references as refs
 from papertrail.retrieval.search import remove_document, retrieve, retrieve_per_document
@@ -29,6 +30,7 @@ from papertrail.retrieval.store import close_store
 async def lifespan(app: FastAPI):
     db.init_db()
     reindex.start_if_needed()  # re-embeds stored papers in the background if the model changed
+    details_worker.schedule_missing()  # reads authors of papers uploaded before, when the app is idle
     yield
     close_store()
 
@@ -44,6 +46,15 @@ def index_ready() -> None:
 
 
 READY = [Depends(index_ready)]
+
+
+@app.middleware("http")
+async def mark_activity(request, call_next):
+    """Asking and uploading count as using the app: background model work waits."""
+    if request.method != "GET":
+        activity.touch()
+    return await call_next(request)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -176,6 +187,8 @@ def upload_document(workspace_id: str, file: UploadFile, response: Response) -> 
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
     if result.duplicate:
         response.status_code = status.HTTP_200_OK
+    else:
+        details_worker.schedule([result.document["id"]])  # authors are read once the app is idle
     return {**result.document, "duplicate": result.duplicate}
 
 

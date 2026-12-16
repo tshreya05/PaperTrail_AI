@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     verify_claims: bool = True  # split answers into claims and label each against its sources
     # Questions about the papers themselves (date, venue, authors) are answered from their first pages.
     paper_details: bool = True
+    background_details: bool = True  # read each paper's authors in the background after upload
     # How claims are checked (env PAPERTRAIL_VERIFY_MODE). "batch": all claims of one answer in a
     # single LLM call (official runs). "per_claim": one call per claim, showing the model only that
     # claim's own cited passages; expected to be more accurate, costs one LLM call per claim on CPU.

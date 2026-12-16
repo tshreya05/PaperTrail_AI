@@ -64,6 +64,7 @@ def api(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPERTRAIL_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("PAPERTRAIL_DB_PATH", str(tmp_path / "data" / "test.db"))
     monkeypatch.setenv("PAPERTRAIL_QDRANT_LOCATION", ":memory:")
+    monkeypatch.setenv("PAPERTRAIL_BACKGROUND_DETAILS", "false")  # tests that want it turn it on
     from papertrail.config import get_settings
     from papertrail.ingest import chunk, service
     from papertrail.retrieval import search, store

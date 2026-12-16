@@ -13,7 +13,7 @@ from typing import TypeVar
 import ollama
 from pydantic import BaseModel, ValidationError
 
-from papertrail import db
+from papertrail import activity, db
 from papertrail.config import get_settings
 
 T = TypeVar("T", bound=BaseModel)
@@ -84,7 +84,8 @@ def complete_json(
     last_error: Exception | None = None
     for _ in range(max_retries + 1):
         try:
-            response = _chat_with_reconnect(request)
+            with activity.foreground():  # background work waits while a question uses the model
+                response = _chat_with_reconnect(request)
         except ollama.ResponseError as e:
             raise LLMError(f"Ollama error: {e.error}. Is the model pulled? Try: ollama pull {s.llm_model}") from e
         except ConnectionError as e:

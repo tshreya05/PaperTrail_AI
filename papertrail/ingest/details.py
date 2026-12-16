@@ -23,6 +23,7 @@ Nothing is guessed: a fact the first pages do not state is reported as not state
 import json
 import re
 import sqlite3
+import threading
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -255,20 +256,30 @@ def store(conn: sqlite3.Connection, document_id: str, details: Details) -> None:
     )
 
 
+_locks_guard = threading.Lock()
+_locks: dict[str, threading.Lock] = {}
+
+
+def paper_lock(document_id: str) -> threading.Lock:
+    """One lock per paper: a question and the background reader never ask the model about the
+    same paper at once; whoever comes second finds the details already stored."""
+    with _locks_guard:
+        return _locks.setdefault(document_id, threading.Lock())
+
+
+def complete_one(conn: sqlite3.Connection, document: dict, authors: bool) -> Details | None:
+    """`complete` and, when something new was read, save it and commit at once (the save opens
+    this connection's write lock; the model's response cache, another connection, waits on it)."""
+    with paper_lock(document["id"]):
+        details, changed = complete(document, load(conn, document["id"]), authors)
+        if changed and details is not None:
+            store(conn, document["id"], details)
+            conn.commit()
+    return details
+
+
 def complete_all(conn: sqlite3.Connection, documents: list[dict], authors: bool) -> dict[str, Details | None]:
-    """Details for each document (by id), read from the PDFs where not stored yet, then saved.
-    Everything is read before anything is saved: a save opens this connection's write lock, and
-    the model's response cache (another connection) would wait on it."""
+    """Details for each document (by id), read from the PDFs where not stored yet, and saved."""
     if conn.in_transaction:  # finish this connection's earlier writes, which would block the model's cache
         conn.commit()
-    found: dict[str, Details | None] = {}
-    changed: list[str] = []
-    for doc in documents:
-        found[doc["id"]], was_changed = complete(doc, load(conn, doc["id"]), authors)
-        if was_changed:
-            changed.append(doc["id"])
-    for doc_id in changed:
-        store(conn, doc_id, found[doc_id])
-    if changed:
-        conn.commit()  # release the write lock at once
-    return found
+    return {doc["id"]: complete_one(conn, doc, authors) for doc in documents}

@@ -13,7 +13,7 @@ function Dashboard() {
   const { reading, turns, openReading } = useApp();
   if (reading) return <ReadingView />;
   return (
-    <div className="motion-safe:animate-fade-in">
+    <div className="dash motion-safe:animate-fade-in">
       {turns.length > 0 && (
         <button
           type="button"
@@ -24,7 +24,8 @@ function Dashboard() {
         </button>
       )}
       <Hero />
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-[62fr_38fr]">
+      {/* Two columns only when the cards themselves have room (container query in index.css). */}
+      <div className="dash-grid mt-4 grid grid-cols-1 items-start gap-4">
         <AskCard />
         <EvidenceCard />
       </div>

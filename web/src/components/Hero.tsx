@@ -99,7 +99,7 @@ export function Hero() {
           <Sparkles size={16} /> Start a Research Question <ArrowRight size={16} />
         </button>
       </div>
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] min-[1100px]:block" aria-hidden={false}>
+      <div className="hero-art pointer-events-none absolute inset-y-0 right-0 w-[62%]" aria-hidden={false}>
         <div className="absolute left-[8%] top-[6%] h-[88%] w-[44%]">
           <Illustration />
         </div>

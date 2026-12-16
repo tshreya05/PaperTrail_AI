@@ -65,3 +65,46 @@ input:focus-visible,
 .spinner {
   animation: spin-slow 0.9s linear infinite;
 }
+
+/* Layout decisions follow the space the content actually gets (the window minus the sidebar),
+   so nothing overflows sideways at in-between widths or with browser zoom / display scaling. */
+.dash {
+  container-type: inline-size;
+}
+@container (min-width: 1040px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+}
+.hero-art {
+  display: none;
+}
+@container (min-width: 860px) {
+  .hero-art {
+    display: block;
+  }
+}
+
+/* Thin, quiet scroll bars: visible when needed, not a heavy grey bar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(91, 63, 217, 0.28) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(91, 63, 217, 0.28);
+  border-radius: 9999px;
+}
+/* The sidebar is sized to fit; if a very short window still clips it, it scrolls without a bar. */
+.sidebar-scroll {
+  scrollbar-width: none;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}

@@ -42,7 +42,7 @@ afterEach(() => vi.unstubAllGlobals());
 it("names the workspace and its paper count, and deletes only after confirming", async () => {
   const deletes = mockFetch();
   render(<App />);
-  await screen.findByText("Urban Green Spaces and Temperature.pdf");
+  await screen.findByTitle("Papers Analyzed: 3"); // the workspace and its papers have loaded
 
   let { user, dialog } = await openDeleteDialog();
   expect(dialog).toHaveTextContent("Delete “Climate Research Library”? It holds 3 papers.");
@@ -64,7 +64,7 @@ it("names the workspace and its paper count, and deletes only after confirming",
 it("keeps the dialog open and shows the error if deleting fails", async () => {
   mockFetch(500);
   render(<App />);
-  await screen.findByText("Urban Green Spaces and Temperature.pdf");
+  await screen.findByTitle("Papers Analyzed: 3"); // the workspace and its papers have loaded
   const { user, dialog } = await openDeleteDialog();
   await user.click(within(dialog).getByRole("button", { name: "Delete workspace" }));
   expect(await within(dialog).findByRole("alert")).toHaveTextContent("Database is locked");

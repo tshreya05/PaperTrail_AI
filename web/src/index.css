@@ -66,22 +66,48 @@ input:focus-visible,
   animation: spin-slow 0.9s linear infinite;
 }
 
-/* Layout decisions follow the space the content actually gets (the window minus the sidebar),
-   so nothing overflows sideways at in-between widths or with browser zoom / display scaling. */
-.dash {
+/* Layout decisions follow the space the content actually gets, so nothing overflows sideways
+   at in-between widths or with browser zoom / display scaling. */
+main {
   container-type: inline-size;
 }
-@container (min-width: 1040px) {
+.dash-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 1000px) {
   .dash-grid {
-    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
+}
+/* Banner: text and search on the left, picture and feature chips on the right when there is room. */
+.hero {
+  grid-template-columns: minmax(0, 1fr);
 }
 .hero-art {
   display: none;
 }
-@container (min-width: 860px) {
+@container (min-width: 1080px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
   .hero-art {
     display: block;
+  }
+}
+/* Top navigation: labels give way to icons, then the brand text, as space runs out. */
+@container (max-width: 1180px) {
+  .topnav .nav-label {
+    display: none;
+  }
+}
+@container (max-width: 720px) {
+  .topnav .nav-brand {
+    display: none;
+  }
+}
+@container (max-width: 600px) {
+  .search-scope {
+    display: none;
   }
 }
 
@@ -100,11 +126,4 @@ input:focus-visible,
 *::-webkit-scrollbar-thumb {
   background: rgba(91, 63, 217, 0.28);
   border-radius: 9999px;
-}
-/* The sidebar is sized to fit; if a very short window still clips it, it scrolls without a bar. */
-.sidebar-scroll {
-  scrollbar-width: none;
-}
-.sidebar-scroll::-webkit-scrollbar {
-  display: none;
 }

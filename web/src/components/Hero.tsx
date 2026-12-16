@@ -1,5 +1,6 @@
 import { ArrowRight, Link2, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { useApp } from "../state";
+import { PassageSearch } from "./TopBar";
 
 function Illustration() {
   return (
@@ -61,63 +62,53 @@ function Illustration() {
   );
 }
 
-function Chip({ icon, children, className }: { icon: React.ReactNode; children: React.ReactNode; className: string }) {
+function Chip({ icon, title, sub }: { icon: React.ReactNode; title: string; sub: string }) {
   return (
-    <div className={`absolute flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/70 px-3 py-2 text-[12px] font-medium leading-tight shadow-card backdrop-blur ${className}`}>
+    <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 py-3 shadow-card backdrop-blur">
       {icon}
-      <span>{children}</span>
+      <div className="leading-tight">
+        <div className="text-[14px] font-semibold">{title}</div>
+        <div className="text-[12px] text-muted">{sub}</div>
+      </div>
     </div>
   );
 }
 
+/** Welcome, passage search and what the app does. */
 export function Hero() {
-  const app = useApp();
+  const { displayName, turns, openReading } = useApp();
   return (
-    <section
-      aria-label="Introduction"
-      className="relative mt-4 overflow-hidden rounded-2xl border border-line px-7 py-5 shadow-card min-h-[150px]"
-      style={{ background: "linear-gradient(110deg, #EDE9FE 0%, #E9E3FF 100%)" }}
-    >
-      <div className="relative z-10 max-w-[520px]">
-        <span className="mb-3 inline-flex items-center gap-1.5 rounded-lg bg-white/60 px-3 py-1 text-xs font-semibold text-primary">
-          <Sparkles size={13} /> AI-Powered Research Assistant
+    <section aria-label="Introduction" className="hero relative mt-6 grid items-center gap-6">
+      <div className="relative z-10 min-w-0">
+        <span className="mb-3 inline-flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/60 px-3 py-1.5 text-[13px] font-semibold text-primary-dark shadow-card">
+          <Sparkles size={14} /> AI-Powered Research Assistant
         </span>
-        <h2 className="text-[28px] font-bold leading-tight">
-          Ask. Verify. <span className="text-primary">Explore.</span>
-        </h2>
-        <p className="mt-2 max-w-[420px] text-[15px] text-ink/80">
-          Get grounded answers with citations, verify claims, and explore cross-paper evidence.
-        </p>
-        <button
-          type="button"
-          className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-dark to-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:opacity-95"
-          onClick={() => {
-            app.setPage("workspace");
-            setTimeout(app.focusQuestion, 0);
-          }}
-        >
-          <Sparkles size={16} /> Start a Research Question <ArrowRight size={16} />
-        </button>
+        <h1 className="text-[34px] font-extrabold leading-tight tracking-tight min-[1200px]:text-[40px]">
+          Welcome back, <span className="text-primary">{displayName}!</span> <span aria-hidden>👋</span>
+        </h1>
+        <p className="mt-1 text-[16px] text-ink/70">Turn your research papers into verified insights.</p>
+        <div className="mt-5 max-w-[760px]">
+          <PassageSearch />
+        </div>
+        {turns.length > 0 && (
+          <button
+            type="button"
+            onClick={openReading}
+            className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium text-primary-dark shadow-card hover:bg-white"
+          >
+            Return to reading mode ({turns.length} {turns.length === 1 ? "question" : "questions"}) <ArrowRight size={16} />
+          </button>
+        )}
       </div>
-      <div className="hero-art pointer-events-none absolute inset-y-0 right-0 w-[62%]" aria-hidden={false}>
-        <div className="absolute left-[8%] top-[6%] h-[88%] w-[44%]">
+      <div className="hero-art pointer-events-none relative h-[230px]" aria-hidden>
+        <div className="absolute inset-y-0 left-0 w-[58%]">
           <Illustration />
         </div>
-        <Chip className="right-[14%] top-[12%]" icon={<CheckCircle2 size={22} className="text-teal-600" />}>
-          Cited Answers
-          <br />
-          with Sources
-        </Chip>
-        <Chip className="right-[6%] top-[38%]" icon={<ShieldCheck size={22} className="text-contradicts" />}>
-          Claim Verification
-          <br />
-          <span className="text-[10px] font-normal text-muted">(Supported / Contradicted)</span>
-        </Chip>
-        <Chip className="right-[16%] top-[64%]" icon={<Link2 size={22} className="text-primary" />}>
-          Cross-Paper
-          <br />
-          Evidence Map
-        </Chip>
+        <div className="absolute right-0 top-1/2 flex w-[42%] min-w-[200px] -translate-y-1/2 flex-col gap-3">
+          <Chip icon={<CheckCircle2 size={24} className="shrink-0 text-teal-600" />} title="Cited Answers" sub="with Sources" />
+          <Chip icon={<ShieldCheck size={24} className="shrink-0 text-contradicts" />} title="Claim Verification" sub="Supported / Contradicted" />
+          <Chip icon={<Link2 size={24} className="shrink-0 text-primary" />} title="Cross-Paper" sub="Evidence Map" />
+        </div>
       </div>
     </section>
   );

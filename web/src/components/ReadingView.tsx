@@ -26,7 +26,7 @@ const LABEL = {
 export function ReadingView() {
   const { closeReading, workspace } = useApp();
   return (
-    <div className="mt-3 flex h-[calc(100vh-6rem)] min-h-[520px] flex-col motion-safe:animate-fade-in">
+    <div className="mt-3 flex h-[calc(100vh-7.5rem)] min-h-[520px] flex-col motion-safe:animate-fade-in">
       <div className="mb-3 flex items-center gap-3">
         <button
           type="button"

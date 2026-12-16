@@ -193,10 +193,10 @@ export function AskCard() {
   const q = question.trim();
 
   return (
-    <section className="card !p-5 flex flex-col gap-3" aria-label="Ask a Question">
+    <section className="card !p-6 flex flex-col gap-4" aria-label="Ask a Question">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-bold">
-          <MessageSquare size={20} className="text-primary" /> Ask a Question
+        <h2 className="flex items-center gap-3 text-xl font-bold">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100"><MessageSquare size={21} className="text-primary" /></span> Ask a Question
         </h2>
         <SmallSelect
           label="Select workspace"
@@ -220,15 +220,15 @@ export function AskCard() {
           void app.runAsk(question);
         }}
       >
-        <div className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5">
-          <Sparkles size={16} className="text-primary" />
+        <div className="flex flex-1 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 shadow-sm focus-within:border-primary/40">
+          <Sparkles size={18} className="text-primary" />
           <input
             ref={(el) => app.registerQuestionInput(el)}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             aria-label="Your question"
-            placeholder="e.g. How do urban green spaces affect temperature?"
-            className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted"
+            placeholder="e.g. When were both the papers published?"
+            className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted"
           />
         </div>
         <button
@@ -236,7 +236,7 @@ export function AskCard() {
           aria-label="Send question"
           disabled={disabled || !q}
           title={busy ? "A request is already running" : "Ask"}
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ArrowRight size={18} />
         </button>

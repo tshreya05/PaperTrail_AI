@@ -5,7 +5,7 @@ import { useApp } from "../state";
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex-1 rounded-xl bg-canvas px-2 py-2 text-center">
+    <div className="flex-1 rounded-xl bg-canvas px-2 py-2 text-center" title={`${label}: ${value}`}>
       <div className="text-xl font-bold leading-tight">{value}</div>
       <div className="text-[11px] text-ink/70">{label}</div>
     </div>

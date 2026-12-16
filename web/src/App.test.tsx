@@ -35,7 +35,7 @@ function mockFetch(overrides: Record<string, Handler> = {}) {
 
 async function ready() {
   render(<App />);
-  await screen.findByText("Urban Green Spaces and Temperature.pdf");
+  await screen.findByTitle("Papers Analyzed: 3"); // the workspace and its papers have loaded
   await screen.findByText("Model ready");
 }
 
@@ -181,6 +181,7 @@ describe("content rules", () => {
   it("has no paid-tier wording, accuracy figure or hardcoded person", async () => {
     mockFetch();
     await ready();
+    expect(document.body.textContent).toContain("Welcome back, Researcher!"); // the dashboard greeting
     await ask();
     await screen.findByRole("button", { name: "[Paper 1, p. 4]" });
     const text = document.body.textContent ?? "";
@@ -189,7 +190,6 @@ describe("content rules", () => {
     expect(text).not.toMatch(/accuracy/i);
     expect(text).not.toMatch(/92\s?%/);
     expect(text).not.toMatch(/Shreya|@email\.com/);
-    expect(text).toContain("Welcome back, Researcher!");
   });
 });
 

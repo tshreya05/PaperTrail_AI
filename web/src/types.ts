@@ -161,6 +161,7 @@ export interface EvaluationLatest {
   run: string;
   model: string | null;
   started_at: string | null;
+  matches_app?: boolean; // false: no official run used the app's current settings
   metrics: {
     questions_scored: number;
     refusal: Record<string, EvalRate>;

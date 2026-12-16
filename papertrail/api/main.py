@@ -451,11 +451,32 @@ def _failure_sections() -> list[dict]:
     return sections
 
 
+# Settings that change what an answer is; paths, device, caching and checks done separately do not.
+ANSWER_SETTINGS = (
+    "llm_model", "answer_prompt_version", "embedding_model", "chunk_tokens", "chunk_overlap", "top_k",
+    "min_relevance", "retrieval_mode", "hybrid_candidates", "rrf_k", "max_chunks_per_paper",
+    "named_paper_retrieval", "subquestion_retrieval", "multi_paper_fusion", "multi_paper_top_k", "reranker_model",
+)
+
+
+def _matches_app(cfg: dict) -> bool:
+    """True when the run answered with the app's current settings (a setting the run did not
+    record had not been added yet, so it is not compared)."""
+    run, app_now = cfg.get("settings"), get_settings().snapshot()
+    if not isinstance(run, dict):
+        return False
+    return all(run[k] == app_now.get(k) for k in ANSWER_SETTINGS if k in run)
+
+
 @app.get("/evaluation/latest")
 def evaluation_latest() -> dict:
-    """Metrics of the newest official run: config.json says "reportable": true, metrics.json exists.
-    Post-evaluation re-runs (config "post_eval": true) are partial and are not the official result."""
-    best: tuple[str, Path, dict] | None = None
+    """Metrics of the newest official run made with the app's current settings, so the page
+    describes the app as it is (a rejected experiment run later must not replace it). If no
+    official run matches, the newest official one, marked matches_app: false.
+
+    Official: config.json says "reportable": true and metrics.json exists. Post-evaluation
+    re-runs (config "post_eval": true) are partial and are not the official result."""
+    best: dict[bool, tuple[str, Path, dict]] = {}
     if EVAL_RESULTS.is_dir():
         for folder in EVAL_RESULTS.iterdir():
             cfg_path, metrics_path = folder / "config.json", folder / "metrics.json"
@@ -467,17 +488,20 @@ def evaluation_latest() -> dict:
                 continue
             if cfg.get("reportable") is not True or cfg.get("post_eval"):
                 continue
-            key = _run_started(folder)
-            if best is None or key > best[0]:
-                best = (key, folder, cfg)
-    if best is None:
+            key, match = _run_started(folder), _matches_app(cfg)
+            for group in {True, False} if match else {False}:
+                if group not in best or key > best[group][0]:
+                    best[group] = (key, folder, cfg)
+    chosen = best.get(True) or best.get(False)
+    if chosen is None:
         raise HTTPException(404, "No reportable evaluation run found")
-    _, folder, cfg = best
+    _, folder, cfg = chosen
     metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
     return {
         "run": folder.name,
         "model": metrics.get("model") or cfg.get("settings", {}).get("llm_model"),
         "started_at": cfg.get("started_at"),
+        "matches_app": True in best,
         "metrics": metrics,
         "failures": _failure_sections(),
     }

@@ -73,3 +73,28 @@ def test_evaluation_latest(api, tmp_path, monkeypatch):
     assert body["run"] == "eval-20261127-090733"
     assert body["metrics"]["questions_scored"] == 3
     assert body["model"] == "m"
+
+
+def test_evaluation_prefers_the_run_made_with_the_apps_settings(api, tmp_path, monkeypatch):
+    """A rejected experiment run later (fusion on) must not replace the app's own result."""
+    from papertrail.config import get_settings
+
+    results = tmp_path / "eval" / "results"
+    monkeypatch.setattr(main, "EVAL_RESULTS", results)
+    app_settings = get_settings().snapshot()
+    _make_run(results, "colab-m3-on-v5set-20261216-034238",
+              {"reportable": True, "started_at": "2026-12-16T03:42:38", "settings": {**app_settings, "data_dir": "/content/x", "embedding_device": "cuda"}})
+    _make_run(results, "colab-m3fusion-on-v5set-20261216-035453",
+              {"reportable": True, "started_at": "2026-12-16T03:54:53", "settings": {**app_settings, "multi_paper_fusion": True}})
+    body = api.get("/evaluation/latest").json()
+    assert body["run"] == "colab-m3-on-v5set-20261216-034238" and body["matches_app"] is True
+
+
+def test_evaluation_falls_back_to_newest_and_says_so(api, tmp_path, monkeypatch):
+    from papertrail.config import get_settings
+
+    results = tmp_path / "eval" / "results"
+    monkeypatch.setattr(main, "EVAL_RESULTS", results)
+    _make_run(results, "old-20261201-000000", {"reportable": True, "settings": {**get_settings().snapshot(), "embedding_model": "other"}})
+    body = api.get("/evaluation/latest").json()
+    assert body["run"] == "old-20261201-000000" and body["matches_app"] is False

@@ -192,11 +192,16 @@ export function EvaluationPage() {
   const m = data?.metrics;
   return (
     <div>
-      <PageTitle title="Evaluation" sub="Official results from the frozen question set." />
+      <PageTitle title="Evaluation" sub="Official results from the frozen question set, made with the app’s current settings." />
       {err && <div role="alert" className="rounded-lg bg-canvas p-4 text-sm text-muted">No official evaluation run is available. ({err})</div>}
       {!data && !err && <Spinner />}
       {data && m && (
         <>
+          {data.matches_app === false && (
+            <div role="note" className="mb-4 rounded-lg bg-unaddressed-bg px-4 py-2 text-sm text-ink">
+              No official run used the app's current settings, so these results describe an earlier configuration.
+            </div>
+          )}
           <p className="mb-4 text-sm text-muted">
             Run <code className="rounded bg-white px-1.5 py-0.5 text-ink">{data.run}</code> · model {data.model ?? "unknown"} · {m.questions_scored} questions scored
           </p>

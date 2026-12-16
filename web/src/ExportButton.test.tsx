@@ -1,41 +1,121 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
-import { ExportButton } from "./components/ExportButton";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import App from "./App";
 import fx from "./test/fixtures.json";
-import type { AskResponse } from "./types";
+import type { Reference } from "./types";
 
+const ref = (over: Partial<Reference>): Reference => ({
+  document_id: "d1", key: "k", entry_type: "article", title: "T", authors: [], year: "", month: "", venue: "",
+  fields: {}, arxiv_id: "", note: "", missing: [], authors_error: false, text: "", bibtex: "", ...over,
+});
+const REFS = {
+  entries: [
+    ref({ document_id: "d1", text: "Ana Ruiz (2021). Urban Green Spaces and Temperature. Urban Climate, 4(2)." }),
+    ref({ document_id: "d2", text: "Climate Change Impacts.", missing: ["year", "venue"], authors_error: true }),
+  ],
+  bibtex: "% References exported from PaperTrail AI\n\n@article{ruiz2021urban,\n}\n",
+};
+
+const RealURL = URL;
+const bodies: unknown[] = [];
+const files: { name: string; type: string; text: Promise<string> }[] = [];
+
+function readBlob(b: Blob) {
+  return new Promise<string>((resolve) => {
+    const r = new FileReader(); // jsdom's Blob has no .text()
+    r.onload = () => resolve(r.result as string);
+    r.readAsText(b);
+  });
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  bodies.length = files.length = 0;
+  const routes: Record<string, () => unknown> = {
+    "GET /health": () => fx.health,
+    "GET /workspaces": () => fx.workspaces,
+    "GET /workspaces/w1/documents": () => fx.documents,
+    "GET /workspaces/w1/runs": () => fx.runs,
+    "POST /workspaces/w1/ask": () => fx.answer,
+    "POST /workspaces/w1/evidence-map": () => fx.evidence,
+    "POST /workspaces/w1/references": () => REFS,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const key = `${init?.method ?? "GET"} ${new RealURL(url, "http://x").pathname}`;
+      if (key.endsWith("/references")) bodies.push(JSON.parse(init!.body as string));
+      const h = routes[key];
+      return h ? new Response(JSON.stringify(h()), { status: 200 }) : new Response("{}", { status: 404 });
+    }),
+  );
+  let last: Blob;
+  // jsdom has no object URLs: stand in for them.
+  vi.stubGlobal(
+    "URL",
+    Object.assign(Object.create(URL), URL, {
+      createObjectURL: (b: Blob) => ((last = b), "blob:x"),
+      revokeObjectURL: () => {},
+    }),
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    files.push({ name: this.download, type: last.type, text: readBlob(last) });
+  });
+});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
-it("downloads the answer as papertrail-answer-<slug>.md", async () => {
-  const blobs: Blob[] = [];
-  // jsdom has no object URLs: stand in for them.
-  vi.stubGlobal(
-    "URL",
-    Object.assign(Object.create(URL), URL, {
-      createObjectURL: (b: Blob) => (blobs.push(b), "blob:x"),
-      revokeObjectURL: () => {},
-    }),
-  );
-  const names: string[] = [];
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    names.push(this.download);
-  });
+async function answered() {
+  render(<App />);
+  await screen.findByTitle("Papers Analyzed: 3");
+  await screen.findByText("Model ready");
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText("Your question"), "How do urban green spaces affect temperature?");
+  await user.click(screen.getByRole("button", { name: "Send question" }));
+  await screen.findAllByText("Urban Green Spaces and Temperature");
+  return user;
+}
 
-  render(<ExportButton answer={fx.answer as AskResponse} />);
-  await userEvent.setup().click(screen.getByRole("button", { name: "Export answer as Markdown" }));
+it("exports the answer as Markdown with a reference list for the cited papers", async () => {
+  const user = await answered();
+  await user.click(screen.getAllByRole("button", { name: "Export" })[0]);
+  await user.click(screen.getByRole("menuitem", { name: /Answer with quotes and references/ }));
 
-  expect(names).toEqual(["papertrail-answer-how-do-urban-green-spaces-affect.md"]);
-  expect(blobs[0].type).toBe("text/markdown");
-  const text = await new Promise<string>((resolve) => {
-    const r = new FileReader(); // jsdom's Blob has no .text()
-    r.onload = () => resolve(r.result as string);
-    r.readAsText(blobs[0]);
-  });
-  expect(text).toContain("# How do urban green spaces affect temperature?");
+  await waitFor(() => expect(files).toHaveLength(1));
+  expect(bodies).toEqual([{ document_ids: ["d1", "d2"] }]); // only the cited papers, in citation order
+  expect(files[0].name).toBe("papertrail-answer-how-do-urban-green-spaces-affect.md");
+  const text = await files[0].text;
   expect(text).toContain("[Urban Green Spaces and Temperature, p. 4]");
-  expect(text).toContain("## Sources");
+  expect(text).toContain(
+    "## References\n\n- Ana Ruiz (2021). Urban Green Spaces and Temperature. Urban Climate, 4(2).\n" +
+      "- Climate Change Impacts. *(its first pages do not state its year or venue; its authors could not be read just now)*\n",
+  );
+  expect(await screen.findByText(/Saved papertrail-answer-how-do-urban-green-spaces-affect\.md\. 1 of 2 papers don’t state everything/)).toBeInTheDocument();
+});
+
+it("exports the cited papers as BibTeX", async () => {
+  const user = await answered();
+  await user.click(screen.getAllByRole("button", { name: "Export" })[0]);
+  await user.click(screen.getByRole("menuitem", { name: /BibTeX for the cited papers \(\.bib\) · 2/ }));
+
+  await waitFor(() => expect(files).toHaveLength(1));
+  expect(files[0]).toMatchObject({ name: "how-do-urban-green-spaces-affect-references.bib", type: "application/x-bibtex" });
+  expect(await files[0].text).toBe(REFS.bibtex);
+  expect(await screen.findByText(/export again to retry/)).toBeInTheDocument();
+});
+
+it("exports every paper in the workspace as BibTeX from My Papers", async () => {
+  render(<App />);
+  await screen.findByTitle("Papers Analyzed: 3");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "My Papers" }));
+  await user.click(await screen.findByRole("button", { name: /Export BibTeX/ }));
+
+  await waitFor(() => expect(files).toHaveLength(1));
+  expect(bodies).toEqual([{ document_ids: null }]); // the whole workspace
+  expect(files[0].name).toBe("climate-research-library-references.bib");
+  expect(await screen.findByText(/Saved climate-research-library-references\.bib \(2 papers\)/)).toBeInTheDocument();
 });

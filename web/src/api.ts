@@ -1,4 +1,4 @@
-import type { AskResponse, Doc, EvaluationLatest, EvidenceMap, Health, HighlightSpan, RunSummary, SearchHit, Workspace } from "./types";
+import type { AskResponse, Doc, EvaluationLatest, EvidenceMap, Health, HighlightSpan, References, RunSummary, SearchHit, Workspace } from "./types";
 
 const BASE: string =
   import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "");
@@ -125,6 +125,9 @@ export const api = {
     ),
   search: (ws: string, question: string) =>
     request<SearchHit[]>("POST", `/workspaces/${ws}/search`, { question, k: 5 }),
+  /** Reading a paper's authors the first time takes a model call (about 15 s a paper), so this is a slow call. */
+  references: (ws: string, documentIds?: string[]) =>
+    request<References>("POST", `/workspaces/${ws}/references`, { document_ids: documentIds ?? null }, SLOW_MS),
   runs: (ws: string, limit = 50) => request<RunSummary[]>("GET", `/workspaces/${ws}/runs?limit=${limit}`),
   evaluation: () => request<EvaluationLatest>("GET", "/evaluation/latest"),
   highlights: (documentId: string, page: number, texts: { kind: "passage" | "quote"; text: string }[]) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerToMarkdown, escapeMarkdown, exportFileName } from "./exportMarkdown";
+import { answerToMarkdown, bibFileName, escapeMarkdown, exportFileName } from "./exportMarkdown";
 import fx from "./test/fixtures.json";
 import type { AskResponse } from "./types";
 
@@ -91,5 +91,12 @@ describe("exportFileName", () => {
     expect(exportFileName("Qu'est-ce que l'attention ? Café / naïve")).toBe("papertrail-answer-qu-est-ce-que-l-attention.md");
     expect(exportFileName("?!")).toBe("papertrail-answer-question.md");
     expect(exportFileName("a".repeat(80))).toBe(`papertrail-answer-${"a".repeat(50)}.md`);
+  });
+});
+
+describe("bibFileName", () => {
+  it("names the file after the workspace or question", () => {
+    expect(bibFileName("Explainable AI")).toBe("explainable-ai-references.bib");
+    expect(bibFileName("?!")).toBe("question-references.bib");
   });
 });

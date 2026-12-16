@@ -19,6 +19,7 @@ from papertrail.answer.generate import ask as answer_question
 from papertrail.evidence.stance import build_evidence_map
 from papertrail.config import get_settings
 from papertrail.ingest.service import IngestError, ingest_pdf
+from papertrail import references as refs
 from papertrail.retrieval.search import remove_document, retrieve, retrieve_per_document
 from papertrail.retrieval import reindex
 from papertrail.retrieval.store import close_store
@@ -77,6 +78,10 @@ class PerPaperSearchIn(BaseModel):
     question: str
     k: int = 4
     document_ids: list[str] | None = None
+
+
+class ReferencesIn(BaseModel):
+    document_ids: list[str] | None = None  # None: every paper in the workspace
 
 
 class SearchIn(BaseModel):
@@ -245,6 +250,19 @@ def search_per_paper(workspace_id: str, body: PerPaperSearchIn) -> list[dict]:
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         return [p.to_dict() for p in retrieve_per_document(conn, body.question, workspace_id, body.k, body.document_ids)]
+
+
+# --- References -------------------------------------------------------------
+
+
+@app.post("/workspaces/{workspace_id}/references")
+def references(workspace_id: str, body: ReferencesIn) -> dict:
+    """A reference entry per paper (BibTeX and a one-line reference), from each paper's first pages.
+    The first time a paper's authors are needed the language model reads them (about 15 s a paper)."""
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        found = refs.references(conn, workspace_id, body.document_ids)
+        return {"entries": [refs.to_dict(r) for r in found], "bibtex": refs.to_bibtex(found)}
 
 
 # --- Answering --------------------------------------------------------------

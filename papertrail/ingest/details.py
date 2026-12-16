@@ -253,3 +253,22 @@ def store(conn: sqlite3.Connection, document_id: str, details: Details) -> None:
         "version = excluded.version, details_json = excluded.details_json, created_at = excluded.created_at",
         (document_id, VERSION, json.dumps(asdict(details)), db.now()),
     )
+
+
+def complete_all(conn: sqlite3.Connection, documents: list[dict], authors: bool) -> dict[str, Details | None]:
+    """Details for each document (by id), read from the PDFs where not stored yet, then saved.
+    Everything is read before anything is saved: a save opens this connection's write lock, and
+    the model's response cache (another connection) would wait on it."""
+    if conn.in_transaction:  # finish this connection's earlier writes, which would block the model's cache
+        conn.commit()
+    found: dict[str, Details | None] = {}
+    changed: list[str] = []
+    for doc in documents:
+        found[doc["id"]], was_changed = complete(doc, load(conn, doc["id"]), authors)
+        if was_changed:
+            changed.append(doc["id"])
+    for doc_id in changed:
+        store(conn, doc_id, found[doc_id])
+    if changed:
+        conn.commit()  # release the write lock at once
+    return found

@@ -174,3 +174,27 @@ export interface EvaluationLatest {
   };
   failures: { id: string; title: string; body: string }[];
 }
+
+/** A paper's reference entry, read from its own first pages (POST /workspaces/{id}/references). */
+export interface Reference {
+  document_id: string;
+  key: string;
+  entry_type: string;
+  title: string;
+  authors: string[];
+  year: string;
+  month: string;
+  venue: string;
+  fields: Record<string, string>;
+  arxiv_id: string;
+  note: string;
+  missing: string[]; // "authors", "year", "venue": not stated on the paper's first pages
+  authors_error: boolean; // the model could not be reached to read the authors
+  text: string;
+  bibtex: string;
+}
+
+export interface References {
+  entries: Reference[];
+  bibtex: string;
+}

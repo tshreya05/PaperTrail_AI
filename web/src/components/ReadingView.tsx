@@ -7,7 +7,7 @@ import type { AskResponse, EvidenceMap, HighlightSpan } from "../types";
 import { Spinner, StancePill } from "../ui";
 import { AnswerBanner, AnswerText, RefusalCard, Takeaways } from "./AnswerTab";
 import { Progress } from "./AskCard";
-import { ExportButton } from "./ExportButton";
+import { ExportMenu } from "./ExportButton";
 
 const ZOOMS = [75, 100, 125, 150, 200, 250];
 const RENDER_ZOOM = 2.5; // PDF render scale: sharp text up to ~200% on screen
@@ -516,7 +516,7 @@ function AnswerBlock({ turnId, answer }: { turnId: number; answer: AskResponse }
   const papers = useMemo(() => paperNumbers(answer.citations), [answer]);
   const exportRow = (
     <div className="mb-2 flex justify-end">
-      <ExportButton answer={answer} />
+      <ExportMenu answer={answer} />
     </div>
   );
   if (answer.refused)

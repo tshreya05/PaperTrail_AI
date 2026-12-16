@@ -1,11 +1,11 @@
-import { ArrowRight, Download, MessageSquare, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen, ChevronDown } from "lucide-react";
+import { ArrowRight, MessageSquare, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { citationLabel, paperNumbers } from "../lib";
-import { exportAnswer } from "./ExportButton";
+import { ExportMenu } from "./ExportButton";
 import { useApp, type Tab } from "../state";
 import type { AskStage } from "../api";
 import type { AskResponse } from "../types";
-import { Dropdown, SmallSelect, Spinner } from "../ui";
+import { SmallSelect, Spinner } from "../ui";
 import { AnswerTab, RefusalCard } from "./AnswerTab";
 import { EvidenceRow, NothingMatchedHint, nothingMatched } from "./EvidenceRows";
 import { PassageView } from "./PassageView";
@@ -286,24 +286,9 @@ export function AskCard() {
               );
             })}
           </div>
-          <Dropdown
-            label="Export"
-            align="right"
+          <ExportMenu
+            answer={answer}
             buttonClass="flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-xs font-medium"
-            button={
-              <>
-                <Download size={13} /> Export <ChevronDown size={13} />
-              </>
-            }
-            items={[
-              {
-                key: "md",
-                label: "Markdown (.md)",
-                onSelect: () => {
-                  if (answer) exportAnswer(answer);
-                },
-              },
-            ]}
           />
         </div>
 

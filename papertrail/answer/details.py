@@ -16,7 +16,7 @@ import sqlite3
 
 from papertrail import db
 from papertrail.answer.generate import Answer, Citation, Sentence
-from papertrail.ingest.details import Details, Fact, complete, load, store
+from papertrail.ingest.details import Details, Fact, complete_all
 from papertrail.retrieval.named import detect_named_papers
 
 REFUSAL_NO_DETAILS = "The papers' first pages don't state this."
@@ -154,20 +154,7 @@ def answer_details(conn: sqlite3.Connection, workspace_id: str, question: str, f
     if named:
         docs = [d for d in docs if d["id"] in named]
 
-    if conn.in_transaction:  # finish this connection's earlier writes, which would block the model's cache
-        conn.commit()
-    # Read everything first and save at the end: a save opens this connection's write lock, and
-    # the model's response cache (another connection) would then wait on it.
-    found: dict[str, Details | None] = {}
-    changed: list[str] = []
-    for doc in docs:
-        found[doc["id"]], was_changed = complete(doc, load(conn, doc["id"]), authors="authors" in fields)
-        if was_changed:
-            changed.append(doc["id"])
-    for doc_id in changed:
-        store(conn, doc_id, found[doc_id])
-    if changed:
-        conn.commit()  # release the write lock at once, so a later model call on this connection's behalf can cache
+    found = complete_all(conn, docs, authors="authors" in fields)
 
     sentences: list[Sentence] = []
     citations: list[Citation] = []

@@ -1,9 +1,10 @@
-import { Trash2, Upload } from "lucide-react";
+import { BookMarked, Trash2, Upload } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { Donut } from "../components/EvidenceCard";
 import { EvidenceRow, NothingMatchedHint, nothingMatched } from "../components/EvidenceRows";
 import { Progress } from "../components/AskCard";
+import { ExportStatus, useExport } from "../components/ExportButton";
 import { WorkspacePill } from "../components/TopBar";
 import { useApp } from "../state";
 import type { EvalRate, EvaluationLatest } from "../types";
@@ -23,6 +24,7 @@ function PageTitle({ title, sub, action }: { title: string; sub?: string; action
 
 export function PapersPage() {
   const app = useApp();
+  const exporter = useExport();
   const [err, setErr] = useState<string | null>(null);
   async function remove(id: string, name: string) {
     if (!window.confirm(`Remove "${name}" from this workspace?`)) return;
@@ -44,6 +46,15 @@ export function PapersPage() {
               label="Workspace for My Papers"
               className="max-w-[260px] border border-line bg-white py-2.5 shadow-card hover:bg-violet-50"
             />
+            <button
+              type="button"
+              disabled={exporter.busy || app.docs.length === 0}
+              onClick={() => app.workspace && void exporter.bibtex(undefined, app.workspace.name)}
+              title="Download a BibTeX entry for every paper in this workspace"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink shadow-card hover:bg-violet-50 disabled:opacity-50"
+            >
+              <BookMarked size={16} /> {exporter.busy ? "Exporting…" : "Export BibTeX"}
+            </button>
             <button className="btn-primary" onClick={() => app.setUploadOpen(true)}>
               <Upload size={16} /> Upload papers
             </button>
@@ -51,6 +62,7 @@ export function PapersPage() {
         }
       />
       {err && <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">{err}</div>}
+      {exporter.message && <ExportStatus message={exporter.message} className="-mt-2 mb-3 text-right text-xs" />}
       <div className="card !p-2">
         {app.docs.length === 0 && <p className="p-4 text-sm text-muted">No papers yet. Upload a PDF to start.</p>}
         <ul className="divide-y divide-line">

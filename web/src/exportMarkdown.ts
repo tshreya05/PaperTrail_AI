@@ -1,6 +1,6 @@
 /** Export an answer and its citations as Markdown. Pure functions: built from the /ask response the UI already has. */
 import { parseAnswer } from "./lib";
-import type { AskResponse, Citation } from "./types";
+import type { AskResponse, Citation, Reference } from "./types";
 
 const FLAG_TEXT = {
   unsupported: "unverified: the cited passage does not support this",
@@ -27,6 +27,12 @@ export function exportFileName(question: string): string {
     .match(/[a-z0-9]+/g);
   const slug = (words ?? []).slice(0, 6).join("-").slice(0, 50).replace(/-+$/, "");
   return `papertrail-answer-${slug || "question"}.md`;
+}
+
+/** "<slug>-references.bib" from a workspace name or question. */
+export function bibFileName(name: string): string {
+  const slug = exportFileName(name).replace(/^papertrail-answer-/, "").replace(/\.md$/, "");
+  return `${slug}-references.bib`;
 }
 
 function citationRef(c: Citation | undefined, n: number): string {
@@ -69,7 +75,22 @@ function sentences(finalAnswer: string): ExportSentence[] {
   return out;
 }
 
-export function answerToMarkdown(a: AskResponse): string {
+/** Papers cited by an answer, in the order they are first cited. */
+export function citedDocumentIds(a: AskResponse): string[] {
+  return [...new Set([...a.citations].sort((x, y) => x.n - y.n).map((c) => c.document_id))];
+}
+
+function referenceLine(r: Reference): string {
+  const gaps = r.missing.filter((m) => !(m === "authors" && r.authors_error));
+  const notes = [
+    gaps.length ? `its first pages do not state its ${gaps.join(", ").replace(/, (?=[^,]*$)/, " or ")}` : "",
+    r.authors_error ? "its authors could not be read just now" : "",
+  ].filter(Boolean);
+  return `- ${escapeMarkdown(r.text)}${notes.length ? ` *(${notes.join("; ")})*` : ""}`;
+}
+
+/** The answer as Markdown. `references`, when given, adds a reference list for the cited papers. */
+export function answerToMarkdown(a: AskResponse, references?: Reference[]): string {
   const lines = [`# ${escapeMarkdown(a.question)}`, ""];
 
   if (a.refused) {
@@ -103,6 +124,9 @@ export function answerToMarkdown(a: AskResponse): string {
   for (const c of [...a.citations].sort((x, y) => x.n - y.n)) {
     const section = c.section ? ` (${escapeMarkdown(c.section.split(" > ").slice(-1)[0])})` : "";
     lines.push(`${c.n}. **${escapeMarkdown(c.document_title)}**, p. ${c.page}${section}`, "", `   > ${escapeMarkdown(c.text)}`, "");
+  }
+  if (references && references.length > 0) {
+    lines.push("## References", "", ...references.map(referenceLine), "");
   }
   return lines.join("\n").replace(/\n+$/, "") + "\n";
 }

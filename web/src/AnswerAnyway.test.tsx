@@ -70,8 +70,9 @@ it("re-asks with force=true from a threshold refusal and shows a low-confidence 
 
   await user.click(button);
   await waitFor(() => expect(bodies).toHaveLength(2));
-  expect(bodies[0]).toEqual({ question: "Do parks cool cities?", verify: true, policy: "flag" }); // default request unchanged
-  expect(bodies[1]).toEqual({ question: "Do parks cool cities?", verify: true, policy: "flag", force: true });
+  const id = { request_id: expect.any(String) }; // every question can be stopped
+  expect(bodies[0]).toEqual({ question: "Do parks cool cities?", verify: true, policy: "flag", ...id }); // default request unchanged
+  expect(bodies[1]).toEqual({ question: "Do parks cool cities?", verify: true, policy: "flag", force: true, ...id });
 
   const banners = await screen.findAllByRole("alert");
   const low = banners.find((b) => b.textContent?.includes("Low confidence"));

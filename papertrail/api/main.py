@@ -14,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from papertrail import activity, db, llm
+from papertrail import activity, cancel, db, llm
 from papertrail.answer.followup import Turn as FollowUpTurn
 from papertrail.answer.generate import ask as answer_question
 from papertrail.evidence.stance import build_evidence_map
@@ -75,6 +75,7 @@ class WorkspaceIn(BaseModel):
 
 class AskIn(BaseModel):
     question: str
+    request_id: str | None = None  # lets POST /requests/{id}/cancel stop it
     history: list[FollowUpTurn] | None = None  # earlier turns, oldest first, for follow-up questions
     k: int | None = None
     verify: bool | None = None  # default: settings.verify_claims
@@ -84,6 +85,7 @@ class AskIn(BaseModel):
 
 class EvidenceMapIn(BaseModel):
     question: str
+    request_id: str | None = None  # lets POST /requests/{id}/cancel stop it
     k: int = 4
     document_ids: list[str] | None = None
 
@@ -357,11 +359,25 @@ def ask(workspace_id: str, body: AskIn) -> dict:
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         try:
-            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify, force=body.force,
-                                     history=_history(body))
+            with cancel.request(body.request_id):
+                answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify, force=body.force,
+                                         history=_history(body))
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
+        except cancel.Cancelled:
+            raise HTTPException(STOPPED, "Stopped.") from None
     return answer.to_dict(policy)
+
+
+STOPPED = 499  # the client stopped the request (nginx's "client closed request")
+
+
+@app.post("/requests/{request_id}/cancel")
+def cancel_request(request_id: str) -> dict:
+    """Stop a running /ask, /ask-stream or /evidence-map request started with this request_id.
+    Its model call stops mid-answer and nothing is saved. A request that has not started yet
+    is stopped as soon as it starts."""
+    return {"running": cancel.cancel(request_id)}
 
 
 MAX_HISTORY = 3
@@ -393,14 +409,17 @@ def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
         _require_workspace(conn, workspace_id)
 
     events: queue.Queue = queue.Queue()
+    request_id = body.request_id or db.new_id()  # without one, closing the stream still stops it
 
     def run() -> None:
         try:
-            with db.session() as conn:  # SQLite connections stay in the thread that made them
+            with cancel.request(request_id), db.session() as conn:  # SQLite connections stay in their thread
                 answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify,
                                          progress=lambda stage: events.put(_sse("stage", {"stage": stage})),
                                          history=_history(body))
             events.put(_sse("result", answer.to_dict(policy)))
+        except cancel.Cancelled:
+            events.put(_sse("error", {"status": STOPPED, "detail": "Stopped."}))
         except llm.LLMError as e:
             events.put(_sse("error", {"status": 503, "detail": str(e)}))
         except Exception as e:  # never leave the client waiting on a dead stream
@@ -411,8 +430,14 @@ def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
     threading.Thread(target=run, daemon=True).start()
 
     def stream():
-        while (item := events.get()) is not None:
-            yield item
+        finished = False
+        try:
+            while (item := events.get()) is not None:
+                yield item
+            finished = True
+        finally:
+            if not finished:  # the client went away (closed the page, or stopped): stop the model too
+                cancel.cancel(request_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -432,9 +457,12 @@ def evidence_map(workspace_id: str, body: EvidenceMapIn) -> dict:
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         try:
-            return build_evidence_map(conn, workspace_id, question, k=body.k, document_ids=body.document_ids).to_dict()
+            with cancel.request(body.request_id):
+                return build_evidence_map(conn, workspace_id, question, k=body.k, document_ids=body.document_ids).to_dict()
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
+        except cancel.Cancelled:
+            raise HTTPException(STOPPED, "Stopped.") from None
 
 
 # --- Read-only routes for the web UI ----------------------------------------

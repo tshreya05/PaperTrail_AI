@@ -66,7 +66,12 @@ describe("answer", () => {
       expect.stringContaining("/documents/d1/pages/4.png"),
     );
     const post = calls.find((c) => c.path === "/workspaces/w1/ask")!;
-    expect(post.body).toEqual({ question: "How do urban green spaces affect temperature?", verify: true, policy: "flag" });
+    expect(post.body).toEqual({
+      question: "How do urban green spaces affect temperature?",
+      verify: true,
+      policy: "flag",
+      request_id: expect.any(String), // lets the Stop button cancel it on the server
+    });
   });
 
   it("shows an amber banner and tag when claims are unverified", async () => {
@@ -104,7 +109,7 @@ describe("answer", () => {
     expect(screen.queryByText(/Answer grounded/)).not.toBeInTheDocument();
   });
 
-  it("shows progress and disables send while a request is pending, keeping the previous result", async () => {
+  it("shows progress and offers Stop instead of send while a request is pending, keeping the previous result", async () => {
     let release: (v: unknown) => void = () => {};
     let n = 0;
     mockFetch({
@@ -118,7 +123,8 @@ describe("answer", () => {
     await user.click(screen.getByRole("button", { name: "Send question" }));
     expect(await screen.findByText(/Working on your answer/)).toBeInTheDocument();
     expect(screen.getByText(/Retrieving passages → Drafting answer → Checking claims/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Send question" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Send question" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Stop" }).length).toBeGreaterThan(0);
     expect(screen.getByText("Busy")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "[Paper 1, p. 4]" })).toBeInTheDocument(); // previous result stays
     release(fx.answer);

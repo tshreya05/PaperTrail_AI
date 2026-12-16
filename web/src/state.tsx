@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, ApiError, askStream, StreamServerError, type AskStage } from "./api";
+import { api, ApiError, askStream, StoppedError, StreamServerError, type AskStage, type Stoppable } from "./api";
 import type { AskResponse, ChatSummary, Doc, EvidenceMap, Health, HistoryTurn, PaperStance, RunSummary, Workspace } from "./types";
 
 export type Page = "workspace" | "papers" | "map" | "history" | "eval" | "settings";
@@ -77,6 +77,10 @@ interface AppState {
   setLimitationsOpen: (b: boolean) => void;
   focusQuestion: () => void;
   registerQuestionInput: (el: HTMLInputElement | null) => void;
+  /** Stop the running question or evidence map: the server stops its model call too. */
+  stop: () => void;
+  /** A stopped question, handed back so the reading view's box can show it for editing. */
+  stoppedQuestion: { text: string; at: number } | null;
   /** Saved chats of the current workspace, most recently used first. */
   chats: ChatSummary[];
   /** The saved chat the reading view's conversation belongs to; null until its first answer is saved. */
@@ -140,6 +144,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const turnsRef = useRef<Turn[]>([]);
   turnsRef.current = turns;
   const [chats, setChats] = useState<ChatSummary[]>([]);
+  const running = useRef<{ requestId: string; ctrl: AbortController } | null>(null);
+  const [stoppedQuestion, setStoppedQuestion] = useState<{ text: string; at: number } | null>(null);
+
+  /** A stoppable request: an id the server knows it by, and an abort signal for this page. */
+  const startRequest = (): Stoppable => {
+    const ctrl = new AbortController();
+    const requestId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    running.current = { requestId, ctrl };
+    return { requestId, signal: ctrl.signal };
+  };
+  const stop = useCallback(() => {
+    const r = running.current;
+    if (!r) return;
+    void api.cancelRequest(r.requestId).catch(() => {}); // the server stops the model; ignore if it already finished
+    r.ctrl.abort();
+  }, []);
   const [chatId, setChatId] = useState<string | null>(null);
   const chatIdRef = useRef<string | null>(null);
   chatIdRef.current = chatId;
@@ -302,18 +322,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setTurns((t) => [...t, { id, question: q.trim(), answer: null, error: null }]);
       setReading(true);
       setBusy({ kind: "ask", question: q, startedAt: Date.now() });
+      const stoppable = startRequest();
       try {
         let a: AskResponse;
         if (opts.force) {
           // "Answer anyway": the streaming endpoint has no force option, so use /ask (no stages).
-          a = await api.ask(wsId, q.trim(), true, history);
+          a = await api.ask(wsId, q.trim(), true, history, stoppable);
         } else {
           try {
-            a = await askStream(wsId, q.trim(), (stage) => setBusy((b) => (b ? { ...b, stage } : b)), history);
+            a = await askStream(wsId, q.trim(), (stage) => setBusy((b) => (b ? { ...b, stage } : b)), history, stoppable);
           } catch (e) {
-            if (e instanceof StreamServerError) throw e; // the server answered with an error: /ask would too
+            if (e instanceof StreamServerError || e instanceof StoppedError) throw e; // /ask would end the same way
             setBusy((b) => (b ? { ...b, stage: undefined } : b)); // streaming failed: fall back, without stages
-            a = await api.ask(wsId, q.trim(), false, history);
+            a = await api.ask(wsId, q.trim(), false, history, stoppable);
           }
         }
         setAnswer(a);
@@ -323,10 +344,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         void refreshRuns();
         void saveTurn(q.trim(), "answer", a);
       } catch (e) {
+        if (e instanceof StoppedError) {
+          // Stopped: the question leaves the conversation and goes back in the box, to edit or drop.
+          const others = turnsRef.current.filter((x) => x.id !== id);
+          setTurns(others);
+          setQuestion(q);
+          if (others.length === 0) setReading(false); // nothing else to read: back to the Ask box
+          else setStoppedQuestion({ text: q, at: Date.now() });
+          return;
+        }
         const msg = (e as Error).message;
         setError(msg);
         setTurns((t) => t.map((x) => (x.id === id ? { ...x, error: msg } : x)));
       } finally {
+        running.current = null;
         setBusy(null);
       }
     },
@@ -382,15 +413,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!wsId || busy || !q.trim()) return;
       setError(null);
       setBusy({ kind: "map", question: q, startedAt: Date.now() });
+      const stoppable = startRequest();
       try {
-        const m = await api.evidenceMap(wsId, q.trim(), opts.documentIds);
+        const m = await api.evidenceMap(wsId, q.trim(), opts.documentIds, stoppable);
         setEvidence({ ...m, asClaim: opts.asClaim });
         setMapFilter(opts.filter ?? null);
         setTab("map");
         void refreshRuns();
       } catch (e) {
-        setError((e as Error).message);
+        if (!(e instanceof StoppedError)) setError((e as Error).message);
       } finally {
+        running.current = null;
         setBusy(null);
       }
     },
@@ -455,6 +488,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDeleteWorkspaceOpen,
     limitationsOpen,
     setLimitationsOpen,
+    stop,
+    stoppedQuestion,
     chats,
     chatId,
     newChat,

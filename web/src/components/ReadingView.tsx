@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Highlighter, History, MessageSquare, MessageSquarePlus, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Square, ChevronLeft, ChevronRight, Highlighter, History, MessageSquare, MessageSquarePlus, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, pageImageUrl } from "../api";
 import { paperNumbers } from "../lib";
@@ -403,10 +403,17 @@ function useHighlights(target: Target | undefined): HighlightSpan[] | undefined 
 // --- Conversation pane -----------------------------------------------------
 
 function ConversationPane() {
-  const { turns, busy, runAsk, workspace } = useApp();
+  const { turns, busy, runAsk, workspace, stop, stoppedQuestion } = useApp();
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement | null>(null);
   const input = useRef<HTMLInputElement | null>(null);
+
+  // A stopped question comes back into the box, ready to edit and send again.
+  useEffect(() => {
+    if (!stoppedQuestion) return;
+    setDraft(stoppedQuestion.text);
+    input.current?.focus();
+  }, [stoppedQuestion]);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
@@ -454,15 +461,27 @@ function ConversationPane() {
             placeholder={workspace ? "Ask a follow-up question…" : "Select a workspace first"}
             className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
-          <button
-            type="submit"
-            aria-label="Send question"
-            disabled={!draft.trim() || !!busy || !workspace}
-            title={busy ? "A request is already running" : "Ask"}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white transition-opacity disabled:opacity-40"
-          >
-            <ArrowRight size={18} />
-          </button>
+          {busy ? (
+            <button
+              type="button"
+              onClick={stop}
+              aria-label="Stop"
+              title="Stop: the question goes back in the box so you can edit it"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white hover:opacity-90"
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              aria-label="Send question"
+              disabled={!draft.trim() || !workspace}
+              title="Ask"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white transition-opacity disabled:opacity-40"
+            >
+              <ArrowRight size={18} />
+            </button>
+          )}
         </div>
         <p className="mt-1.5 text-[11px] text-muted">Follow-ups like “Who wrote it?” use the previous answers; each is searched again in this workspace’s papers.</p>
       </form>

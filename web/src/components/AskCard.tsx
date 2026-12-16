@@ -1,4 +1,4 @@
-import { ArrowRight, MessageSquare, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen } from "lucide-react";
+import { ArrowRight, MessageSquare, Square, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { citationLabel, paperNumbers } from "../lib";
 import { suggestedQuestions } from "../suggestions";
@@ -236,15 +236,27 @@ export function AskCard() {
             className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted"
           />
         </div>
-        <button
-          type="submit"
-          aria-label="Send question"
-          disabled={disabled || !q}
-          title={busy ? "A request is already running" : "Ask"}
-          className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <ArrowRight size={18} />
-        </button>
+        {busy ? (
+          <button
+            type="button"
+            onClick={app.stop}
+            aria-label="Stop"
+            title="Stop: the question goes back in the box so you can edit it"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-ink text-white shadow-lg hover:opacity-90"
+          >
+            <Square size={16} fill="currentColor" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            aria-label="Send question"
+            disabled={disabled || !q}
+            title="Ask"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <ArrowRight size={18} />
+          </button>
+        )}
       </form>
 
       {suggestions.length > 0 && (

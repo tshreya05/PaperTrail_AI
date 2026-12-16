@@ -13,9 +13,31 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, timeoutMs = FAST_MS, form?: FormData): Promise<T> {
+/** The user pressed Stop: the request was cancelled, on the server too. Not an error to show. */
+export class StoppedError extends ApiError {
+  constructor() {
+    super("Stopped.", 499);
+  }
+}
+
+/** Ends `ctrl` when the caller's `signal` (the Stop button) fires. */
+function follow(ctrl: AbortController, signal?: AbortSignal) {
+  if (!signal) return;
+  if (signal.aborted) ctrl.abort();
+  else signal.addEventListener("abort", () => ctrl.abort(), { once: true });
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  timeoutMs = FAST_MS,
+  form?: FormData,
+  signal?: AbortSignal,
+): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  follow(ctrl, signal);
   try {
     const res = await fetch(`${BASE}${path}`, {
       method,
@@ -23,6 +45,7 @@ async function request<T>(method: string, path: string, body?: unknown, timeoutM
       headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
+    if (res.status === 499) throw new StoppedError();
     if (!res.ok) {
       let detail = res.statusText;
       try {
@@ -36,6 +59,7 @@ async function request<T>(method: string, path: string, body?: unknown, timeoutM
     return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
   } catch (e) {
     if (e instanceof ApiError) throw e;
+    if (signal?.aborted) throw new StoppedError();
     if (e instanceof DOMException && e.name === "AbortError") throw new ApiError("The request timed out.", 0);
     throw new ApiError("Cannot reach the PaperTrail API. Is it running?", 0);
   } finally {
@@ -51,20 +75,34 @@ export class StreamServerError extends ApiError {}
 /** POST /ask-stream: call `onStage` for each "stage" event and resolve with the "result" event's payload
  *  (identical to /ask's response). Rejects with StreamServerError for a server "error" event, and with a plain
  *  Error for anything wrong with the stream itself (no body, endpoint missing, connection dropped, no result). */
+/** A request the Stop button can cancel: its id (for the server) and the signal that aborts it here. */
+export interface Stoppable {
+  requestId: string;
+  signal: AbortSignal;
+}
+
 export async function askStream(
   ws: string,
   question: string,
   onStage: (s: AskStage) => void,
   history?: HistoryTurn[],
+  stop?: Stoppable,
 ): Promise<AskResponse> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), SLOW_MS);
+  follow(ctrl, stop?.signal);
   try {
     const res = await fetch(`${BASE}/workspaces/${ws}/ask-stream`, {
       method: "POST",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({ question, verify: true, policy: "flag", ...(history?.length ? { history } : {}) }),
+      body: JSON.stringify({
+        question,
+        verify: true,
+        policy: "flag",
+        ...(history?.length ? { history } : {}),
+        ...(stop ? { request_id: stop.requestId } : {}),
+      }),
     });
     if (res.status === 422) {
       const j = await res.json().catch(() => ({}));
@@ -90,10 +128,16 @@ export async function askStream(
         const payload = data ? JSON.parse(data) : {};
         if (event === "stage") onStage(payload.stage as AskStage);
         else if (event === "result") return payload as AskResponse;
-        else if (event === "error") throw new StreamServerError(payload.detail ?? "Answering failed.", payload.status ?? 500);
+        else if (event === "error") {
+          if (payload.status === 499) throw new StoppedError();
+          throw new StreamServerError(payload.detail ?? "Answering failed.", payload.status ?? 500);
+        }
       }
     }
     throw new Error("stream ended without a result");
+  } catch (e) {
+    if (stop?.signal.aborted) throw new StoppedError();
+    throw e;
   } finally {
     clearTimeout(timer);
   }
@@ -114,19 +158,32 @@ export const api = {
     return request<Doc & { duplicate: boolean }>("POST", `/workspaces/${ws}/documents`, undefined, 10 * 60 * 1000, form);
   },
   deleteDocument: (id: string) => request<void>("DELETE", `/documents/${id}`),
-  ask: (ws: string, question: string, force = false, history?: HistoryTurn[]) =>
+  ask: (ws: string, question: string, force = false, history?: HistoryTurn[], stop?: Stoppable) =>
     request<AskResponse>(
       "POST",
       `/workspaces/${ws}/ask`,
-      { question, verify: true, policy: "flag", ...(force ? { force: true } : {}), ...(history?.length ? { history } : {}) },
+      {
+        question,
+        verify: true,
+        policy: "flag",
+        ...(force ? { force: true } : {}),
+        ...(history?.length ? { history } : {}),
+        ...(stop ? { request_id: stop.requestId } : {}),
+      },
       SLOW_MS,
+      undefined,
+      stop?.signal,
     ),
-  evidenceMap: (ws: string, question: string, documentIds?: string[]) =>
+  /** Stop a running request (see Stoppable): the server stops its model call. */
+  cancelRequest: (requestId: string) => request<{ running: boolean }>("POST", `/requests/${requestId}/cancel`),
+  evidenceMap: (ws: string, question: string, documentIds?: string[], stop?: Stoppable) =>
     request<EvidenceMap>(
       "POST",
       `/workspaces/${ws}/evidence-map`,
-      { question, k: 4, document_ids: documentIds },
+      { question, k: 4, document_ids: documentIds, ...(stop ? { request_id: stop.requestId } : {}) },
       SLOW_MS,
+      undefined,
+      stop?.signal,
     ),
   search: (ws: string, question: string) =>
     request<SearchHit[]>("POST", `/workspaces/${ws}/search`, { question, k: 5 }),

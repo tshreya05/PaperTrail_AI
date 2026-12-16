@@ -140,6 +140,9 @@ class Answer:
     # Set only when force=True answered past the relevance threshold.
     low_confidence: bool = False
     low_confidence_reason: str | None = None
+    # Set only for a follow-up rewritten into a complete question: what the user typed. `question`
+    # is then the rewritten question, which is what was searched and answered.
+    typed_question: str | None = None
 
     @property
     def text(self) -> str:
@@ -180,6 +183,8 @@ class Answer:
             del d["closest_passages"]  # answered responses keep exactly their previous fields
         if not self.low_confidence:  # responses without a forced answer keep exactly their old fields
             del d["low_confidence"], d["low_confidence_reason"]
+        if self.typed_question is None:  # nor do questions that were not rewritten
+            del d["typed_question"]
         return {
             **d,
             "answer": self.text,
@@ -283,6 +288,7 @@ def ask(
     verify: bool | None = None,
     force: bool = False,
     progress: Callable[[str], None] | None = None,
+    history: list | None = None,
 ) -> Answer:
     """force=True skips only the relevance threshold: the model is called even when the best
     passage scores below settings.min_relevance (it may still decline). Such an answer is marked
@@ -290,17 +296,27 @@ def ask(
 
     `progress`, if given, is called with each stage as it starts: "searching", "writing",
     "checking" (only when claims are verified), then "done", or "refused" when retrieval
-    finds nothing relevant enough. It does not change the answer."""
+    finds nothing relevant enough. It does not change the answer.
+
+    `history`, the conversation's earlier turns (papertrail.answer.followup.Turn), lets a
+    follow-up such as "Who wrote it?" be rewritten into a complete question first. Without it
+    the question is answered exactly as typed."""
     report = progress or (lambda stage: None)
     s = get_settings()
     verify = s.verify_claims if verify is None else verify
     started = time.perf_counter()
     report("searching")
+    typed = question
+    if history and s.follow_ups:
+        from papertrail.answer.followup import standalone
+
+        question = standalone(question, history) or question
     details_answer = None
     if s.paper_details:  # "When was it published?", "Who wrote it?": read from the papers' first pages
         from papertrail.answer.details import answer_details, detail_fields
 
-        fields = detail_fields(question)
+        titles = [d.get("title") or "" for d in db.list_documents(conn, workspace_id)]
+        fields = detail_fields(question, titles)
         details_answer = answer_details(conn, workspace_id, question, fields) if fields else None
     chunks = [] if details_answer is not None else retrieve(conn, question, workspace_id, k or s.top_k)
     top = max(c["score"] for c in chunks) if chunks else None  # best cosine (hybrid order is not by cosine)
@@ -324,6 +340,8 @@ def ask(
             answer.low_confidence = True
             answer.low_confidence_reason = f"best passage scored {top:.3f}, below the threshold {s.min_relevance:g}"
 
+    if question != typed:
+        answer.typed_question = typed
     if answer.refused:
         answer.closest_passages = closest_passages(chunks)
     answer.retrieved = [{"chunk_id": c["id"], "page": c["page"], "score": c["score"]} for c in chunks]
@@ -347,6 +365,7 @@ def ask(
             # Only when force=True bypassed the threshold, so default runs are logged as before.
             **({"forced": True, "low_confidence": answer.low_confidence,
                 "low_confidence_reason": answer.low_confidence_reason} if force and below else {}),
+            **({"typed_question": typed} if question != typed else {}),
         },
         claims=answer.claims or None,
         latency_ms=answer.latency_ms,

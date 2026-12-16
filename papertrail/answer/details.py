@@ -17,7 +17,7 @@ import sqlite3
 from papertrail import db
 from papertrail.answer.generate import Answer, Citation, Sentence
 from papertrail.ingest.details import Details, Fact, complete_all
-from papertrail.retrieval.named import detect_named_papers
+from papertrail.retrieval.named import detect_named_papers, short_title
 
 REFUSAL_NO_DETAILS = "The papers' first pages don't state this."
 
@@ -50,9 +50,23 @@ _CONTENT = re.compile(
 )
 
 
-def detail_fields(question: str) -> list[str]:
-    """The details a question asks for ("date", "venue", "authors"), or [] for any other question."""
-    q = " ".join(question.split())
+_QUOTED = re.compile(r'"[^"]+"|“[^”]+”|‘[^’]+’|(?<!\w)\'[^\']+\'(?!\w)')
+
+
+def _without_titles(question: str, titles: list[str]) -> str:
+    """The question with quoted text and the workspace's paper titles taken out, so a title's own
+    words ("Explainable AI Methods", "... Techniques and Solutions") do not decide what is asked."""
+    q = _QUOTED.sub(" ", question)
+    names = {t for title in titles for t in (title, short_title(title)) if t}
+    for name in sorted(names, key=len, reverse=True):
+        q = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " ", q, flags=re.IGNORECASE)
+    return " ".join(q.split())
+
+
+def detail_fields(question: str, titles: list[str] | None = None) -> list[str]:
+    """The details a question asks for ("date", "venue", "authors"), or [] for any other question.
+    `titles`, the workspace's paper titles, are ignored when reading the question."""
+    q = _without_titles(question, titles or [])
     if _CONTENT.search(q):
         return []
     fields = []

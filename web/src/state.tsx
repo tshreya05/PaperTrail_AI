@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, askStream, StreamServerError, type AskStage } from "./api";
-import type { AskResponse, Doc, EvidenceMap, Health, PaperStance, RunSummary, Workspace } from "./types";
+import type { AskResponse, ChatSummary, Doc, EvidenceMap, Health, HistoryTurn, PaperStance, RunSummary, Workspace } from "./types";
 
-export type Page = "workspace" | "papers" | "map" | "eval" | "settings";
+export type Page = "workspace" | "papers" | "map" | "history" | "eval" | "settings";
 export type Tab = "answer" | "claims" | "map" | "sources";
 export type Busy = { kind: "ask" | "map"; question: string; startedAt: number; stage?: AskStage } | null;
 
@@ -77,9 +77,35 @@ interface AppState {
   setLimitationsOpen: (b: boolean) => void;
   focusQuestion: () => void;
   registerQuestionInput: (el: HTMLInputElement | null) => void;
+  /** Saved chats of the current workspace, most recently used first. */
+  chats: ChatSummary[];
+  /** The saved chat the reading view's conversation belongs to; null until its first answer is saved. */
+  chatId: string | null;
+  newChat: () => void;
+  openChat: (id: string) => Promise<void>;
+  deleteChat: (id: string) => Promise<void>;
 }
 
 const Ctx = createContext<AppState | null>(null);
+
+const HISTORY_TURNS = 3;
+
+/** The conversation's last answered questions, oldest first, for understanding a follow-up.
+ *  Evidence maps and failed questions are left out. */
+export function historyFrom(turns: Turn[]): HistoryTurn[] {
+  return turns
+    .filter((t) => t.answer && !t.map)
+    .slice(-HISTORY_TURNS)
+    .map((t) => {
+      const a = t.answer!;
+      const text = a.refused ? `(Not answered: ${a.refusal_reason ?? "the papers do not answer this"})` : a.final_answer;
+      return {
+        question: a.question,
+        answer: text.replace(/\s*\[(\d+|unsupported|contradicted)\]/g, "").trim(),
+        papers: [...new Set(a.citations.map((c) => c.document_title))],
+      };
+    });
+}
 
 export function useApp(): AppState {
   const v = useContext(Ctx);
@@ -111,6 +137,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [deleteWorkspaceOpen, setDeleteWorkspaceOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const turnsRef = useRef<Turn[]>([]);
+  turnsRef.current = turns;
+  const [chats, setChats] = useState<ChatSummary[]>([]);
+  const [chatId, setChatId] = useState<string | null>(null);
+  const chatIdRef = useRef<string | null>(null);
+  chatIdRef.current = chatId;
   const [focus, setFocus] = useState<Focus | null>(null);
   const turnSeq = useRef(0);
   const questionInput = useRef<HTMLInputElement | null>(null);
@@ -180,6 +212,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [wsId]);
 
+  const refreshChats = useCallback(async () => {
+    if (!wsId) return setChats([]);
+    try {
+      setChats(await api.conversations(wsId));
+    } catch {
+      setChats([]);
+    }
+  }, [wsId]);
+
+  /** Save an answered turn to the current chat, starting a chat with the first one. A failed save
+   *  does not touch the answer on screen: the chat just misses that turn. */
+  const saveTurn = useCallback(
+    async (question: string, kind: "answer" | "map", data: unknown) => {
+      if (!wsId) return;
+      try {
+        const current = chatIdRef.current;
+        if (current) await api.addConversationTurn(current, question, kind, data);
+        else {
+          const created = await api.createConversation(wsId, question, kind, data);
+          chatIdRef.current = created.id;
+          setChatId(created.id);
+        }
+        void refreshChats();
+      } catch (e) {
+        console.warn("Could not save this question to the chat history:", e);
+      }
+    },
+    [wsId, refreshChats],
+  );
+
   useEffect(() => {
     setAnswer(null);
     setEvidence(null);
@@ -187,9 +249,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTurns([]);
     setFocus(null);
     setReading(false);
+    setChatId(null);
+    chatIdRef.current = null;
     void refreshDocs();
     void refreshRuns();
-  }, [wsId, refreshDocs, refreshRuns]);
+    void refreshChats();
+  }, [wsId, refreshDocs, refreshRuns, refreshChats]);
 
   // Elapsed-time counter while a request runs.
   useEffect(() => {
@@ -231,6 +296,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (q: string, opts: { force?: boolean } = {}) => {
       if (!wsId || busy || !q.trim()) return;
       const id = ++turnSeq.current;
+      // "Answer anyway" re-asks a question that was already rewritten: no conversation needed.
+      const history = opts.force ? undefined : historyFrom(turnsRef.current);
       setError(null);
       setTurns((t) => [...t, { id, question: q.trim(), answer: null, error: null }]);
       setReading(true);
@@ -239,14 +306,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         let a: AskResponse;
         if (opts.force) {
           // "Answer anyway": the streaming endpoint has no force option, so use /ask (no stages).
-          a = await api.ask(wsId, q.trim(), true);
+          a = await api.ask(wsId, q.trim(), true, history);
         } else {
           try {
-            a = await askStream(wsId, q.trim(), (stage) => setBusy((b) => (b ? { ...b, stage } : b)));
+            a = await askStream(wsId, q.trim(), (stage) => setBusy((b) => (b ? { ...b, stage } : b)), history);
           } catch (e) {
             if (e instanceof StreamServerError) throw e; // the server answered with an error: /ask would too
             setBusy((b) => (b ? { ...b, stage: undefined } : b)); // streaming failed: fall back, without stages
-            a = await api.ask(wsId, q.trim());
+            a = await api.ask(wsId, q.trim(), false, history);
           }
         }
         setAnswer(a);
@@ -254,6 +321,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer: a } : x)));
         if (!a.refused && a.citations.length > 0) setFocus({ turnId: id, cite: 0 });
         void refreshRuns();
+        void saveTurn(q.trim(), "answer", a);
       } catch (e) {
         const msg = (e as Error).message;
         setError(msg);
@@ -262,7 +330,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setBusy(null);
       }
     },
-    [wsId, busy, refreshRuns],
+    [wsId, busy, refreshRuns, saveTurn],
+  );
+
+  const newChat = useCallback(() => {
+    setTurns([]);
+    setFocus(null);
+    setAnswer(null);
+    setError(null);
+    setChatId(null);
+    chatIdRef.current = null;
+  }, []);
+
+  const openChat = useCallback(
+    async (id: string) => {
+      if (busy) return;
+      try {
+        const chat = await api.conversation(id);
+        const restored: Turn[] = chat.turns.map((t) =>
+          t.kind === "map"
+            ? { id: ++turnSeq.current, question: t.question, answer: null, error: null, map: t.data as EvidenceMap }
+            : { id: ++turnSeq.current, question: t.question, answer: t.data as AskResponse, error: null },
+        );
+        setTurns(restored);
+        setChatId(chat.id);
+        chatIdRef.current = chat.id;
+        const last = [...restored].reverse().find((t) => t.answer);
+        setAnswer(last?.answer ?? null);
+        setFocus(last && last.answer && !last.answer.refused && last.answer.citations.length > 0 ? { turnId: last.id, cite: 0 } : null);
+        setError(null);
+        setPage("workspace");
+        setReading(true);
+      } catch (e) {
+        setError(`Could not open this chat: ${(e as Error).message}`);
+      }
+    },
+    [busy],
+  );
+
+  const deleteChat = useCallback(
+    async (id: string) => {
+      await api.deleteConversation(id);
+      if (chatIdRef.current === id) newChat();
+      await refreshChats();
+    },
+    [newChat, refreshChats],
   );
 
   const runMap = useCallback(
@@ -323,7 +435,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     openStance: (map, paperIndex) => {
       const existing = turns.find((t) => t.map === map);
       const id = existing?.id ?? ++turnSeq.current;
-      if (!existing) setTurns((t) => [...t, { id, question: map.question, answer: null, error: null, map }]);
+      if (!existing) {
+        setTurns((t) => [...t, { id, question: map.question, answer: null, error: null, map }]);
+        void saveTurn(map.question, "map", map);
+      }
       setFocus({ turnId: id, cite: paperIndex });
       setPage("workspace");
       setReading(true);
@@ -340,6 +455,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDeleteWorkspaceOpen,
     limitationsOpen,
     setLimitationsOpen,
+    chats,
+    chatId,
+    newChat,
+    openChat,
+    deleteChat,
     focusQuestion: () => questionInput.current?.focus(),
     registerQuestionInput: (el) => {
       questionInput.current = el;

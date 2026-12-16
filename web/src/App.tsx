@@ -5,7 +5,7 @@ import { Hero } from "./components/Hero";
 import { Modals } from "./components/Modals";
 import { ReadingView } from "./components/ReadingView";
 import { TopBar } from "./components/TopBar";
-import { EvaluationPage, EvidencePage, PapersPage, SettingsPage } from "./pages/Pages";
+import { EvaluationPage, EvidencePage, HistoryPage, PapersPage, SettingsPage } from "./pages/Pages";
 import { AppProvider, useApp } from "./state";
 
 function Dashboard() {
@@ -58,6 +58,7 @@ function Shell() {
           {page === "workspace" && <Dashboard />}
           {page === "papers" && <PapersPage />}
           {page === "map" && <EvidencePage />}
+          {page === "history" && <HistoryPage />}
           {page === "eval" && <EvaluationPage />}
           {page === "settings" && <SettingsPage />}
         </div>

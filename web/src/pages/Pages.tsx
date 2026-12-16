@@ -1,4 +1,4 @@
-import { BookMarked, Trash2, Upload } from "lucide-react";
+import { BookMarked, MessageSquare, MessageSquarePlus, Trash2, Upload } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { Donut } from "../components/EvidenceCard";
@@ -84,6 +84,98 @@ export function PapersPage() {
               </button>
             </li>
           ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** "Today 14:05", "Yesterday 09:12", "12 Dec 2026". */
+export function chatTime(iso: string, now = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86_400_000);
+  if (diff === 0) return `Today ${time}`;
+  if (diff === 1) return `Yesterday ${time}`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function HistoryPage() {
+  const app = useApp();
+  const [err, setErr] = useState<string | null>(null);
+  const startNew = () => {
+    app.newChat();
+    app.setPage("workspace");
+    app.closeReading();
+    setTimeout(() => app.focusQuestion(), 0);
+  };
+  async function remove(id: string, title: string) {
+    if (!window.confirm(`Delete the chat "${title}"? Its questions and answers cannot be recovered.`)) return;
+    try {
+      await app.deleteChat(id);
+      setErr(null);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  }
+  return (
+    <div>
+      <PageTitle
+        title="Chat history"
+        sub={app.workspace ? `Saved chats in “${app.workspace.name}”` : "No workspace selected"}
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            <WorkspacePill
+              label="Workspace for Chat history"
+              className="max-w-[260px] border border-line bg-white py-2.5 shadow-card hover:bg-violet-50"
+            />
+            <button className="btn-primary" onClick={startNew} disabled={!app.workspace}>
+              <MessageSquarePlus size={16} /> New chat
+            </button>
+          </div>
+        }
+      />
+      {err && <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">{err}</div>}
+      <div className="card !p-2">
+        {app.chats.length === 0 && (
+          <p className="p-4 text-sm text-muted">No saved chats yet. Every question you ask is saved here, with its answer, as you go.</p>
+        )}
+        <ul className="divide-y divide-line" aria-label="Saved chats">
+          {app.chats.map((c) => {
+            const current = c.id === app.chatId;
+            return (
+              <li key={c.id} className="flex items-center gap-3 p-2">
+                <button
+                  type="button"
+                  onClick={() => void app.openChat(c.id)}
+                  disabled={!!app.busy}
+                  title={app.busy ? "A request is already running" : "Open this chat"}
+                  className="flex min-w-0 flex-1 items-center gap-4 rounded-xl p-2 text-left hover:bg-canvas disabled:opacity-60"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-primary">
+                    <MessageSquare size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{c.title}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {c.n_turns} {c.n_turns === 1 ? "question" : "questions"} · {chatTime(c.updated_at)}
+                    </span>
+                  </span>
+                  {current && <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-primary-dark">Open now</span>}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete chat ${c.title}`}
+                  className="rounded-lg p-2 text-muted hover:bg-canvas hover:text-contradicts"
+                  onClick={() => void remove(c.id, c.title)}
+                >
+                  <Trash2 size={18} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

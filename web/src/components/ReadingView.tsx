@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Highlighter, MessageSquare, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Highlighter, History, MessageSquare, MessageSquarePlus, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, pageImageUrl } from "../api";
 import { paperNumbers } from "../lib";
 import { stanceOpenable, useApp, type Turn } from "../state";
 import type { AskResponse, EvidenceMap, HighlightSpan } from "../types";
 import { Spinner, StancePill } from "../ui";
-import { AnswerBanner, AnswerText, RefusalCard, Takeaways } from "./AnswerTab";
+import { AnswerBanner, AnswerText, AskedAs, RefusalCard, Takeaways } from "./AnswerTab";
 import { Progress } from "./AskCard";
 import { ExportMenu } from "./ExportButton";
 
@@ -24,7 +24,7 @@ const LABEL = {
  * answer turns the paper pane to that page.
  */
 export function ReadingView() {
-  const { closeReading, workspace } = useApp();
+  const { closeReading, workspace, setPage, newChat, focusQuestion, busy, turns } = useApp();
   return (
     <div className="mt-3 flex h-[calc(100vh-7.5rem)] min-h-[520px] flex-col motion-safe:animate-fade-in">
       <div className="mb-3 flex items-center gap-3">
@@ -36,9 +36,32 @@ export function ReadingView() {
         >
           <ArrowLeft size={15} /> Dashboard
         </button>
-        <span className="truncate text-sm text-muted">
+        <span className="min-w-0 flex-1 truncate text-sm text-muted">
           Reading mode{workspace ? ` · ${workspace.name}` : ""}
         </span>
+        <button
+          type="button"
+          onClick={() => {
+            closeReading();
+            setPage("history");
+          }}
+          aria-label="Chat history"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-card hover:bg-violet-50"
+        >
+          <History size={15} /> History
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            newChat();
+            setTimeout(() => focusQuestion(), 0);
+          }}
+          disabled={!!busy || turns.length === 0}
+          title={busy ? "A request is already running" : "Start a new chat; this one stays in History"}
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-primary-dark shadow-card hover:bg-violet-50 disabled:opacity-50"
+        >
+          <MessageSquarePlus size={15} /> New chat
+        </button>
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <PaperPane />
@@ -441,7 +464,7 @@ function ConversationPane() {
             <ArrowRight size={18} />
           </button>
         </div>
-        <p className="mt-1.5 text-[11px] text-muted">Each question is answered on its own from the papers in this workspace.</p>
+        <p className="mt-1.5 text-[11px] text-muted">Follow-ups like “Who wrote it?” use the previous answers; each is searched again in this workspace’s papers.</p>
       </form>
     </section>
   );
@@ -453,6 +476,7 @@ function TurnView({ turn, pending }: { turn: Turn; pending: boolean }) {
       <div className="flex justify-end">
         <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2 text-sm text-white">{turn.question}</p>
       </div>
+      {turn.answer && <AskedAs answer={turn.answer} className="justify-end pr-1" />}
       <div className="rounded-2xl rounded-bl-md border border-line bg-white p-4">
         {pending && <Progress />}
         {turn.error && (

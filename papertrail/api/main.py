@@ -15,11 +15,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from papertrail import activity, db, llm
+from papertrail.answer.followup import Turn as FollowUpTurn
 from papertrail.answer.generate import ask as answer_question
 from papertrail.evidence.stance import build_evidence_map
 from papertrail.config import get_settings
 from papertrail.ingest import background as details_worker
 from papertrail.ingest.service import IngestError, ingest_pdf
+from papertrail import conversations as chats
 from papertrail import references as refs
 from papertrail.retrieval.search import remove_document, retrieve, retrieve_per_document
 from papertrail.retrieval import reindex
@@ -73,6 +75,7 @@ class WorkspaceIn(BaseModel):
 
 class AskIn(BaseModel):
     question: str
+    history: list[FollowUpTurn] | None = None  # earlier turns, oldest first, for follow-up questions
     k: int | None = None
     verify: bool | None = None  # default: settings.verify_claims
     policy: str | None = None  # "flag" or "remove"; default: settings.unverified_policy
@@ -89,6 +92,12 @@ class PerPaperSearchIn(BaseModel):
     question: str
     k: int = 4
     document_ids: list[str] | None = None
+
+
+class TurnIn(BaseModel):
+    question: str
+    kind: str = "answer"  # "answer" (an /ask response) or "map" (an evidence map)
+    data: dict
 
 
 class ReferencesIn(BaseModel):
@@ -266,6 +275,58 @@ def search_per_paper(workspace_id: str, body: PerPaperSearchIn) -> list[dict]:
         return [p.to_dict() for p in retrieve_per_document(conn, body.question, workspace_id, body.k, body.document_ids)]
 
 
+# --- Saved chats ------------------------------------------------------------
+
+
+def _check_turn(body: TurnIn) -> None:
+    if body.kind not in chats.KINDS:
+        raise HTTPException(422, f"kind must be one of {', '.join(chats.KINDS)}")
+    if not body.question.strip():
+        raise HTTPException(422, "Question is empty")
+
+
+@app.get("/workspaces/{workspace_id}/conversations")
+def list_conversations(workspace_id: str) -> list[dict]:
+    """The workspace's saved chats, most recently used first (without their turns)."""
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        return chats.list_conversations(conn, workspace_id)
+
+
+@app.post("/workspaces/{workspace_id}/conversations", status_code=201)
+def create_conversation(workspace_id: str, body: TurnIn) -> dict:
+    """Start a saved chat with its first answered turn."""
+    _check_turn(body)
+    with db.session() as conn:
+        _require_workspace(conn, workspace_id)
+        return chats.create_conversation(conn, workspace_id, body.question.strip(), body.kind, body.data)
+
+
+@app.get("/conversations/{conversation_id}")
+def get_conversation(conversation_id: str) -> dict:
+    with db.session() as conn:
+        found = chats.get_conversation(conn, conversation_id)
+    if found is None:
+        raise HTTPException(404, "Chat not found")
+    return found
+
+
+@app.post("/conversations/{conversation_id}/turns", status_code=201)
+def add_conversation_turn(conversation_id: str, body: TurnIn) -> dict:
+    _check_turn(body)
+    with db.session() as conn:
+        if not chats.add_turn(conn, conversation_id, body.question.strip(), body.kind, body.data):
+            raise HTTPException(404, "Chat not found")
+        return {"ok": True}
+
+
+@app.delete("/conversations/{conversation_id}", status_code=204)
+def delete_conversation(conversation_id: str) -> None:
+    with db.session() as conn:
+        if not chats.delete_conversation(conn, conversation_id):
+            raise HTTPException(404, "Chat not found")
+
+
 # --- References -------------------------------------------------------------
 
 
@@ -296,10 +357,19 @@ def ask(workspace_id: str, body: AskIn) -> dict:
     with db.session() as conn:
         _require_workspace(conn, workspace_id)
         try:
-            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify, force=body.force)
+            answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify, force=body.force,
+                                     history=_history(body))
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
     return answer.to_dict(policy)
+
+
+MAX_HISTORY = 3
+
+
+def _history(body: AskIn) -> list[FollowUpTurn] | None:
+    """The last few turns only: enough to resolve "it" and "the second paper", and a short prompt."""
+    return body.history[-MAX_HISTORY:] if body.history else None
 
 
 def _sse(event: str, data: dict) -> str:
@@ -328,7 +398,8 @@ def ask_stream(workspace_id: str, body: AskIn) -> StreamingResponse:
         try:
             with db.session() as conn:  # SQLite connections stay in the thread that made them
                 answer = answer_question(conn, workspace_id, question, k=body.k, verify=body.verify,
-                                         progress=lambda stage: events.put(_sse("stage", {"stage": stage})))
+                                         progress=lambda stage: events.put(_sse("stage", {"stage": stage})),
+                                         history=_history(body))
             events.put(_sse("result", answer.to_dict(policy)))
         except llm.LLMError as e:
             events.put(_sse("error", {"status": 503, "detail": str(e)}))

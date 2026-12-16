@@ -70,9 +70,19 @@ export interface HighlightSpan {
   rects: [number, number, number, number][]; // x0, y0, x1, y1 as fractions of the page
 }
 
+/** An earlier question and its answer, sent so a follow-up ("Who wrote it?") can be understood. */
+export interface HistoryTurn {
+  question: string;
+  answer: string; // the answer's text, citation markers removed
+  papers: string[]; // titles of the papers it cited
+}
+
 export interface AskResponse {
   sentences?: AnswerSentence[];
+  /** The question answered. For a follow-up rewritten into a complete question, the rewritten one. */
   question: string;
+  /** Set only when the question was rewritten: what the user typed. */
+  typed_question?: string;
   refused: boolean;
   refusal_reason: string | null;
   citations: Citation[];
@@ -199,4 +209,19 @@ export interface Reference {
 export interface References {
   entries: Reference[];
   bibtex: string;
+}
+
+/** A saved chat, without its turns (GET /workspaces/{id}/conversations). */
+export interface ChatSummary {
+  id: string;
+  workspace_id: string;
+  title: string; // its first question
+  created_at: string;
+  updated_at: string;
+  n_turns: number;
+}
+
+/** A saved chat with its turns, each response stored exactly as the app showed it. */
+export interface Chat extends ChatSummary {
+  turns: { question: string; kind: "answer" | "map"; data: unknown; created_at: string }[];
 }

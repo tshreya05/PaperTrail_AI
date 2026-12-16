@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, CornerDownRight, Lightbulb, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { pageImageUrl } from "../api";
 import { citationLabel, paperNumbers, parseAnswer, unverified } from "../lib";
@@ -97,6 +97,19 @@ export function RefusalCard({ answer, onOpenPassage }: { answer: AskResponse; on
 
 /** Green "grounded in N sources" banner, or amber when some claims could not be verified; a forced
  *  answer gets a low-confidence banner above that. */
+/** For a follow-up rewritten into a complete question: the question that was actually answered. */
+export function AskedAs({ answer, className = "" }: { answer: AskResponse; className?: string }) {
+  if (!answer.typed_question) return null;
+  return (
+    <p className={`flex items-start gap-1.5 text-xs text-muted ${className}`}>
+      <CornerDownRight size={13} className="mt-0.5 shrink-0" />
+      <span>
+        Answered as: <span className="font-medium text-ink/80">“{answer.question}”</span>
+      </span>
+    </p>
+  );
+}
+
 export function AnswerBanner({ answer }: { answer: AskResponse }) {
   return (
     <>
@@ -210,7 +223,13 @@ export function AnswerTab({ answer }: { answer: AskResponse }) {
     setPicked(false);
   }, [answer]);
 
-  if (answer.refused) return <RefusalCard answer={answer} />;
+  if (answer.refused)
+    return (
+      <>
+        <AskedAs answer={answer} className="mb-3" />
+        <RefusalCard answer={answer} />
+      </>
+    );
 
   const cites = answer.citations;
   const current = cites[sel];
@@ -221,6 +240,7 @@ export function AnswerTab({ answer }: { answer: AskResponse }) {
 
   return (
     <div>
+      <AskedAs answer={answer} className="mb-3" />
       <AnswerBanner answer={answer} />
 
       <div className="flex gap-5">

@@ -1,6 +1,7 @@
 import { ArrowRight, MessageSquare, Scale, Sparkles, BarChart3, ShieldCheck, Network, BookOpen } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { citationLabel, paperNumbers } from "../lib";
+import { suggestedQuestions } from "../suggestions";
 import { ExportMenu } from "./ExportButton";
 import { useApp, type Tab } from "../state";
 import type { AskStage } from "../api";
@@ -190,6 +191,7 @@ export function AskCard() {
   const app = useApp();
   const { answer, busy, question, setQuestion, tab, setTab, workspace } = app;
   const disabled = !workspace || !!busy;
+  const suggestions = useMemo(() => suggestedQuestions(app.docs), [app.docs]);
   const q = question.trim();
 
   return (
@@ -230,7 +232,7 @@ export function AskCard() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             aria-label="Your question"
-            placeholder="e.g. When were both the papers published?"
+            placeholder="Ask anything about the papers in this workspace…"
             className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted"
           />
         </div>
@@ -244,6 +246,27 @@ export function AskCard() {
           <ArrowRight size={18} />
         </button>
       </form>
+
+      {suggestions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Suggested questions" role="group">
+          <span className="text-xs font-medium text-muted">Try:</span>
+          {suggestions.map((sq) => (
+            <button
+              key={sq}
+              type="button"
+              disabled={!!busy}
+              onClick={() => {
+                setQuestion(sq);
+                app.focusQuestion();
+              }}
+              title="Put this question in the box"
+              className="max-w-full truncate rounded-full border border-line bg-white px-3 py-1 text-xs text-ink/80 hover:border-primary/40 hover:text-primary-dark disabled:opacity-50"
+            >
+              {sq}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {[

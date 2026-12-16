@@ -206,3 +206,17 @@ def test_setting_off_uses_normal_search(api, workspace, monkeypatch):
     monkeypatch.setattr(generate, "retrieve", lambda *a, **k: searched.append(1) or [])
     a = ask(api, workspace, "When were both the papers published?")
     assert searched and a["refusal_reason"] == generate.REFUSAL_NO_MATCH
+
+
+XAI_TITLES = ["Explainable AI Methods - A Brief Overview", "Explainable AI (XAI): Core Ideas, Techniques, and Solutions"]
+
+
+@pytest.mark.parametrize("q, fields", [
+    ("Who wrote 'Explainable AI (XAI): Core Ideas, Techniques, and Solutions'?", ["authors"]),  # a rewritten follow-up
+    ("When was Explainable AI Methods - A Brief Overview published?", ["date"]),
+    ("When was “Explainable AI (XAI)” published?", ["date"]),  # a suggested question names papers this way
+    ("What methods does Explainable AI (XAI) propose?", []),  # still a content question
+    ("Why was the paper's method published?", []),  # an apostrophe is not a quote
+])
+def test_words_in_paper_titles_do_not_decide_the_question(q, fields):
+    assert detail_fields(q, XAI_TITLES) == fields

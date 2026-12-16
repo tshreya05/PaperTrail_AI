@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChevronDown, FileSearch, FileText, Home, Info, Network, Plus, Settings, Trash2 } from "lucide-react";
+import { BarChart3, BookOpen, ChevronDown, FileSearch, FileText, History, Home, Info, Network, Plus, Settings, Trash2 } from "lucide-react";
 import { useApp, type Page } from "../state";
 import type { Health } from "../types";
 import { Dropdown } from "../ui";
@@ -7,6 +7,7 @@ const NAV: { page: Page; label: string; icon: typeof Home }[] = [
   { page: "workspace", label: "Workspace", icon: Home },
   { page: "papers", label: "My Papers", icon: FileText },
   { page: "map", label: "Evidence Map", icon: Network },
+  { page: "history", label: "History", icon: History },
   { page: "settings", label: "Settings", icon: Settings },
 ];
 

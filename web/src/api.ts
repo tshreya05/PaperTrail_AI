@@ -1,4 +1,4 @@
-import type { AskResponse, Doc, EvaluationLatest, EvidenceMap, Health, HighlightSpan, References, RunSummary, SearchHit, Workspace } from "./types";
+import type { AskResponse, Chat, ChatSummary, Doc, HistoryTurn, EvaluationLatest, EvidenceMap, Health, HighlightSpan, References, RunSummary, SearchHit, Workspace } from "./types";
 
 const BASE: string =
   import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "");
@@ -51,7 +51,12 @@ export class StreamServerError extends ApiError {}
 /** POST /ask-stream: call `onStage` for each "stage" event and resolve with the "result" event's payload
  *  (identical to /ask's response). Rejects with StreamServerError for a server "error" event, and with a plain
  *  Error for anything wrong with the stream itself (no body, endpoint missing, connection dropped, no result). */
-export async function askStream(ws: string, question: string, onStage: (s: AskStage) => void): Promise<AskResponse> {
+export async function askStream(
+  ws: string,
+  question: string,
+  onStage: (s: AskStage) => void,
+  history?: HistoryTurn[],
+): Promise<AskResponse> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), SLOW_MS);
   try {
@@ -59,7 +64,7 @@ export async function askStream(ws: string, question: string, onStage: (s: AskSt
       method: "POST",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({ question, verify: true, policy: "flag" }),
+      body: JSON.stringify({ question, verify: true, policy: "flag", ...(history?.length ? { history } : {}) }),
     });
     if (res.status === 422) {
       const j = await res.json().catch(() => ({}));
@@ -109,11 +114,11 @@ export const api = {
     return request<Doc & { duplicate: boolean }>("POST", `/workspaces/${ws}/documents`, undefined, 10 * 60 * 1000, form);
   },
   deleteDocument: (id: string) => request<void>("DELETE", `/documents/${id}`),
-  ask: (ws: string, question: string, force = false) =>
+  ask: (ws: string, question: string, force = false, history?: HistoryTurn[]) =>
     request<AskResponse>(
       "POST",
       `/workspaces/${ws}/ask`,
-      { question, verify: true, policy: "flag", ...(force ? { force: true } : {}) },
+      { question, verify: true, policy: "flag", ...(force ? { force: true } : {}), ...(history?.length ? { history } : {}) },
       SLOW_MS,
     ),
   evidenceMap: (ws: string, question: string, documentIds?: string[]) =>
@@ -128,6 +133,13 @@ export const api = {
   /** Reading a paper's authors the first time takes a model call (about 15 s a paper), so this is a slow call. */
   references: (ws: string, documentIds?: string[]) =>
     request<References>("POST", `/workspaces/${ws}/references`, { document_ids: documentIds ?? null }, SLOW_MS),
+  conversations: (ws: string) => request<ChatSummary[]>("GET", `/workspaces/${ws}/conversations`),
+  conversation: (id: string) => request<Chat>("GET", `/conversations/${id}`),
+  createConversation: (ws: string, question: string, kind: "answer" | "map", data: unknown) =>
+    request<ChatSummary>("POST", `/workspaces/${ws}/conversations`, { question, kind, data }),
+  addConversationTurn: (id: string, question: string, kind: "answer" | "map", data: unknown) =>
+    request<{ ok: boolean }>("POST", `/conversations/${id}/turns`, { question, kind, data }),
+  deleteConversation: (id: string) => request<void>("DELETE", `/conversations/${id}`),
   runs: (ws: string, limit = 50) => request<RunSummary[]>("GET", `/workspaces/${ws}/runs?limit=${limit}`),
   evaluation: () => request<EvaluationLatest>("GET", "/evaluation/latest"),
   highlights: (documentId: string, page: number, texts: { kind: "passage" | "quote"; text: string }[]) =>

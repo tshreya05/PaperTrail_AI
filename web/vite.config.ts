@@ -10,5 +10,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    // Tests type whole questions with user-event; with every file running in parallel on a busy
+    // CPU that can pass 5 s, the default limit, though each takes 1-2 s on its own.
+    testTimeout: 15000,
   },
 });

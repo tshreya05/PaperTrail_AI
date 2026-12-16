@@ -209,6 +209,9 @@ export function AskCard() {
               onSelect: () => app.selectWorkspace(w.id),
             })),
             { key: "__new", label: <span className="font-medium text-primary">+ New workspace</span>, onSelect: () => app.setNewWorkspaceOpen(true) },
+            ...(workspace
+              ? [{ key: "__delete", label: <span className="text-red-700">Delete this workspace…</span>, onSelect: () => app.setDeleteWorkspaceOpen(true) }]
+              : []),
           ]}
         />
       </div>

@@ -1,10 +1,6 @@
-import { BarChart3, BookOpen, ChevronDown, FileText, Home, Info, Network, Plus, Search, Settings, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { BarChart3, BookOpen, ChevronDown, FileText, Home, Info, Network, Plus, Settings, Trash2 } from "lucide-react";
 import { useApp, type Page } from "../state";
-import type { SearchHit } from "../types";
-import { Dropdown, Modal } from "../ui";
-import { PassageView } from "./PassageView";
+import { Dropdown } from "../ui";
 
 const NAV: { page: Page; label: string; icon: typeof Home }[] = [
   { page: "workspace", label: "Workspace", icon: Home },
@@ -114,13 +110,17 @@ export function TopBar() {
   );
 }
 
-/** Workspace the search and questions use; also creates and deletes workspaces. */
-export function WorkspacePill({ label = "Current workspace", className = "max-w-[190px] bg-violet-50 hover:bg-violet-100" }: { label?: string; className?: string }) {
+/** Workspace that questions use; also creates and deletes workspaces. */
+export function WorkspacePill({
+  label = "Current workspace",
+  className = "max-w-[190px] bg-violet-50 hover:bg-violet-100",
+  align = "right",
+}: { label?: string; className?: string; align?: "left" | "right" }) {
   const app = useApp();
   return (
     <Dropdown
       label={label}
-      align="right"
+      align={align}
       buttonClass={`flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium text-ink ${className}`}
       button={
         <>
@@ -142,117 +142,5 @@ export function WorkspacePill({ label = "Current workspace", className = "max-w-
           : []),
       ]}
     />
-  );
-}
-
-/** Passage search over the current workspace (Ctrl/⌘ K focuses it). */
-export function PassageSearch() {
-  const { workspace } = useApp();
-  const wsId = workspace?.id;
-  const [q, setQ] = useState("");
-  const [hits, setHits] = useState<SearchHit[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [open, setOpen] = useState<SearchHit | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        input.current?.focus();
-      }
-    };
-    const onDoc = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setHits(null);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDoc);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDoc);
-    };
-  }, []);
-
-  const run = (text: string) => {
-    if (!wsId || text.trim().length < 3) return setHits(null);
-    api
-      .search(wsId, text.trim())
-      .then((h) => (setHits(h), setErr(null)))
-      .catch((e: Error) => (setErr(e.message), setHits([])));
-  };
-
-  useEffect(() => {
-    if (!wsId || q.trim().length < 3) return setHits(null);
-    let live = true;
-    const t = setTimeout(() => {
-      api
-        .search(wsId, q.trim())
-        .then((h) => live && (setHits(h), setErr(null)))
-        .catch((e: Error) => live && (setErr(e.message), setHits([])));
-    }, 400);
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-  }, [q, wsId]);
-
-  return (
-    <div className="relative" ref={box}>
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          run(q);
-        }}
-        className="flex items-center gap-2 rounded-full border border-white/80 bg-white/85 py-1.5 pl-5 pr-1.5 shadow-card backdrop-blur"
-      >
-        <Search size={20} className="shrink-0 text-ink" />
-        <input
-          ref={input}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          aria-label="Search passages"
-          placeholder='Search anything... (e.g. "attention", "position encoding")'
-          className="min-w-0 flex-1 bg-transparent py-2 text-[15px] placeholder:text-muted"
-        />
-        <span className="search-scope">
-          <WorkspacePill />
-        </span>
-        <button
-          type="submit"
-          aria-label="Search"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg hover:opacity-95"
-        >
-          <Search size={19} />
-        </button>
-      </form>
-      {hits && (
-        <div className="absolute left-0 right-0 z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-xl" role="listbox" aria-label="Search results">
-          {err && <div className="px-3 py-2 text-sm text-contradicts">{err}</div>}
-          {!err && hits.length === 0 && <div className="px-3 py-2 text-sm text-muted">No passages found.</div>}
-          {hits.map((h) => (
-            <button
-              key={h.id}
-              role="option"
-              aria-selected={false}
-              onClick={() => {
-                setOpen(h);
-                setHits(null);
-              }}
-              className="block w-full rounded-xl px-3 py-2 text-left hover:bg-canvas"
-            >
-              <div className="truncate text-sm font-semibold">
-                {h.document_title} <span className="font-normal text-muted">· p. {h.page}</span>
-              </div>
-              <div className="line-clamp-2 text-xs text-muted">{h.text}</div>
-            </button>
-          ))}
-        </div>
-      )}
-      {open && (
-        <Modal title="Passage" onClose={() => setOpen(null)}>
-          <PassageView documentId={open.document_id} title={open.document_title} page={open.page} text={open.text} />
-        </Modal>
-      )}
-    </div>
   );
 }

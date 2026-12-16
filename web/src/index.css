@@ -105,11 +105,6 @@ main {
     display: none;
   }
 }
-@container (max-width: 600px) {
-  .search-scope {
-    display: none;
-  }
-}
 
 /* Thin, quiet scroll bars: visible when needed, not a heavy grey bar. */
 * {

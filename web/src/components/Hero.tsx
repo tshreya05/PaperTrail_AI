@@ -1,6 +1,5 @@
 import { ArrowRight, Link2, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { useApp } from "../state";
-import { PassageSearch } from "./TopBar";
 
 function Illustration() {
   return (
@@ -74,7 +73,7 @@ function Chip({ icon, title, sub }: { icon: React.ReactNode; title: string; sub:
   );
 }
 
-/** Welcome, passage search and what the app does. */
+/** Welcome and what the app does. */
 export function Hero() {
   const { displayName, turns, openReading } = useApp();
   return (
@@ -87,9 +86,6 @@ export function Hero() {
           Welcome back, <span className="text-primary">{displayName}!</span> <span aria-hidden>👋</span>
         </h1>
         <p className="mt-1 text-[16px] text-ink/70">Turn your research papers into verified insights.</p>
-        <div className="mt-5 max-w-[760px]">
-          <PassageSearch />
-        </div>
         {turns.length > 0 && (
           <button
             type="button"

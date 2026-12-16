@@ -31,7 +31,7 @@ function mockFetch(deleteStatus = 204) {
 
 async function openDeleteDialog() {
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Current workspace" }));
+  await user.click(screen.getByRole("button", { name: "Select workspace" }));
   await user.click(screen.getByRole("menuitem", { name: "Delete this workspace…" }));
   return { user, dialog: screen.getByRole("dialog", { name: "Delete workspace" }) };
 }

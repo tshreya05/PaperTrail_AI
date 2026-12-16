@@ -10,7 +10,6 @@ const NAV: { page: Page; label: string; icon: typeof Home }[] = [
   { page: "workspace", label: "Workspace", icon: Home },
   { page: "papers", label: "My Papers", icon: FileText },
   { page: "map", label: "Evidence Map", icon: Network },
-  { page: "eval", label: "Evaluation", icon: BarChart3 },
   { page: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -61,6 +60,8 @@ function StatusMenu() {
              { key: "embed", label: <span className="text-muted">Search: {app.health.embedding_model}</span>, onSelect: () => {} }]
           : []),
         { key: "about", label: <span className="flex items-center gap-2"><Info size={14} /> How it works</span>, onSelect: () => app.setAboutOpen(true) },
+        // Measured results, for the presentation and reviewers rather than everyday use.
+        { key: "eval", label: <span className="flex items-center gap-2"><BarChart3 size={14} /> Evaluation results</span>, onSelect: () => app.setPage("eval") },
       ]}
     />
   );

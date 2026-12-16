@@ -1,0 +1,370 @@
+{
+  "runs": {
+    "v1": "colab-m3-on-v5set-20261216-034238",
+    "v2": "colab-m3fusion-on-v5set-20261216-035453"
+  },
+  "sheet": "eval/questions_v5.csv",
+  "labels_sha256": "d20bde29f4ce43e278ed941016d946eed6d9087c5578b7142b2b93b5d7067a7e",
+  "primary": {
+    "v1_correct": "11/26",
+    "v2_correct": "13/26"
+  },
+  "criterion": {
+    "a_more_correct": true,
+    "b_wrong_given_at_most_plus_2": true,
+    "c_no_more_unanswerable_answered": false,
+    "met": false
+  },
+  "counts": {
+    "v1": {
+      "answerable": 26,
+      "labelled": 26,
+      "correct": 11,
+      "partial": 4,
+      "wrong": 11,
+      "wrong_not_refused": 3,
+      "false_refusals": 8,
+      "unanswerable": 7,
+      "unanswerable_answered": 0,
+      "median_seconds_per_question": 6
+    },
+    "v2": {
+      "answerable": 26,
+      "labelled": 26,
+      "correct": 13,
+      "partial": 2,
+      "wrong": 11,
+      "wrong_not_refused": 4,
+      "false_refusals": 7,
+      "unanswerable": 7,
+      "unanswerable_answered": 1,
+      "median_seconds_per_question": 6
+    }
+  },
+  "paired": {
+    "better": 3,
+    "same": 22,
+    "worse": 1,
+    "unlabelled": 0,
+    "rows": [
+      {
+        "id": "M01",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M02",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M03",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M04",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M05",
+        "type": "multi",
+        "v1": "partial",
+        "v2": "partial",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "M06",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M07",
+        "type": "multi",
+        "v1": "partial",
+        "v2": "partial",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "M08",
+        "type": "multi",
+        "v1": "no",
+        "v2": "yes",
+        "v1_refused": true,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "M09",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "M10",
+        "type": "multi",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      },
+      {
+        "id": "M11",
+        "type": "multi",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "M12",
+        "type": "multi",
+        "v1": "yes",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "worse"
+      },
+      {
+        "id": "S01",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S02",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S03",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S04",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S05",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S06",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S07",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S08",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S10",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S11",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S12",
+        "type": "single",
+        "v1": "partial",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "S13",
+        "type": "single",
+        "v1": "partial",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "better"
+      },
+      {
+        "id": "S14",
+        "type": "single",
+        "v1": "yes",
+        "v2": "yes",
+        "v1_refused": false,
+        "v2_refused": false,
+        "change": "same"
+      },
+      {
+        "id": "S15",
+        "type": "single",
+        "v1": "no",
+        "v2": "no",
+        "v1_refused": true,
+        "v2_refused": true,
+        "change": "same"
+      }
+    ]
+  },
+  "secondary": {
+    "v1": {
+      "evidence_phrases_retrieved": {
+        "n": 20,
+        "of": 38,
+        "rate": 0.526
+      },
+      "questions_all_evidence_retrieved": {
+        "n": 13,
+        "of": 26,
+        "rate": 0.5
+      },
+      "unsupported_rate_verification_off": {
+        "n": 7,
+        "of": 28,
+        "rate": 0.25
+      },
+      "unsupported_rate_verification_on": {
+        "n": 2,
+        "of": 22,
+        "rate": 0.091
+      },
+      "latency": {
+        "single": {
+          "median_s": 8,
+          "max_s": 200,
+          "n": 14
+        },
+        "multi": {
+          "median_s": 3,
+          "max_s": 30,
+          "n": 12
+        },
+        "unanswerable": {
+          "median_s": 3,
+          "max_s": 4,
+          "n": 7
+        },
+        "total_minutes": 6.8
+      }
+    },
+    "v2": {
+      "evidence_phrases_retrieved": {
+        "n": 18,
+        "of": 38,
+        "rate": 0.474
+      },
+      "questions_all_evidence_retrieved": {
+        "n": 11,
+        "of": 26,
+        "rate": 0.423
+      },
+      "unsupported_rate_verification_off": {
+        "n": 5,
+        "of": 26,
+        "rate": 0.192
+      },
+      "unsupported_rate_verification_on": {
+        "n": 2,
+        "of": 16,
+        "rate": 0.125
+      },
+      "latency": {
+        "single": {
+          "median_s": 6,
+          "max_s": 14,
+          "n": 14
+        },
+        "multi": {
+          "median_s": 6,
+          "max_s": 19,
+          "n": 12
+        },
+        "unanswerable": {
+          "median_s": 1,
+          "max_s": 12,
+          "n": 7
+        },
+        "total_minutes": 3.6
+      }
+    }
+  },
+  "note": "With about 30 answerable questions, a difference of 1-2 correct answers is within noise; read the per-question table, not only the totals.",
+  "complete": true
+}

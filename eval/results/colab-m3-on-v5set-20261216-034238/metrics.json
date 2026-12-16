@@ -1,0 +1,200 @@
+{
+  "run": "colab-m3-on-v5set-20261216-034238",
+  "reportable": true,
+  "post_eval": false,
+  "labels_sha256": "d20bde29f4ce43e278ed941016d946eed6d9087c5578b7142b2b93b5d7067a7e",
+  "model": "qwen2.5:7b",
+  "questions_scored": 33,
+  "refusal": {
+    "unanswerable_refused": {
+      "n": 7,
+      "of": 7,
+      "rate": 1.0
+    },
+    "answerable_wrongly_refused": {
+      "n": 8,
+      "of": 26,
+      "rate": 0.308
+    }
+  },
+  "retrieval": {
+    "evidence_phrases_retrieved": {
+      "n": 20,
+      "of": 38,
+      "rate": 0.526
+    },
+    "questions_all_evidence_retrieved": {
+      "n": 13,
+      "of": 26,
+      "rate": 0.5
+    },
+    "questions_any_evidence_retrieved": {
+      "n": 17,
+      "of": 26,
+      "rate": 0.654
+    }
+  },
+  "citations": {
+    "answers_citing_evidence": {
+      "n": 7,
+      "of": 18,
+      "rate": 0.389
+    },
+    "answers_citing_all_evidence": {
+      "n": 4,
+      "of": 18,
+      "rate": 0.222
+    },
+    "citations_containing_evidence": {
+      "n": 7,
+      "of": 21,
+      "rate": 0.333
+    },
+    "note": "Proxy: a citation without the evidence phrase can still support its claim. Hand labels are the real measure."
+  },
+  "verifier": {
+    "claims": 28,
+    "labels": {
+      "supported": 22,
+      "unsupported": 4,
+      "contradicted": 2
+    },
+    "answers_fully_supported": {
+      "n": 12,
+      "of": 18,
+      "rate": 0.667
+    },
+    "answers_refused_when_verification_on": {
+      "n": 4,
+      "of": 18,
+      "rate": 0.222
+    },
+    "note": "Verifier's own labels: descriptive only. They must not be used as the measure of correctness."
+  },
+  "stances": {
+    "pairs_exact": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "wrong_direction": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "false_disagreement": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "missed_disagreement": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "questions_all_stances_correct": {
+      "n": 0,
+      "of": 0,
+      "rate": null
+    },
+    "per_question": []
+  },
+  "latency": {
+    "single": {
+      "median_s": 8,
+      "max_s": 200,
+      "n": 14
+    },
+    "multi": {
+      "median_s": 3,
+      "max_s": 30,
+      "n": 12
+    },
+    "unanswerable": {
+      "median_s": 3,
+      "max_s": 4,
+      "n": 7
+    },
+    "total_minutes": 6.8
+  },
+  "hand_labels": {
+    "claims_labelled": 28,
+    "unsupported_rate_verification_off": {
+      "n": 7,
+      "of": 28,
+      "rate": 0.25
+    },
+    "unsupported_rate_verification_on": {
+      "n": 2,
+      "of": 22,
+      "rate": 0.091
+    },
+    "supported_claims_wrongly_removed": {
+      "n": 1,
+      "of": 21,
+      "rate": 0.048
+    },
+    "verifier_precision_flagging_unsupported": {
+      "n": 5,
+      "of": 6,
+      "rate": 0.833
+    },
+    "verifier_recall_flagging_unsupported": {
+      "n": 5,
+      "of": 7,
+      "rate": 0.714
+    },
+    "answers_labelled": 26,
+    "answers_correct": {
+      "n": 11,
+      "of": 26,
+      "rate": 0.423
+    },
+    "answers_partially_correct": {
+      "n": 4,
+      "of": 26,
+      "rate": 0.154
+    },
+    "answers_wrong": {
+      "n": 11,
+      "of": 26,
+      "rate": 0.423
+    },
+    "answers_given": 18,
+    "answers_given_correct": {
+      "n": 11,
+      "of": 18,
+      "rate": 0.611
+    },
+    "answers_given_partially_correct": {
+      "n": 4,
+      "of": 18,
+      "rate": 0.222
+    },
+    "answers_given_wrong": {
+      "n": 3,
+      "of": 18,
+      "rate": 0.167
+    },
+    "all_evidence_retrieved_correct": {
+      "n": 9,
+      "of": 13,
+      "rate": 0.692
+    },
+    "all_evidence_retrieved_refused": {
+      "n": 1,
+      "of": 13,
+      "rate": 0.077
+    },
+    "not_all_evidence_retrieved_correct": {
+      "n": 2,
+      "of": 13,
+      "rate": 0.154
+    },
+    "not_all_evidence_retrieved_refused": {
+      "n": 7,
+      "of": 13,
+      "rate": 0.538
+    }
+  }
+}

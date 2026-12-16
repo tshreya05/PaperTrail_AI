@@ -490,6 +490,25 @@ Every answer, claim label, and stance is traceable to a `runs` row.
 > **Step 2 prepared (15 Dec):** `eval/configs/v1-m3-fusion.env` differs from `v1-m3.env` only in `MULTI_PAPER_FUSION=true` (checked by loading both). `eval/questions_v5.csv` is the template (three skipped example rows), to be written by the author and frozen before any step 2 run. The Colab notebook now runs `colab-m3-on-v5set` and `colab-m3fusion-on-v5set` on that sheet.
 >
 > **`questions_v5` frozen (15 Dec), before any step 2 run:** 33 questions — 14 single, 12 multi-paper, 7 unanswerable — sha256 `d20bde29f4ce…`. Changes before freezing, none to a question or expected answer: (1) 28 evidence phrases written as paraphrases were replaced with the papers' own words for the same point, found in the indexed text; (2) S09 ("What does HiPPO stand for?") dropped with the author's agreement: none of the 25 papers spells HiPPO out, so it could only be answered from outside knowledge. Checked against v1–v4: no repeated question (M06 and M10 overlap a v4 question on one paper's half only).
+>
+> **Step 2 RESULT (16 Dec) — criterion not met: fusion stays off.** Runs `colab-m3-on-v5set-20261216-034238` and `colab-m3fusion-on-v5set-20261216-035453`, Colab Tesla T4, commit `5ac4f9b`, 33/33 outputs each, no errors. One shuffled blind sheet for both, `blind-labels-20261216-094048`; comparison `compare-colab-m3-on-v5set-20261216-034238-vs-colab-m3fusion-on-v5set-20261216-035453`.
+>
+> | 26 answerable, 7 unanswerable (GPU) | bge-m3 | bge-m3 + fusion |
+> |---|---|---|
+> | **Correct** | **11** | **13** |
+> | Partly correct | 4 | 2 |
+> | **Wrong answers given** | 3 | 4 |
+> | Wrongly refused | 8 | 7 |
+> | **Unanswerable answered** | **0** | **1** (U06) |
+> | Multi-paper correct (of 12) | 2 | 2 |
+> | Multi-paper questions with all evidence retrieved (of 12) | 3 | 2 |
+> | Evidence phrases retrieved (of 38) | 20 | 18 |
+>
+> - (a) more correct: passes (13 > 11). (b) wrong ≤ baseline + 1: passes (4 ≤ 4). (c) unanswerable answered ≤ baseline: **fails (1 > 0)**. All three were required.
+> - **The (c) failure is caused by fusion:** the detector named two papers (S4 and Transformer-XL) for U06 ("What perplexity does S4 achieve on the Penn Treebank?"), and from the mixed passages the model reported S4's CIFAR-10 bits-per-dim (2.85) as a Penn Treebank perplexity.
+> - **The retrieval gain from step 1 did not replicate:** on these fresh questions fusion found the evidence slightly *less* often (multi-paper all-evidence 3 → 2, phrases 10 → 9 of 24). Multi-paper correct answers are unchanged (2 → 2: better on M08, worse on M12).
+> - **Part of the +2 is noise:** of the 3 questions that improved, S12 got identical passages in both runs (fusion did not fire) but a different answer — GPU generation is not bit-for-bit repeatable. S13 is a single-paper question on which the detector fired wrongly. The detector fired on 8 of 12 multi-paper questions and wrongly on 3 others (S06, S13, U06).
+> - Reading: per-paper search with sub-queries looked strong when chosen on the used sets (step 1: +5 of 18) but gives no measurable gain on fresh ones, and its wrong detections can produce confidently wrong answers. `multi_paper_fusion` stays **off**; bge-m3 vector search remains the default. Multi-paper questions remain the main weakness (2 of 12 correct here).
 
 | 21 | Buffer | — |
 

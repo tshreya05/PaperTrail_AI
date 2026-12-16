@@ -1,6 +1,6 @@
 /** Export an answer and its citations as Markdown. Pure functions: built from the /ask response the UI already has. */
 import { parseAnswer } from "./lib";
-import type { AskResponse, Citation, Reference } from "./types";
+import type { AskResponse, Citation, EvidenceMap, Reference, Stance } from "./types";
 
 const FLAG_TEXT = {
   unsupported: "unverified: the cited passage does not support this",
@@ -89,19 +89,21 @@ function referenceLine(r: Reference): string {
   return `- ${escapeMarkdown(r.text)}${notes.length ? ` *(${notes.join("; ")})*` : ""}`;
 }
 
-/** The answer as Markdown. `references`, when given, adds a reference list for the cited papers. */
-export function answerToMarkdown(a: AskResponse, references?: Reference[]): string {
-  const lines = [`# ${escapeMarkdown(a.question)}`, ""];
-
+/** The answer's sections under headings of level `h` (2 for a single answer, 3 inside a chat). */
+function answerSections(a: AskResponse, h: number): string[] {
+  const head = (t: string) => `${"#".repeat(h)} ${t}`;
+  const lines: string[] = [];
   if (a.refused) {
-    lines.push("## Answer", "", "The papers in this workspace do not answer this question.");
+    lines.push(head("Answer"), "", "The papers in this workspace do not answer this question.");
     if (a.refusal_reason) lines.push("", `> ${escapeMarkdown(a.refusal_reason)}`);
-    lines.push("", "*Exported from PaperTrail AI.*");
-    return lines.join("\n") + "\n";
+    return lines;
   }
 
   const byN = new Map(a.citations.map((c) => [c.n, c]));
-  lines.push("## Answer", "");
+  if (a.typed_question && a.typed_question !== a.question) {
+    lines.push(`*Asked as: ${escapeMarkdown(a.typed_question)}*`, "");
+  }
+  lines.push(head("Answer"), "");
   for (const s of sentences(a.final_answer)) {
     const refs = s.cites.map((n) => citationRef(byN.get(n), n)).join(" ");
     const flag = s.flag ? ` **⚠ ${FLAG_TEXT[s.flag]}**` : "";
@@ -115,18 +117,97 @@ export function answerToMarkdown(a: AskResponse, references?: Reference[]): stri
       "",
       flagged > 0
         ? `*Claim check: ${flagged} of ${v.total} claims could not be verified against the cited passages (marked ⚠ above).*`
-        : `*Claim check: all ${v.total} claims were supported by the cited passages.*`,
+        : v.total === 1
+          ? "*Claim check: the claim was supported by its cited passage.*"
+          : `*Claim check: all ${v.total} claims were supported by the cited passages.*`,
     );
   }
 
-  lines.push("", "## Sources", "");
+  lines.push("", head("Sources"), "");
   if (a.citations.length === 0) lines.push("No sources were cited.");
   for (const c of [...a.citations].sort((x, y) => x.n - y.n)) {
     const section = c.section ? ` (${escapeMarkdown(c.section.split(" > ").slice(-1)[0])})` : "";
     lines.push(`${c.n}. **${escapeMarkdown(c.document_title)}**, p. ${c.page}${section}`, "", `   > ${escapeMarkdown(c.text)}`, "");
   }
-  if (references && references.length > 0) {
-    lines.push("## References", "", ...references.map(referenceLine), "");
+  return trimEnd(lines);
+}
+
+function trimEnd(lines: string[]): string[] {
+  while (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+function referenceSection(references?: Reference[]): string[] {
+  return references && references.length > 0 ? ["", "## References", "", ...references.map(referenceLine)] : [];
+}
+
+const FOOTER = "*Exported from PaperTrail AI.*";
+
+/** The answer as Markdown. `references`, when given, adds a reference list for the cited papers. */
+export function answerToMarkdown(a: AskResponse, references?: Reference[]): string {
+  const lines = [`# ${escapeMarkdown(a.question)}`, "", ...answerSections(a, 2)];
+  if (a.refused) lines.push("", FOOTER);
+  else lines.push(...referenceSection(references));
+  return lines.join("\n") + "\n";
+}
+
+// --- Whole chats -------------------------------------------------------------
+
+/** One question of a chat: an answer, or an evidence map. */
+export interface ChatItem {
+  question: string;
+  answer?: AskResponse | null;
+  map?: EvidenceMap | null;
+}
+
+const STANCE_TEXT: Record<Stance, string> = {
+  supporting: "Supports",
+  contradicting: "Contradicts",
+  not_addressing: "Does not address it",
+};
+
+/** Papers a stance was given for, from their own passage (not "doesn't address it"). */
+function mapPaperIds(m: EvidenceMap): string[] {
+  return m.papers.filter((p) => p.stance !== "not_addressing").map((p) => p.document_id);
+}
+
+function mapSections(m: EvidenceMap): string[] {
+  const lines = ["*Evidence map: how each paper stands on this question.*", ""];
+  const order: Stance[] = ["supporting", "contradicting", "not_addressing"];
+  for (const p of [...m.papers].sort((x, y) => order.indexOf(x.stance) - order.indexOf(y.stance))) {
+    const where = p.passage ? `, p. ${p.passage.page}` : "";
+    lines.push(`- **${escapeMarkdown(p.title)}**${where}: ${STANCE_TEXT[p.stance]}. ${escapeMarkdown(p.reason)}`);
+    if (p.quote && p.stance !== "not_addressing") lines.push(`  > ${escapeMarkdown(p.quote)}`);
   }
-  return lines.join("\n").replace(/\n+$/, "") + "\n";
+  if (m.papers.length === 0) lines.push("No papers to compare.");
+  return lines;
+}
+
+/** Papers cited anywhere in the chat, in the order they first appear. */
+export function chatDocumentIds(items: ChatItem[]): string[] {
+  const ids: string[] = [];
+  for (const it of items) {
+    if (it.answer && !it.answer.refused) ids.push(...citedDocumentIds(it.answer));
+    if (it.map) ids.push(...mapPaperIds(it.map));
+  }
+  return [...new Set(ids)];
+}
+
+/** "papertrail-chat-<slug>.md" from the chat's title (its first question). */
+export function chatFileName(title: string): string {
+  return exportFileName(title).replace(/^papertrail-answer-/, "papertrail-chat-");
+}
+
+/** A whole chat as Markdown: each question with its answer or evidence map, then one reference list. */
+export function chatToMarkdown(title: string, items: ChatItem[], references?: Reference[]): string {
+  const n = items.length;
+  const lines = [`# ${escapeMarkdown(title)}`, "", `*A chat of ${n} ${n === 1 ? "question" : "questions"}.*`];
+  items.forEach((it, i) => {
+    lines.push("", `## ${i + 1}. ${escapeMarkdown(it.question)}`, "");
+    if (it.answer) lines.push(...answerSections(it.answer, 3));
+    else if (it.map) lines.push(...mapSections(it.map));
+    else lines.push("*No answer was saved for this question.*");
+  });
+  lines.push(...referenceSection(references), "", FOOTER);
+  return lines.join("\n") + "\n";
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Square, ChevronLeft, ChevronRight, Highlighter, History, MessageSquare, MessageSquarePlus, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Download, Square, ChevronLeft, ChevronRight, Highlighter, History, MessageSquare, MessageSquarePlus, Quote, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, pageImageUrl } from "../api";
 import { paperNumbers } from "../lib";
@@ -7,7 +7,7 @@ import type { AskResponse, EvidenceMap, HighlightSpan } from "../types";
 import { Spinner, StancePill } from "../ui";
 import { AnswerBanner, AnswerText, AskedAs, RefusalCard, Takeaways } from "./AnswerTab";
 import { Progress } from "./AskCard";
-import { ExportMenu } from "./ExportButton";
+import { ExportMenu, ExportStatus, useExport } from "./ExportButton";
 
 const ZOOMS = [75, 100, 125, 150, 200, 250];
 const RENDER_ZOOM = 2.5; // PDF render scale: sharp text up to ~200% on screen
@@ -25,6 +25,15 @@ const LABEL = {
  */
 export function ReadingView() {
   const { closeReading, workspace, setPage, newChat, focusQuestion, busy, turns } = useApp();
+  const ex = useExport();
+  const saved = turns.filter((t) => t.answer || t.map);
+  const exportChat = () => {
+    if (ex.busy || saved.length === 0) return;
+    void ex.chat(
+      saved[0].question,
+      saved.map((t) => ({ question: t.question, answer: t.answer, map: t.map })),
+    );
+  };
   return (
     <div className="mt-3 flex h-[calc(100vh-7.5rem)] min-h-[520px] flex-col motion-safe:animate-fade-in">
       <div className="mb-3 flex items-center gap-3">
@@ -49,6 +58,17 @@ export function ReadingView() {
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-card hover:bg-violet-50"
         >
           <History size={15} /> History
+        </button>
+        {ex.message && <ExportStatus message={ex.message} className="min-w-0 truncate" />}
+        <button
+          type="button"
+          onClick={exportChat}
+          disabled={ex.busy || saved.length === 0}
+          aria-label="Export chat"
+          title="Save this chat as Markdown, with its quotes and a reference list"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-card hover:bg-violet-50 disabled:opacity-50"
+        >
+          <Download size={15} /> {ex.busy ? "Exporting…" : "Export chat"}
         </button>
         <button
           type="button"

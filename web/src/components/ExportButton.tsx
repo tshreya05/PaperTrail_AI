@@ -1,7 +1,7 @@
 import { ChevronDown, Download } from "lucide-react";
 import { useState } from "react";
 import { api } from "../api";
-import { answerToMarkdown, bibFileName, citedDocumentIds, exportFileName } from "../exportMarkdown";
+import { answerToMarkdown, bibFileName, chatDocumentIds, chatFileName, chatToMarkdown, citedDocumentIds, exportFileName, type ChatItem } from "../exportMarkdown";
 import { download } from "../lib";
 import { useApp } from "../state";
 import type { AskResponse, Reference } from "../types";
@@ -68,7 +68,27 @@ export function useExport() {
       return [`Saved ${name} (${n} ${n === 1 ? "paper" : "papers"}).`, gapsNote(r.entries)].filter(Boolean).join(" ");
     });
 
-  return { busy, message, markdown, bibtex };
+  /** A whole chat: every question with its answer or evidence map, and one reference list. */
+  const chat = (title: string, items: ChatItem[] | (() => Promise<ChatItem[]>)) =>
+    run(async () => {
+      const list = typeof items === "function" ? await items() : items;
+      const ids = chatDocumentIds(list);
+      let refs: Reference[] | undefined;
+      let note = "";
+      if (workspace && ids.length > 0) {
+        try {
+          refs = (await api.references(workspace.id, ids)).entries;
+          note = gapsNote(refs);
+        } catch (e) {
+          note = `Saved without the reference list: ${(e as Error).message}`;
+        }
+      }
+      const name = chatFileName(title);
+      download(name, chatToMarkdown(title, list, refs));
+      return [`Saved ${name}.`, note].filter(Boolean).join(" ");
+    });
+
+  return { busy, message, markdown, bibtex, chat };
 }
 
 export function ExportStatus({ message, className = "" }: { message: string | null; className?: string }) {

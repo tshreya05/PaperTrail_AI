@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { answerToMarkdown, bibFileName, escapeMarkdown, exportFileName } from "./exportMarkdown";
+import { answerToMarkdown, bibFileName, chatDocumentIds, chatFileName, chatToMarkdown, escapeMarkdown, exportFileName } from "./exportMarkdown";
 import fx from "./test/fixtures.json";
-import type { AskResponse } from "./types";
+import type { AskResponse, EvidenceMap, Reference } from "./types";
 
 const base = fx.answer as AskResponse;
 
@@ -98,5 +98,43 @@ describe("bibFileName", () => {
   it("names the file after the workspace or question", () => {
     expect(bibFileName("Explainable AI")).toBe("explainable-ai-references.bib");
     expect(bibFileName("?!")).toBe("question-references.bib");
+  });
+});
+
+describe("chatToMarkdown", () => {
+  const map = fx.evidence as unknown as EvidenceMap;
+  const refused = { ...base, question: "Who funded it?", refused: true, refusal_reason: "No passage mentions funding.", citations: [] };
+  const followUp = { ...base, question: "How much do parks cool cities?", typed_question: "How much?" };
+  const items = [
+    { question: "How do urban green spaces affect temperature?", answer: base },
+    { question: "How much?", answer: followUp },
+    { question: "Who funded it?", answer: refused },
+    { question: "Do urban green spaces lower temperature?", map },
+  ];
+
+  it("numbers each question, keeps each answer's quotes and adds one reference list at the end", () => {
+    const refs = [{ text: "Ana Ruiz (2021). Urban Green Spaces and Temperature.", missing: [], authors_error: false }] as unknown as Reference[];
+    const md = chatToMarkdown("How do urban green spaces affect temperature?", items, refs);
+    expect(md.startsWith("# How do urban green spaces affect temperature?\n\n*A chat of 4 questions.*\n")).toBe(true);
+    expect(md).toContain("\n## 1. How do urban green spaces affect temperature?\n\n### Answer\n");
+    expect(md).toContain("\n## 2. How much?\n\n*Asked as: How much?*"); // a rewritten follow-up says how it was read
+    expect(md.match(/### Sources/g)).toHaveLength(2); // per answer: citation numbers restart in each
+    expect(md).toContain("\n## 3. Who funded it?\n\n### Answer\n\nThe papers in this workspace do not answer this question.\n\n> No passage mentions funding.");
+    expect(md).toContain("- **Urban Green Spaces and Temperature**, p. 4: Supports. The authors report cooling.");
+    expect(md).toContain("- **Climate Change Impacts**, p. 7: Contradicts. The authors report minimal change.");
+    expect(md.match(/## References/g)).toHaveLength(1);
+    expect(md).toContain("## References\n\n- Ana Ruiz (2021). Urban Green Spaces and Temperature.");
+    expect(md.endsWith("\n\n*Exported from PaperTrail AI.*\n")).toBe(true);
+  });
+
+  it("lists the cited papers once, in order, skipping refused answers and papers that don't address a map's question", () => {
+    expect(chatDocumentIds(items)).toEqual(["d1", "d2", "d4"]); // d3 does not address the map's question
+    expect(chatDocumentIds([{ question: "Who funded it?", answer: refused }])).toEqual([]);
+    const silent = { ...map, papers: map.papers.map((p) => ({ ...p, stance: "not_addressing" as const })) };
+    expect(chatDocumentIds([{ question: "q", map: silent }])).toEqual([]);
+  });
+
+  it("names the file after the chat", () => {
+    expect(chatFileName("Do parks cool cities?")).toBe("papertrail-chat-do-parks-cool-cities.md");
   });
 });

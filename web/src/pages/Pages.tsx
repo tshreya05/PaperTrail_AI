@@ -1,4 +1,4 @@
-import { BookMarked, MessageSquare, MessageSquarePlus, Trash2, Upload } from "lucide-react";
+import { BookMarked, Download, MessageSquare, MessageSquarePlus, Trash2, Upload } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { Donut } from "../components/EvidenceCard";
@@ -7,7 +7,7 @@ import { Progress } from "../components/AskCard";
 import { ExportStatus, useExport } from "../components/ExportButton";
 import { WorkspacePill } from "../components/TopBar";
 import { useApp } from "../state";
-import type { EvalRate, EvaluationLatest } from "../types";
+import type { AskResponse, EvalRate, EvaluationLatest, EvidenceMap } from "../types";
 import { PdfIcon, STANCE_STYLE, Spinner } from "../ui";
 
 function PageTitle({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
@@ -104,7 +104,17 @@ export function chatTime(iso: string, now = new Date()): string {
 
 export function HistoryPage() {
   const app = useApp();
+  const ex = useExport();
   const [err, setErr] = useState<string | null>(null);
+  const exportChat = (id: string, title: string) => {
+    if (ex.busy) return;
+    void ex.chat(title, async () => {
+      const chat = await api.conversation(id);
+      return chat.turns.map((t) =>
+        t.kind === "map" ? { question: t.question, map: t.data as EvidenceMap } : { question: t.question, answer: t.data as AskResponse },
+      );
+    });
+  };
   const startNew = () => {
     app.newChat();
     app.setPage("workspace");
@@ -138,6 +148,7 @@ export function HistoryPage() {
         }
       />
       {err && <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">{err}</div>}
+      {ex.message && <ExportStatus message={ex.message} className="mb-3 text-sm" />}
       <div className="card !p-2">
         {app.chats.length === 0 && (
           <p className="p-4 text-sm text-muted">No saved chats yet. Every question you ask is saved here, with its answer, as you go.</p>
@@ -164,6 +175,16 @@ export function HistoryPage() {
                     </span>
                   </span>
                   {current && <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-primary-dark">Open now</span>}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Export chat ${c.title}`}
+                  title="Save this chat as Markdown, with its quotes and a reference list"
+                  disabled={ex.busy}
+                  className="rounded-lg p-2 text-muted hover:bg-canvas hover:text-primary disabled:opacity-50"
+                  onClick={() => exportChat(c.id, c.title)}
+                >
+                  <Download size={18} />
                 </button>
                 <button
                   type="button"

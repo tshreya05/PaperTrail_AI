@@ -40,6 +40,16 @@ beforeEach(() => {
     "POST /workspaces/w1/ask": () => fx.answer,
     "POST /workspaces/w1/evidence-map": () => fx.evidence,
     "POST /workspaces/w1/references": () => REFS,
+    "GET /workspaces/w1/conversations": () => [
+      { id: "old", workspace_id: "w1", title: "Earlier question", created_at: "", updated_at: "2026-12-16T10:00:00Z", n_turns: 2 },
+    ],
+    "GET /conversations/old": () => ({
+      id: "old", workspace_id: "w1", title: "Earlier question", created_at: "", updated_at: "", n_turns: 2,
+      turns: [
+        { question: "Earlier question", kind: "answer", data: { ...fx.answer, question: "Earlier question" }, created_at: "" },
+        { question: "Do urban green spaces lower temperature?", kind: "map", data: fx.evidence, created_at: "" },
+      ],
+    }),
   };
   vi.stubGlobal(
     "fetch",
@@ -118,4 +128,32 @@ it("exports every paper in the workspace as BibTeX from My Papers", async () => 
   expect(bodies).toEqual([{ document_ids: null }]); // the whole workspace
   expect(files[0].name).toBe("climate-research-library-references.bib");
   expect(await screen.findByText(/Saved climate-research-library-references\.bib \(2 papers\)/)).toBeInTheDocument();
+});
+
+it("exports the open chat from the reading view as one Markdown file", async () => {
+  const user = await answered();
+  await user.click(screen.getByRole("button", { name: "Export chat" }));
+  await waitFor(() => expect(files).toHaveLength(1));
+  expect(files[0].name).toBe("papertrail-chat-how-do-urban-green-spaces-affect.md");
+  const md = await files[0].text;
+  expect(md).toContain("*A chat of 1 question.*");
+  expect(md).toContain("## 1. How do urban green spaces affect temperature?");
+  expect(md).toContain("## References");
+  expect(bodies).toEqual([{ document_ids: ["d1", "d2"] }]);
+  expect(await screen.findByText(/Saved papertrail-chat-how-do-urban-green-spaces-affect\.md/)).toBeInTheDocument();
+});
+
+it("exports a saved chat from Chat history, answers and evidence maps alike", async () => {
+  render(<App />);
+  await screen.findByText("Model ready");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "History" }));
+  await user.click(await screen.findByRole("button", { name: "Export chat Earlier question" }));
+  await waitFor(() => expect(files).toHaveLength(1));
+  expect(files[0].name).toBe("papertrail-chat-earlier-question.md");
+  const md = await files[0].text;
+  expect(md).toContain("*A chat of 2 questions.*");
+  expect(md).toContain("## 1. Earlier question");
+  expect(md).toContain("## 2. Do urban green spaces lower temperature?");
+  expect(md).toContain("Supports. The authors report cooling.");
 });

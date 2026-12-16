@@ -1,6 +1,7 @@
 """Retrieval: embed the question, search the workspace, and return full chunks with scores."""
 
 import sqlite3
+import threading
 from dataclasses import asdict, dataclass, field
 
 from papertrail import db
@@ -9,13 +10,31 @@ from papertrail.retrieval.embed import get_embedder
 from papertrail.retrieval.store import get_store
 
 
+# One paper is embedded at a time. Each embedding run holds its own working memory (several GB
+# for bge-m3 on CPU), so simultaneous uploads queue here instead of running out of memory.
+# Questions are not held up: a query is embedded separately and is tiny.
+_EMBED_LOCK = threading.Lock()
+
+
+def embed_chunks(chunks: list[dict]) -> list[list[float]]:
+    """Vectors for chunks (needs only their `section` and `text`). The slow step: about a minute
+    per paper with bge-m3 on CPU, so callers run it before opening a database write."""
+    if not chunks:
+        return []
+    texts = [_passage_text(c) for c in chunks]
+    with _EMBED_LOCK:
+        return get_embedder().embed_passages(texts)
+
+
+def add_vectors(workspace_id: str, chunks: list[dict], vectors: list[list[float]]) -> None:
+    """Store precomputed vectors for chunks that now have IDs (from the database)."""
+    if chunks:
+        get_store(get_embedder().dim).upsert(workspace_id, chunks, vectors)
+
+
 def index_chunks(workspace_id: str, chunks: list[dict]) -> None:
     """Embed chunks and add them to the vector store."""
-    if not chunks:
-        return
-    embedder = get_embedder()
-    vectors = embedder.embed_passages([_passage_text(c) for c in chunks])
-    get_store(embedder.dim).upsert(workspace_id, chunks, vectors)
+    add_vectors(workspace_id, chunks, embed_chunks(chunks))
 
 
 def remove_document(document_id: str) -> None:

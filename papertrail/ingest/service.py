@@ -14,7 +14,7 @@ from papertrail import db
 from papertrail.config import get_settings
 from papertrail.ingest.chunk import TokenCounter, chunk_paragraphs, tokenizer_counter
 from papertrail.ingest.parse import has_text_layer, parse_pdf_bytes
-from papertrail.retrieval.search import index_chunks
+from papertrail.retrieval.search import add_vectors, embed_chunks
 
 MIN_CHUNKS = 1
 SCANNED_PDF_MESSAGE = (
@@ -71,6 +71,16 @@ def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data:
     files_dir.mkdir(parents=True, exist_ok=True)
     (files_dir / f"{sha}.pdf").write_bytes(data)
 
+    rows = [
+        {"ordinal": c.ordinal, "page": c.page, "section": c.section, "text": c.text, "token_count": c.token_count}
+        for c in chunks
+    ]
+    # Embed before the first database write: embedding is slow (about a minute per paper with
+    # bge-m3 on CPU), and SQLite's write lock, held from the first INSERT to the commit, would
+    # make every other write in that time fail with "database is locked". If embedding fails,
+    # nothing has been written.
+    vectors = embed_chunks(rows)
+
     # A first paper in an empty index records which model builds it (papertrail.retrieval.reindex);
     # an older index without a record is left for the API's start-up check to re-index.
     first_in_index = conn.execute("SELECT 1 FROM chunks LIMIT 1").fetchone() is None
@@ -81,14 +91,13 @@ def ingest_pdf(conn: sqlite3.Connection, workspace_id: str, filename: str, data:
         title=parsed.title or filename,
         n_pages=parsed.n_pages,
         sha256=sha,
-        chunks=[
-            {"ordinal": c.ordinal, "page": c.page, "section": c.section, "text": c.text, "token_count": c.token_count}
-            for c in chunks
-        ],
+        chunks=rows,
     )
-    # If embedding fails, the exception aborts the SQLite transaction too, so the
+    stored = db.get_chunks(conn, document["id"])  # same order as `rows` (by ordinal)
+    assert [c["ordinal"] for c in stored] == [r["ordinal"] for r in rows]
+    # If storing the vectors fails, the exception aborts the SQLite transaction too, so the
     # database never holds a document that cannot be retrieved.
-    index_chunks(workspace_id, db.get_chunks(conn, document["id"]))
+    add_vectors(workspace_id, stored, vectors)
     if first_in_index and db.get_meta(conn, "embedding_model") is None:
         db.set_meta(conn, "embedding_model", s.embedding_model)
     return IngestResult(document, duplicate=False)

@@ -30,7 +30,8 @@ def no_index(monkeypatch):
     """Fail the test if a rejected file reaches embedding or indexing."""
     def boom(*a, **k):
         raise AssertionError("a rejected PDF must not be indexed")
-    monkeypatch.setattr(service, "index_chunks", boom)
+    monkeypatch.setattr(service, "embed_chunks", boom)
+    monkeypatch.setattr(service, "add_vectors", boom)
 
 
 def nothing_stored(api, ws, tmp_path):

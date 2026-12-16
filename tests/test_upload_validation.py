@@ -30,7 +30,8 @@ def no_index(monkeypatch):
         raise AssertionError("a rejected upload must not reach ingestion")
 
     monkeypatch.setattr(main, "ingest_pdf", boom)
-    monkeypatch.setattr(service, "index_chunks", boom)
+    monkeypatch.setattr(service, "embed_chunks", boom)
+    monkeypatch.setattr(service, "add_vectors", boom)
 
 
 def nothing_stored(api, ws):

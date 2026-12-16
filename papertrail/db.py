@@ -81,7 +81,8 @@ def new_id() -> str:
 def connect(db_path: Path | None = None) -> sqlite3.Connection:
     path = Path(db_path or get_settings().db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    # Wait up to 30 s for another connection's write to finish (default 5 s) before failing.
+    conn = sqlite3.connect(path, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

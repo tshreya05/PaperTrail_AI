@@ -31,11 +31,12 @@ function Dashboard() {
 }
 
 function Shell() {
-  const { page, healthDown, health } = useApp();
+  const { page, healthDown, health, reading } = useApp();
   const index = health?.index;
   return (
     <div className="min-h-screen bg-glow">
-      <main className="mx-auto min-w-0 max-w-[1500px] px-6 pb-10 pt-3 min-[1100px]:px-10">
+      <main className={`mx-auto min-w-0 max-w-[1500px] px-6 pt-3 min-[1100px]:px-10 ${reading ? "pb-3" : "pb-10"}`}>
+        {/* Reading mode fills the window (its panels scroll on their own), so it keeps a small bottom margin. */}
         <TopBar />
         {healthDown && (
           <div role="alert" className="mt-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">

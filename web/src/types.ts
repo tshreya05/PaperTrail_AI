@@ -20,6 +20,8 @@ export interface Health {
   embedding_model: string;
   /** Vector index state: "reindexing" after the search model changed (papers are re-embedded once). */
   index?: { state: "ready" | "reindexing" | "error"; done: number; total: number; error: string | null };
+  /** Papers' details (authors, date, venue) read in the background after upload. */
+  details?: { state: "idle" | "waiting" | "reading" | "model_down"; done: number; total: number };
 }
 
 export interface Citation {

@@ -1,5 +1,6 @@
-import { BarChart3, BookOpen, ChevronDown, FileText, Home, Info, Network, Plus, Settings, Trash2 } from "lucide-react";
+import { BarChart3, BookOpen, ChevronDown, FileSearch, FileText, Home, Info, Network, Plus, Settings, Trash2 } from "lucide-react";
 import { useApp, type Page } from "../state";
+import type { Health } from "../types";
 import { Dropdown } from "../ui";
 
 const NAV: { page: Page; label: string; icon: typeof Home }[] = [
@@ -31,7 +32,30 @@ function useStatus() {
     };
   if (busy) return { dot: "bg-unaddressed", text: "Busy" };
   if (!health) return { dot: "bg-slate-300", text: "Connecting" };
-  return { dot: "bg-supports", text: "Model ready" };
+  const reading = health.details?.state === "reading" || health.details?.state === "waiting";
+  // A pulsing dot: papers' details are being read in the background (the menu says how far).
+  return { dot: reading ? "bg-supports motion-safe:animate-pulse" : "bg-supports", text: "Model ready" };
+}
+
+/** Background reading of papers' details, as a menu line; none when there is nothing to report. */
+function detailsItem(health: Health | null) {
+  const d = health?.details;
+  if (!d || d.state === "idle") return [];
+  const text =
+    d.state === "model_down"
+      ? "Paper details: the model didn’t respond; they’ll be read when you ask"
+      : `Reading paper details in the background: ${Math.min(d.done + 1, d.total)} of ${d.total}${d.state === "waiting" ? " (paused while you work)" : ""}`;
+  return [
+    {
+      key: "details",
+      label: (
+        <span className="flex items-center gap-2 whitespace-normal text-muted">
+          <FileSearch size={14} className="shrink-0" /> {text}
+        </span>
+      ),
+      onSelect: () => {},
+    },
+  ];
 }
 
 /** Model status; its menu names the model and opens "How it works". */
@@ -55,6 +79,7 @@ function StatusMenu() {
           ? [{ key: "model", label: <span className="text-muted">Answers: {app.health.llm_model}</span>, onSelect: () => {} },
              { key: "embed", label: <span className="text-muted">Search: {app.health.embedding_model}</span>, onSelect: () => {} }]
           : []),
+        ...detailsItem(app.health),
         { key: "about", label: <span className="flex items-center gap-2"><Info size={14} /> How it works</span>, onSelect: () => app.setAboutOpen(true) },
         // Measured results, for the presentation and reviewers rather than everyday use.
         { key: "eval", label: <span className="flex items-center gap-2"><BarChart3 size={14} /> Evaluation results</span>, onSelect: () => app.setPage("eval") },

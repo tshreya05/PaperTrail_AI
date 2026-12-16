@@ -117,11 +117,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const workspace = useMemo(() => workspaces.find((w) => w.id === wsId) ?? null, [workspaces, wsId]);
 
-  // Health: polled so the status dot reflects reality.
+  // Health: polled so the status dot reflects reality. A paper count change polls at once,
+  // so background reading of a new upload's details shows up straight away.
+  const [healthKick, setHealthKick] = useState(0);
+  const docCount = useRef(-1);
   useEffect(() => {
     let live = true;
     let t: ReturnType<typeof setTimeout>;
-    // Every 30 s; every 5 s while papers are being re-indexed, so the progress moves.
+    // Every 30 s; every 5 s while papers are being re-indexed or read in the background, so the progress moves.
     const tick = () =>
       api
         .health()
@@ -129,7 +132,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!live) return;
           setHealth(h);
           setHealthDown(false);
-          t = setTimeout(tick, h.index?.state === "reindexing" ? 5000 : 30000);
+          const moving = h.index?.state === "reindexing" || h.details?.state === "waiting" || h.details?.state === "reading";
+          t = setTimeout(tick, moving ? 5000 : 30000);
         })
         .catch(() => {
           if (!live) return;
@@ -141,7 +145,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       live = false;
       clearTimeout(t);
     };
-  }, []);
+  }, [healthKick]);
 
   // Workspaces
   useEffect(() => {
@@ -158,7 +162,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshDocs = useCallback(async () => {
     if (!wsId) return setDocs([]);
     try {
-      setDocs(await api.documents(wsId));
+      const next = await api.documents(wsId);
+      if (next.length !== docCount.current) setHealthKick((k) => k + 1);
+      docCount.current = next.length;
+      setDocs(next);
     } catch (e) {
       setError((e as Error).message);
     }

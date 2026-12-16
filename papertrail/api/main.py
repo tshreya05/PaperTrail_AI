@@ -120,7 +120,8 @@ def health() -> dict:
     s = get_settings()
     st = reindex.status()
     return {"status": "ok", "llm_model": s.llm_model, "embedding_model": s.embedding_model,
-            "index": {"state": st["state"], "done": st["done"], "total": st["total"], "error": st["error"]}}
+            "index": {"state": st["state"], "done": st["done"], "total": st["total"], "error": st["error"]},
+            "details": details_worker.status()}
 
 
 # --- Workspaces -------------------------------------------------------------

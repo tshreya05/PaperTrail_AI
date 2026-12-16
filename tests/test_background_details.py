@@ -32,6 +32,7 @@ def on(monkeypatch):
 
     monkeypatch.setattr(get_settings(), "background_details", True)
     monkeypatch.setattr(activity, "QUIET_SECONDS", 0.0)
+    background._set(state="idle", done=0, total=0)  # progress is per process; an earlier test may have left some
 
 
 def upload(api, ws, path):
@@ -145,3 +146,41 @@ def test_activity_counts_foreground_model_calls_only():
     t.start()
     t.join()
     assert seen == [True]  # the background thread's own call does not count
+
+
+def test_health_reports_background_progress(api, tmp_path, monkeypatch, on):
+    from papertrail import llm
+    from papertrail.ingest.details import AuthorsOut
+
+    release = threading.Event()
+
+    def held(*a, **k):
+        release.wait(5)
+        return AuthorsOut(authors=["Grace Hopper"])
+
+    monkeypatch.setattr(llm, "complete_json", held)
+    assert api.get("/health").json()["details"] == {"state": "idle", "done": 0, "total": 0}
+    ws = api.post("/workspaces", json={"name": "w"}).json()["id"]
+    upload(api, ws, paper(tmp_path / "a.pdf", "Alpha Networks", ["Kim Lee"]))
+    upload(api, ws, paper(tmp_path / "b.pdf", "Beta Models", ["Grace Hopper"]))
+    deadline = time.time() + 5
+    while api.get("/health").json()["details"]["state"] != "reading" and time.time() < deadline:
+        time.sleep(0.05)
+    d = api.get("/health").json()["details"]
+    assert d["state"] == "reading" and d["total"] == 2 and d["done"] == 0
+    release.set()
+    assert background.wait()
+    assert api.get("/health").json()["details"] == {"state": "idle", "done": 0, "total": 0}
+
+
+def test_health_reports_a_model_outage(api, tmp_path, monkeypatch, on):
+    from papertrail import llm
+
+    def down(*a, **k):
+        raise ConnectionError("down")
+
+    monkeypatch.setattr(llm, "complete_json", down)
+    ws = api.post("/workspaces", json={"name": "w"}).json()["id"]
+    upload(api, ws, paper(tmp_path / "a.pdf", "Alpha Networks", ["Kim Lee"]))
+    assert background.wait()
+    assert api.get("/health").json()["details"]["state"] == "model_down"

@@ -26,6 +26,19 @@ _queue: "queue.Queue[str]" = queue.Queue()
 _queued: set[str] = set()
 _guard = threading.Lock()
 _thread: threading.Thread | None = None
+# Progress of the current batch, for the app's status menu. state: "idle", "waiting" (for the
+# app to be idle), "reading", or "model_down" (stopped; the papers left are read on demand).
+_status = {"state": "idle", "done": 0, "total": 0}
+
+
+def status() -> dict:
+    with _guard:
+        return dict(_status)
+
+
+def _set(**kw) -> None:
+    with _guard:
+        _status.update(kw)
 
 
 def _needs_reading(conn, document_id: str) -> bool:
@@ -52,8 +65,12 @@ def _work() -> None:
     activity.mark_background_thread()
     while True:
         document_id = _queue.get()
+        outcome = ""
         try:
-            activity.wait_until_idle()
+            if not activity.idle():
+                _set(state="waiting")
+                activity.wait_until_idle()
+            _set(state="reading")
             outcome = read_now(document_id)
             log.info("Paper details for %s: %s", document_id, outcome)
             if outcome == "model_down":
@@ -63,6 +80,11 @@ def _work() -> None:
         finally:
             with _guard:
                 _queued.discard(document_id)
+                _status["done"] += 1
+                if outcome == "model_down":
+                    _status.update(state="model_down", done=0, total=0)
+                elif _queue.qsize() == 0:
+                    _status.update(state="idle", done=0, total=0)
             _queue.task_done()
 
 
@@ -83,10 +105,13 @@ def schedule(document_ids: list[str]) -> None:
         return
     global _thread
     with _guard:
+        if not _queued:  # a new batch
+            _status.update(state="waiting", done=0, total=0)
         for document_id in document_ids:
             if document_id not in _queued:
                 _queued.add(document_id)
                 _queue.put(document_id)
+                _status["total"] += 1
         if _thread is None or not _thread.is_alive():
             _thread = threading.Thread(target=_work, name="paper-details", daemon=True)
             _thread.start()

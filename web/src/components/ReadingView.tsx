@@ -583,7 +583,7 @@ function AnswerBlock({ turnId, answer }: { turnId: number; answer: AskResponse }
           <p className="mt-2 text-[11px] text-muted">The cited passage is the evidence; the verifier can be wrong.</p>
         </details>
       )}
-      <p className="mt-2 text-[11px] text-muted">{Math.round(answer.latency_ms / 1000)} s</p>
+      <p className="mt-2 text-[11px] text-muted">{answer.latency_ms < 1000 ? "under 1 s" : `${Math.round(answer.latency_ms / 1000)} s`}</p>
     </div>
   );
 }

@@ -114,13 +114,13 @@ export function TopBar() {
 }
 
 /** Workspace the search and questions use; also creates and deletes workspaces. */
-export function WorkspacePill() {
+export function WorkspacePill({ label = "Current workspace", className = "max-w-[190px] bg-violet-50 hover:bg-violet-100" }: { label?: string; className?: string }) {
   const app = useApp();
   return (
     <Dropdown
-      label="Current workspace"
+      label={label}
       align="right"
-      buttonClass="flex max-w-[190px] items-center gap-2 rounded-full bg-violet-50 px-3.5 py-2 text-sm font-medium text-ink hover:bg-violet-100"
+      buttonClass={`flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium text-ink ${className}`}
       button={
         <>
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-supports" />

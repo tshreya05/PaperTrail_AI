@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Donut } from "../components/EvidenceCard";
 import { EvidenceRow, NothingMatchedHint, nothingMatched } from "../components/EvidenceRows";
 import { Progress } from "../components/AskCard";
+import { WorkspacePill } from "../components/TopBar";
 import { useApp } from "../state";
 import type { EvalRate, EvaluationLatest } from "../types";
 import { PdfIcon, STANCE_STYLE, Spinner } from "../ui";
@@ -38,9 +39,15 @@ export function PapersPage() {
         title="My Papers"
         sub={app.workspace ? `Papers in “${app.workspace.name}”` : "No workspace selected"}
         action={
-          <button className="btn-primary" onClick={() => app.setUploadOpen(true)}>
-            <Upload size={16} /> Upload papers
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <WorkspacePill
+              label="Workspace for My Papers"
+              className="max-w-[260px] border border-line bg-white py-2.5 shadow-card hover:bg-violet-50"
+            />
+            <button className="btn-primary" onClick={() => app.setUploadOpen(true)}>
+              <Upload size={16} /> Upload papers
+            </button>
+          </div>
         }
       />
       {err && <div role="alert" className="mb-4 rounded-lg bg-contradicts-bg px-4 py-2 text-sm text-red-800">{err}</div>}

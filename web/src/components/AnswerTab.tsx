@@ -13,6 +13,12 @@ export function refusalKind(a: AskResponse): { title: string; body: string } {
       body: "None of the uploaded papers contains a passage close enough to this question. Try rephrasing it, or upload a paper that covers the topic.",
     };
   }
+  if (r.startsWith("The papers' first pages")) {
+    return {
+      title: "The papers don't state this",
+      body: "This question asks about the papers themselves (date, venue or authors), and their first pages don't print it.",
+    };
+  }
   if (r.startsWith("An answer was drafted")) {
     return {
       title: "The drafted answer could not be verified",

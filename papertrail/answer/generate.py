@@ -296,11 +296,19 @@ def ask(
     verify = s.verify_claims if verify is None else verify
     started = time.perf_counter()
     report("searching")
-    chunks = retrieve(conn, question, workspace_id, k or s.top_k)
+    details_answer = None
+    if s.paper_details:  # "When was it published?", "Who wrote it?": read from the papers' first pages
+        from papertrail.answer.details import answer_details, detail_fields
+
+        fields = detail_fields(question)
+        details_answer = answer_details(conn, workspace_id, question, fields) if fields else None
+    chunks = [] if details_answer is not None else retrieve(conn, question, workspace_id, k or s.top_k)
     top = max(c["score"] for c in chunks) if chunks else None  # best cosine (hybrid order is not by cosine)
     below = bool(chunks) and top < s.min_relevance
 
-    if not chunks or (below and not force):
+    if details_answer is not None:
+        answer = details_answer
+    elif not chunks or (below and not force):
         answer = Answer(question, refused=True, refusal_reason=REFUSAL_NO_MATCH)
     else:
         labels = [f"S{i}" for i in range(1, len(chunks) + 1)]
@@ -325,7 +333,7 @@ def ask(
         conn,
         workspace_id=workspace_id,
         question=question,
-        mode="answer+verify" if answer.verification is not None else "answer",
+        mode="details" if details_answer is not None else "answer+verify" if answer.verification is not None else "answer",
         config=s.snapshot(),
         retrieved=answer.retrieved,
         answer={

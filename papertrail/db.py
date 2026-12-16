@@ -54,6 +54,13 @@ CREATE TABLE IF NOT EXISTS llm_cache (
     response_json TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+-- Publication date, venue and authors read from a paper's first pages (papertrail.ingest.details).
+CREATE TABLE IF NOT EXISTS document_details (
+    document_id TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    details_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
